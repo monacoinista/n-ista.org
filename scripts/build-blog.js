@@ -19,7 +19,26 @@ const crypto = require("crypto");
 const SITE_ROOT = path.resolve(__dirname, "..");
 const SITE_URL = "https://n-ista.org";
 const DATA_PATH = path.join(SITE_ROOT, "data", "posts.json");
+const STAMPS_PATH = path.join(SITE_ROOT, "data", "stamps.json");
+const POSTS_INDEX_PATH = path.join(SITE_ROOT, "data", "posts-index.json");
 const BLOG_DIR = path.join(SITE_ROOT, "blog");
+
+function loadStamps() {
+  if (!fs.existsSync(STAMPS_PATH)) return {};
+  const raw = fs.readFileSync(STAMPS_PATH, "utf8").trim();
+  if (!raw) return {};
+  return JSON.parse(raw);
+}
+
+function computePostHash(post) {
+  return crypto
+    .createHash("sha256")
+    .update(
+      `${normalizeHashPart(post.title)}\n${normalizeHashPart(post.date)}\n${normalizeHashPart(post.contentHtml)}`,
+      "utf8"
+    )
+    .digest("hex");
+}
 
 function escapeHtml(str) {
   return String(str || "")
@@ -155,13 +174,8 @@ function buildPostPage(post, prevPost, nextPost) {
     .join("\n              ");
 
   const bodyHtml = sanitizePostHtml(post.contentHtml, relPrefix);
-  const sha256 = crypto
-    .createHash("sha256")
-    .update(
-      `${normalizeHashPart(post.title)}\n${normalizeHashPart(post.date)}\n${normalizeHashPart(post.contentHtml)}`,
-      "utf8"
-    )
-    .digest("hex");
+  const sha256 = computePostHash(post);
+  const opReturnMemo = `MMS:${post.date}:${sha256.slice(0, 16)}`;
   const txid = String(post.txid || "").trim();
   const blockHeight = String(post.block || "").trim();
   const hasRedacted = bodyHtml.includes('class="redacted"') || Boolean(blockHeight);
@@ -172,7 +186,7 @@ function buildPostPage(post, prevPost, nextPost) {
     : "";
   const txRow = txid
     ? `<p class="seal-info__row">MONACOIN TX: <a href="https://insight.electrum-mona.org/insight/tx/${escapeHtml(txid)}" target="_blank" rel="noopener noreferrer">${escapeHtml(txid)}</a>${blockPart}</p>`
-    : `<p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:${escapeHtml(post.date)}:${sha256.slice(0, 16)}</code>）${blockPart}</p>`;
+    : `<p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>${escapeHtml(opReturnMemo)}</code>）${blockPart}</p>`;
   const mpurseBar = hasRedacted
     ? `<div class="mpurse-bar">
                 <button type="button" class="mpurse-btn" data-mpurse-login>ウォレット連携（黒塗り解除）</button>
@@ -180,7 +194,7 @@ function buildPostPage(post, prevPost, nextPost) {
                 <span data-mpurse-addr></span>
               </div>`
     : "";
-  const sealBoxHtml = `          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+  const sealBoxHtml = `          <aside class="seal-box" aria-label="編纂局長印・検閲記録" data-post-slug="${escapeHtml(post.slug)}" data-op-return="${escapeHtml(opReturnMemo)}" data-txid="${escapeHtml(txid)}">
             <div class="${sealStateClass}">
               <img src="${relPrefix}assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
             </div>
@@ -661,9 +675,21 @@ function loadMarkdownPosts() {
 function main() {
   const jsonPosts = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
   const mdPosts = loadMarkdownPosts();
+  const stamps = loadStamps();
   const bySlug = new Map();
   for (const p of jsonPosts) bySlug.set(p.slug, p);
   for (const p of mdPosts) bySlug.set(p.slug, p); // posts/*.md overrides same slug
+
+  for (const post of bySlug.values()) {
+    const stamp = stamps[post.slug];
+    if (!stamp) continue;
+    if (typeof stamp === "string") {
+      if (stamp.trim()) post.txid = stamp.trim();
+    } else if (typeof stamp === "object") {
+      if (stamp.txid && String(stamp.txid).trim()) post.txid = String(stamp.txid).trim();
+      if (stamp.block && String(stamp.block).trim()) post.block = String(stamp.block).trim();
+    }
+  }
 
   const nowMs = Date.now();
   const allPosts = [...bySlug.values()];
@@ -684,6 +710,20 @@ function main() {
     fs.writeFileSync(outPath, buildPostPage(post, prevPost, nextPost), "utf8");
   }
 
+  // Generate lightweight posts index for admin censorship list
+  const postsIndex = posts.map((post) => {
+    const sha256 = computePostHash(post);
+    return {
+      slug: post.slug,
+      title: post.title,
+      date: post.date,
+      featured: Boolean(post.featured),
+      txid: String(post.txid || "").trim(),
+      memo: `MMS:${post.date}:${sha256.slice(0, 16)}`,
+    };
+  });
+  fs.writeFileSync(POSTS_INDEX_PATH, JSON.stringify(postsIndex, null, 2) + "\n", "utf8");
+
   // Generate blog/index.html
   fs.writeFileSync(path.join(BLOG_DIR, "index.html"), buildIndexPage(posts), "utf8");
 
@@ -695,7 +735,7 @@ function main() {
   fs.writeFileSync(path.join(SITE_ROOT, "feed.json"), buildJsonFeed(posts), "utf8");
 
   console.log(
-    `Generated ${posts.length} published article pages (${scheduledCount} scheduled for future release), blog/index.html, index.html pickup, feed.xml, and feed.json.`
+    `Generated ${posts.length} published article pages (${scheduledCount} scheduled for future release), data/posts-index.json, blog/index.html, index.html pickup, feed.xml, and feed.json.`
   );
 }
 

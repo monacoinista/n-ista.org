@@ -7,6 +7,7 @@ on:
     paths:
       - "posts/**"
       - "data/posts.json"
+      - "data/stamps.json"
       - "scripts/build-blog.js"
   schedule:
     # 毎時0分（JSTも毎時0分）に予約投稿をチェック・自動公開
@@ -35,7 +36,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add blog index.html feed.xml feed.json
+          git add blog index.html feed.xml feed.json data/posts-index.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

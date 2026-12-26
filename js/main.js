@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initBlogFilter();
   initShareButtons();
   initMpurseRedaction();
+  initStampMode();
 });
 
 /* --------------------------------------------------------------------------
@@ -89,7 +90,9 @@ function initBlogFilter() {
    SNS Share & Copy Link Buttons
    -------------------------------------------------------------------------- */
 function initShareButtons() {
-  const shareUrl = window.location.href;
+  const shareUrlObj = new URL(window.location.href);
+  shareUrlObj.searchParams.delete("stamp");
+  const shareUrl = shareUrlObj.toString();
   const pageTitle = document.title;
 
   const xBtn = document.querySelector("[data-share='x']");
@@ -378,5 +381,262 @@ function initMpurseRedaction() {
       applyState("");
       showToast("再検閲（黒塗り）状態に戻しました");
     });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Stamp Mode (?stamp=1) — One-click Mpurse Stamp & GitHub data/stamps.json Save
+   -------------------------------------------------------------------------- */
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToUtf8(b64) {
+  const cleaned = String(b64 || "").replace(/\s+/g, "");
+  const binary = atob(cleaned);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+function initStampMode() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("stamp") !== "1") return;
+
+  const sealBox = document.querySelector(".seal-box[data-post-slug]");
+  const sealInfo = sealBox ? sealBox.querySelector(".seal-info") : null;
+  if (!sealBox || !sealInfo) return;
+
+  const slug = (sealBox.getAttribute("data-post-slug") || "").trim();
+  const memo = (sealBox.getAttribute("data-op-return") || "").trim();
+  const existingTxid = (sealBox.getAttribute("data-txid") || "").trim();
+  if (!slug || !memo) return;
+
+  const brandHref = document.querySelector(".site-brand")?.getAttribute("href") || "";
+  const adminHref = brandHref ? brandHref.replace(/index\.html$/, "admin/index.html") : "/admin/";
+
+  const repo = (localStorage.getItem("mms_gh_repo") || "").trim();
+  const branch = (localStorage.getItem("mms_gh_branch") || "main").trim();
+  const token = (localStorage.getItem("mms_gh_token") || "").trim();
+  const hasGh = Boolean(repo && repo.includes("/") && token);
+
+  const panel = document.createElement("div");
+  panel.className = "stamp-mode-panel";
+  panel.style.cssText =
+    "margin-top:12px;padding:12px 14px;border:1px solid var(--rule-strong);background:var(--color-bg);font-size:0.82rem;";
+
+  const headerRow = document.createElement("div");
+  headerRow.style.cssText =
+    "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;";
+
+  const label = document.createElement("span");
+  label.style.cssText = "font-family:var(--font-mono);font-size:0.74rem;letter-spacing:0.06em;color:var(--color-primary);font-weight:500;";
+  label.textContent = "検閲モード (?stamp=1)";
+
+  const backLink = document.createElement("a");
+  backLink.href = adminHref;
+  backLink.textContent = "管理画面に戻る";
+  backLink.style.cssText = "font-family:var(--font-mono);font-size:0.74rem;color:var(--color-secondary);text-decoration:underline;";
+
+  headerRow.appendChild(label);
+  headerRow.appendChild(backLink);
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;";
+
+  const btnStamp = document.createElement("button");
+  btnStamp.type = "button";
+  btnStamp.className = "btn btn--primary btn--sm";
+  btnStamp.textContent = hasGh
+    ? existingTxid
+      ? "Mpurseで再刻印してGitHubへ反映"
+      : "Mpurseで刻印してGitHubへ反映"
+    : "Mpurseで刻印（TXID取得）";
+
+  const btnRetryGh = document.createElement("button");
+  btnRetryGh.type = "button";
+  btnRetryGh.className = "btn btn--outline btn--sm";
+  btnRetryGh.textContent = "GitHubへ再保存";
+  btnRetryGh.style.display = "none";
+
+  const btnCopyTx = document.createElement("button");
+  btnCopyTx.type = "button";
+  btnCopyTx.className = "btn btn--outline btn--sm";
+  btnCopyTx.textContent = "TXIDをコピー";
+  btnCopyTx.style.display = "none";
+
+  actions.appendChild(btnStamp);
+  actions.appendChild(btnRetryGh);
+  actions.appendChild(btnCopyTx);
+
+  const statusEl = document.createElement("p");
+  statusEl.setAttribute("role", "status");
+  statusEl.setAttribute("aria-live", "polite");
+  statusEl.style.cssText =
+    "margin:8px 0 0;font-family:var(--font-mono);font-size:0.75rem;color:var(--color-secondary);word-break:break-all;min-height:1.2em;";
+  if (!hasGh) {
+    statusEl.textContent =
+      "※ GitHub自動保存を使うには管理画面でリポジトリとPATを保存してください（刻印のみでも実行できます）。";
+  }
+
+  panel.appendChild(headerRow);
+  panel.appendChild(actions);
+  panel.appendChild(statusEl);
+  sealInfo.appendChild(panel);
+
+  let lastTxid = "";
+
+  const updateSealBoxUi = (txHash) => {
+    const stampImgWrap = sealBox.querySelector(".seal-stamp");
+    if (stampImgWrap) stampImgWrap.classList.remove("seal-stamp--pending");
+    const titleEl = sealInfo.querySelector(".seal-info__title");
+    if (titleEl) titleEl.textContent = "検閲記録 / 検閲済み";
+    const rows = sealInfo.querySelectorAll(".seal-info__row");
+    if (rows.length >= 2) {
+      const txRowEl = rows[1];
+      const existingBlock = txRowEl.querySelector(".redacted");
+      const blockHtml = existingBlock ? ` ${existingBlock.outerHTML}` : "";
+      const safeTx = txHash.replace(/[^a-zA-Z0-9]/g, "");
+      txRowEl.innerHTML = `MONACOIN TX: <a href="https://insight.electrum-mona.org/insight/tx/${safeTx}" target="_blank" rel="noopener noreferrer">${safeTx}</a>${blockHtml}`;
+    }
+    sealBox.setAttribute("data-txid", txHash);
+  };
+
+  const saveStampToGithub = async (targetSlug, txHash, targetMemo, retryCount = 0) => {
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+    };
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/data/stamps.json`;
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+      headers,
+      cache: "no-store",
+    });
+
+    let stamps = {};
+    let sha = null;
+    if (getRes.status === 404) {
+      stamps = {};
+      sha = null;
+    } else if (!getRes.ok) {
+      const errBody = await getRes.json().catch(() => ({}));
+      throw new Error(`GET ${getRes.status}: ${errBody.message || "取得に失敗しました"}`);
+    } else {
+      const data = await getRes.json();
+      sha = data.sha || null;
+      const decoded = base64ToUtf8(data.content || "").trim();
+      stamps = decoded ? JSON.parse(decoded) : {};
+    }
+
+    stamps[targetSlug] = {
+      txid: txHash,
+      memo: targetMemo,
+      stampedAt: new Date().toISOString(),
+    };
+
+    const payload = {
+      message: `chore(stamp): ${targetSlug}`,
+      content: utf8ToBase64(JSON.stringify(stamps, null, 2) + "\n"),
+      branch,
+    };
+    if (sha) payload.sha = sha;
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (putRes.status === 409 && retryCount < 1) {
+      return saveStampToGithub(targetSlug, txHash, targetMemo, retryCount + 1);
+    }
+    if (!putRes.ok) {
+      const errBody = await putRes.json().catch(() => ({}));
+      throw new Error(`PUT ${putRes.status}: ${errBody.message || "保存に失敗しました"}`);
+    }
+    return putRes.json();
+  };
+
+  const attemptSaveGh = async (txHash) => {
+    btnRetryGh.disabled = true;
+    btnStamp.disabled = true;
+    statusEl.textContent = "GitHub (data/stamps.json) へ保存中...";
+    try {
+      await saveStampToGithub(slug, txHash, memo);
+      btnRetryGh.style.display = "none";
+      statusEl.textContent =
+        "保存完了: data/stamps.json を更新しました（約30秒後に自動ビルドで反映されます）。";
+      showToast("検閲済みとしてGitHubへ保存しました");
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      statusEl.textContent = `GitHub保存に失敗しました (${msg})。TXID: ${txHash}`;
+      btnRetryGh.style.display = "inline-flex";
+    } finally {
+      btnRetryGh.disabled = false;
+      btnStamp.disabled = false;
+    }
+  };
+
+  btnRetryGh.addEventListener("click", () => {
+    if (!lastTxid) return;
+    attemptSaveGh(lastTxid);
+  });
+
+  btnCopyTx.addEventListener("click", async () => {
+    if (!lastTxid) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(lastTxid);
+      } else {
+        fallbackCopyText(lastTxid);
+      }
+      showToast("TXIDをクリップボードにコピーしました");
+    } catch (_err) {
+      showToast("コピーに失敗しました");
+    }
+  });
+
+  btnStamp.addEventListener("click", async () => {
+    if (
+      !window.mpurse ||
+      typeof window.mpurse.getAddress !== "function" ||
+      typeof window.mpurse.sendAsset !== "function"
+    ) {
+      statusEl.textContent = "Mpurse 拡張機能が検出されませんでした。導入・有効化したブラウザで実行してください。";
+      return;
+    }
+    btnStamp.disabled = true;
+    try {
+      statusEl.textContent = "Mpurse で承認待ち...";
+      const selfAddr = await window.mpurse.getAddress();
+      const txHash = await window.mpurse.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
+      if (!txHash || typeof txHash !== "string") {
+        statusEl.textContent = "TXID を取得できませんでした。Mpurse の履歴を確認してください。";
+        return;
+      }
+      lastTxid = txHash;
+      btnCopyTx.style.display = "inline-flex";
+      updateSealBoxUi(txHash);
+      if (hasGh) {
+        await attemptSaveGh(txHash);
+      } else {
+        statusEl.textContent = `刻印完了: TXID = ${txHash}（コピーして管理画面または data/stamps.json に記録してください）`;
+      }
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      statusEl.textContent = `刻印を中断または失敗しました: ${msg}`;
+    } finally {
+      btnStamp.disabled = false;
+    }
   });
 }

@@ -112,6 +112,104 @@
       color: var(--color-secondary);
       min-height: 1.4em;
     }
+    .archive-review {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule-strong);
+    }
+    .archive-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .archive-stamp-count {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--color-secondary);
+      margin-right: auto;
+    }
+    .archive-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .archive-filter-btn {
+      padding: 5px 10px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 0;
+      background-color: var(--color-bg);
+      color: var(--color-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .archive-filter-btn.is-active {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg);
+    }
+    .archive-search {
+      width: 240px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 0;
+      background-color: var(--color-surface);
+      color: var(--color-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .archive-list {
+      border-top: 1px solid var(--rule-strong);
+      max-height: 520px;
+      overflow-y: auto;
+      background-color: var(--color-surface);
+    }
+    .archive-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+    .archive-item__info {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .archive-item__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--color-accent);
+      margin-bottom: 4px;
+    }
+    .archive-item__title {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--color-primary);
+      word-break: break-word;
+    }
+    .archive-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--rule-strong);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-secondary);
+      background-color: var(--color-bg);
+    }
+    .archive-badge--done {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary);
+      color: var(--color-bg);
+    }
   </style>
 </head>
 <body>
@@ -210,6 +308,7 @@
                 <p style="margin: 12px 0 0; font-family: var(--font-mono); font-size: 0.74rem; color: var(--color-secondary); word-break: break-all;">
                   OP_RETURN用メモ: <code id="op-return-preview">MMS:----:----------------</code>
                   <button type="button" id="btn-copy-opreturn" class="btn btn--outline btn--sm" style="margin-left: 8px; padding: 2px 8px; font-size: 0.7rem;">コピー</button>
+                  <button type="button" id="btn-stamp-mpurse" class="btn btn--outline btn--sm" style="margin-left: 6px; padding: 2px 8px; font-size: 0.7rem;">Mpurseで刻印</button>
                 </p>
               </div>
             </details>
@@ -238,6 +337,27 @@
             </div>
           </div>
         </div>
+
+        <!-- Past Articles Censorship Review List -->
+        <section class="archive-review" aria-label="過去記事の検閲リスト">
+          <h2 style="font-size: 1.18rem; margin-bottom: 10px;">過去記事の検閲（読み返しリスト）</h2>
+          <p style="font-size: 0.88rem; color: var(--color-secondary); max-width: 72ch;">
+            記事リンクは検閲モード（<code>?stamp=1</code>）で開きます。読み終えた記事の末尾からそのまま Mpurse 刻印 &rarr; GitHub 自動反映ができます。
+          </p>
+          <div class="archive-toolbar">
+            <span class="archive-stamp-count">検閲済み: <strong id="archive-stamp-count">- / -</strong></span>
+            <div class="archive-filter-group" role="group" aria-label="検閲状態フィルター">
+              <button type="button" class="archive-filter-btn is-active" data-archive-filter="unstamped">未刻印のみ</button>
+              <button type="button" class="archive-filter-btn" data-archive-filter="all">すべて</button>
+              <button type="button" class="archive-filter-btn" data-archive-filter="stamped">検閲済みのみ</button>
+            </div>
+            <input type="text" id="archive-search" class="archive-search" placeholder="タイトル・日付で絞り込み" aria-label="過去記事を検索">
+            <button type="button" id="btn-reload-archive" class="btn btn--outline btn--sm">最新状態を再読込</button>
+          </div>
+          <div id="archive-list" class="archive-list">
+            <p style="padding: 14px; margin: 0; font-size: 0.86rem; color: var(--color-secondary);">読み込み中...</p>
+          </div>
+        </section>
 
         <!-- Optional GitHub Direct Commit Settings -->
         <section class="gh-settings" aria-label="GitHub直接投稿設定">
@@ -382,6 +502,16 @@
         return btoa(binary);
       }
 
+      function base64ToUtf8(b64) {
+        const cleaned = String(b64 || "").replace(/\s+/g, "");
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
       function buildMarkdown() {
         const title = (elTitle.value || "").trim() || "無題";
         const date = elDate.value || "2027-01-01";
@@ -463,6 +593,37 @@
           setStatus(`OP_RETURN用メモをコピーしました: ${elOpReturn.textContent}`);
         } catch {
           setStatus("コピーに失敗しました");
+        }
+      });
+
+      const btnStampMpurse = document.getElementById("btn-stamp-mpurse");
+      btnStampMpurse.addEventListener("click", async () => {
+        if (!window.mpurse || typeof window.mpurse.getAddress !== "function" || typeof window.mpurse.sendAsset !== "function") {
+          setStatus("Mpurse 拡張機能が検出されませんでした。導入・有効化したブラウザで実行してください。");
+          return;
+        }
+        btnStampMpurse.disabled = true;
+        try {
+          await updateOpReturnHash();
+          const memo = (elOpReturn.textContent || "").trim();
+          if (!memo || memo.includes("----")) {
+            setStatus("タイトル・公開日・本文を入力してから刻印してください。");
+            return;
+          }
+          setStatus("Mpurse で承認待ち...");
+          const selfAddr = await window.mpurse.getAddress();
+          const txHash = await window.mpurse.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
+          if (txHash && typeof txHash === "string") {
+            elTxid.value = txHash;
+            setStatus(`刻印完了: TXID を自動入力しました (${txHash.slice(0, 16)}...)。「GitHubへ直接投稿」で保存してください。`);
+          } else {
+            setStatus("TXID を取得できませんでした。Mpurse の履歴を確認してください。");
+          }
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          setStatus(`刻印を中断または失敗しました: ${msg}`);
+        } finally {
+          btnStampMpurse.disabled = false;
         }
       });
 
@@ -558,6 +719,138 @@
           setStatus(`通信エラー: ${err.message}`);
         }
       });
+
+      /* ------------------------------------------------------------------
+         Past Articles Censorship Review List
+         ------------------------------------------------------------------ */
+      const elArchiveList = document.getElementById("archive-list");
+      const elArchiveCount = document.getElementById("archive-stamp-count");
+      const elArchiveSearch = document.getElementById("archive-search");
+      const elArchiveReload = document.getElementById("btn-reload-archive");
+      const archiveFilterBtns = document.querySelectorAll("[data-archive-filter]");
+
+      let archiveItems = [];
+      let archiveFilter = "unstamped";
+
+      function renderArchiveList() {
+        if (!archiveItems.length) {
+          elArchiveCount.textContent = "0 / 0 件";
+          elArchiveList.innerHTML = `<p style="padding:14px;margin:0;font-size:0.86rem;color:var(--color-secondary);">表示できる記事がありません。</p>`;
+          return;
+        }
+        const total = archiveItems.length;
+        const doneCount = archiveItems.filter((item) => Boolean(item.txid)).length;
+        elArchiveCount.textContent = `${doneCount} / ${total} 件`;
+
+        const q = (elArchiveSearch.value || "").trim().toLowerCase();
+        const filtered = archiveItems.filter((item) => {
+          const isDone = Boolean(item.txid);
+          if (archiveFilter === "unstamped" && isDone) return false;
+          if (archiveFilter === "stamped" && !isDone) return false;
+          if (q) {
+            const hay = `${item.date || ""} ${item.title || ""} ${item.slug || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          elArchiveList.innerHTML = `<p style="padding:14px;margin:0;font-size:0.86rem;color:var(--color-secondary);">条件に一致する記事はありません。</p>`;
+          return;
+        }
+
+        elArchiveList.innerHTML = filtered
+          .map((item) => {
+            const isDone = Boolean(item.txid);
+            const dateDot = String(item.date || "").slice(0, 10).replace(/-/g, ".");
+            const featuredBadge = item.featured ? `<span class="archive-badge">代表</span>` : "";
+            const statusBadge = isDone
+              ? `<span class="archive-badge archive-badge--done">検閲済み</span>`
+              : `<span class="archive-badge">未刻印</span>`;
+            const linkLabel = isDone ? "確認 (?stamp=1)" : "記事を読む (?stamp=1)";
+            return `<div class="archive-item">
+              <div class="archive-item__info">
+                <div class="archive-item__meta">
+                  <span>${escapeHtml(dateDot)}</span>
+                  ${featuredBadge}
+                  ${statusBadge}
+                </div>
+                <p class="archive-item__title">${escapeHtml(item.title)}</p>
+              </div>
+              <a href="../blog/${escapeHtml(item.slug)}?stamp=1" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">${linkLabel}</a>
+            </div>`;
+          })
+          .join("");
+      }
+
+      async function loadArchiveList() {
+        elArchiveList.innerHTML = `<p style="padding:14px;margin:0;font-size:0.86rem;color:var(--color-secondary);">読み込み中...</p>`;
+        try {
+          const idxRes = await fetch("../data/posts-index.json", { cache: "no-store" });
+          if (!idxRes.ok) throw new Error(`posts-index.json 取得エラー (${idxRes.status})`);
+          const items = await idxRes.json();
+
+          const mergedStamps = {};
+          try {
+            const localRes = await fetch("../data/stamps.json", { cache: "no-store" });
+            if (localRes.ok) {
+              const localStamps = await localRes.json();
+              Object.assign(mergedStamps, localStamps || {});
+            }
+          } catch {}
+
+          const repo = ghRepo.value.trim();
+          const branch = ghBranch.value.trim() || "main";
+          const token = ghToken.value.trim();
+          if (repo && repo.includes("/") && token) {
+            try {
+              const ghRes = await fetch(
+                `https://api.github.com/repos/${repo}/contents/data/stamps.json?ref=${encodeURIComponent(branch)}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/vnd.github+json",
+                  },
+                  cache: "no-store",
+                }
+              );
+              if (ghRes.ok) {
+                const data = await ghRes.json();
+                const decoded = base64ToUtf8(data.content || "").trim();
+                const ghStamps = decoded ? JSON.parse(decoded) : {};
+                Object.assign(mergedStamps, ghStamps);
+              }
+            } catch {}
+          }
+
+          archiveItems = (Array.isArray(items) ? items : []).map((item) => {
+            const stamp = mergedStamps[item.slug];
+            let txid = String(item.txid || "").trim();
+            if (stamp) {
+              if (typeof stamp === "string" && stamp.trim()) txid = stamp.trim();
+              else if (typeof stamp === "object" && stamp.txid && String(stamp.txid).trim()) {
+                txid = String(stamp.txid).trim();
+              }
+            }
+            return { ...item, txid };
+          });
+
+          renderArchiveList();
+        } catch (err) {
+          elArchiveList.innerHTML = `<p style="padding:14px;margin:0;font-size:0.86rem;color:var(--color-secondary);">過去記事リストを読み込めませんでした: ${escapeHtml(err.message || err)}</p>`;
+        }
+      }
+
+      archiveFilterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          archiveFilter = btn.getAttribute("data-archive-filter") || "unstamped";
+          archiveFilterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderArchiveList();
+        });
+      });
+      elArchiveSearch.addEventListener("input", renderArchiveList);
+      elArchiveReload.addEventListener("click", loadArchiveList);
+      loadArchiveList();
     })();
   </script>
 </body>
