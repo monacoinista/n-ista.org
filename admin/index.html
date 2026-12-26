@@ -297,8 +297,8 @@
                 </label>
                 <div class="field-row">
                   <div class="field" style="margin-bottom: 0;">
-                    <label for="post-block">ブロック高（任意）</label>
-                    <input type="text" id="post-block" placeholder="例: 3500000">
+                    <label for="post-block">ブロック高（自動取得・黒塗り表示） <button type="button" id="btn-fetch-block" class="btn btn--outline btn--sm" style="margin-left: 6px; padding: 1px 6px; font-size: 0.68rem;">再取得</button></label>
+                    <input type="text" id="post-block" placeholder="例: 4199881">
                   </div>
                   <div class="field" style="margin-bottom: 0;">
                     <label for="post-txid">Monacoin TXID（OP_RETURN刻印後）</label>
@@ -587,6 +587,43 @@
         elStatus.textContent = msg;
       }
 
+      async function fetchMonacoinBlockHeight() {
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+        try {
+          const res = await fetch("https://api.monacoin.web4u.jp/info", {
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined,
+          });
+          if (!res.ok) return "";
+          const data = await res.json();
+          const blocks = data && data.result ? Number(data.result.blocks) : NaN;
+          return Number.isInteger(blocks) && blocks > 0 ? String(blocks) : "";
+        } catch {
+          return "";
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      document.getElementById("btn-fetch-block").addEventListener("click", async () => {
+        setStatus("現在のブロック高を取得中...");
+        const h = await fetchMonacoinBlockHeight();
+        if (h) {
+          elBlock.value = h;
+          setStatus(`現在のブロック高を取得しました: #${h}（記事末尾では黒塗り表示）`);
+        } else {
+          setStatus("ブロック高を取得できませんでした（必要に応じて手入力してください）");
+        }
+      });
+
+      // Quietly prefill current block height on load if empty
+      fetchMonacoinBlockHeight().then((h) => {
+        if (h && !elBlock.value.trim()) {
+          elBlock.value = h;
+        }
+      });
+
       document.getElementById("btn-copy-opreturn").addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(elOpReturn.textContent);
@@ -615,7 +652,12 @@
           const txHash = await window.mpurse.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
           if (txHash && typeof txHash === "string") {
             elTxid.value = txHash;
-            setStatus(`刻印完了: TXID を自動入力しました (${txHash.slice(0, 16)}...)。「GitHubへ直接投稿」で保存してください。`);
+            if (!elBlock.value.trim()) {
+              const h = await fetchMonacoinBlockHeight();
+              if (h) elBlock.value = h;
+            }
+            const blockNote = elBlock.value.trim() ? ` / BLOCK #${elBlock.value.trim()}` : "";
+            setStatus(`刻印完了: TXID を自動入力しました (${txHash.slice(0, 16)}...${blockNote})。「GitHubへ直接投稿」で保存してください。`);
           } else {
             setStatus("TXID を取得できませんでした。Mpurse の履歴を確認してください。");
           }
@@ -689,6 +731,11 @@
         if (!repo || !repo.includes("/") || !token) {
           setStatus("下の「GitHub 直接投稿設定」でリポジトリと PAT を入力してください");
           return;
+        }
+        if (!elBlock.value.trim()) {
+          setStatus("現在のブロック高を取得中...");
+          const h = await fetchMonacoinBlockHeight();
+          if (h) elBlock.value = h;
         }
         const filePath = `posts/${getFileName()}`;
         const md = buildMarkdown();

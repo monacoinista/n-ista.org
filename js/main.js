@@ -336,9 +336,46 @@ function initMpurseRedaction() {
   const saved = readWalletState();
   if (saved) applyState(saved);
 
+  const MONAKEYS_SHIM_SRC = "https://monakeys.org/shim/0.2.0/pseudo-mpurse.js";
+  const MONAKEYS_SHIM_SRI = "sha384-JWwJOXY4HsigrM7SejfCTcuSE8fh6VBSt3mNSU86oGXUkaLzBSB7gGBTYY+88+oG";
+  let monakeysShimPromise = null;
+
+  const ensureMonakeysShim = () => {
+    if (window.mpurse || window.pseudoMpurse || window.monakeys) {
+      return Promise.resolve();
+    }
+    if (monakeysShimPromise) return monakeysShimPromise;
+    monakeysShimPromise = new Promise((resolve) => {
+      const existing = document.querySelector(`script[src="${MONAKEYS_SHIM_SRC}"]`);
+      if (existing) {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => resolve(), { once: true });
+        setTimeout(resolve, 2500);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = MONAKEYS_SHIM_SRC;
+      script.integrity = MONAKEYS_SHIM_SRI;
+      script.crossOrigin = "anonymous";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => resolve();
+      document.head.appendChild(script);
+    });
+    return monakeysShimPromise;
+  };
+
+  // Preload shim quietly when user opens the wallet modal
+  document.querySelectorAll("[data-agent-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ensureMonakeysShim();
+    });
+  });
+
   loginBtns.forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const mpurseProvider = window.mpurse && typeof window.mpurse.getAddress === "function" ? window.mpurse : null;
+      await ensureMonakeysShim();
+      const mpurseProvider = window.mpurse || window.pseudoMpurse || null;
       const monakeysProvider = window.monakeys && (typeof window.monakeys.getAddress === "function" || typeof window.monakeys.enable === "function")
         ? window.monakeys
         : null;
@@ -352,14 +389,19 @@ function initMpurseRedaction() {
         let addr = "";
         let walletName = "";
         if (mpurseProvider) {
-          addr = await mpurseProvider.getAddress();
-          walletName = "Mpurse";
+          if (typeof mpurseProvider.getAddress === "function") {
+            addr = await mpurseProvider.getAddress();
+          } else if (typeof mpurseProvider.request === "function") {
+            const res = await mpurseProvider.request({ method: "getAddress" });
+            addr = typeof res === "string" ? res : (res && res.address ? res.address : "");
+          }
+          walletName = window.pseudoMpurse && mpurseProvider === window.pseudoMpurse ? "Monakeys" : "Mpurse / Monakeys";
         } else if (monakeysProvider) {
           if (typeof monakeysProvider.getAddress === "function") {
             addr = await monakeysProvider.getAddress();
           } else {
             const res = await monakeysProvider.enable();
-            addr = Array.isArray(res) ? res[0] : String(res || "");
+            addr = typeof res === "string" ? res : (Array.isArray(res) ? res[0] : (res && res.address ? res.address : ""));
           }
           walletName = "Monakeys";
         }
@@ -376,9 +418,16 @@ function initMpurseRedaction() {
   });
 
   logoutBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       clearWalletState();
       applyState("");
+      try {
+        if (window.mpurse && typeof window.mpurse.pseudoDisconnect === "function") {
+          await window.mpurse.pseudoDisconnect();
+        } else if (window.pseudoMpurse && typeof window.pseudoMpurse.pseudoDisconnect === "function") {
+          await window.pseudoMpurse.pseudoDisconnect();
+        }
+      } catch (_err) {}
       showToast("再検閲（黒塗り）状態に戻しました");
     });
   });
@@ -492,8 +541,28 @@ function initStampMode() {
   sealInfo.appendChild(panel);
 
   let lastTxid = "";
+  let lastBlock = "";
 
-  const updateSealBoxUi = (txHash) => {
+  const fetchMonacoinBlockHeight = async () => {
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    try {
+      const res = await fetch("https://api.monacoin.web4u.jp/info", {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) return "";
+      const data = await res.json();
+      const blocks = data && data.result ? Number(data.result.blocks) : NaN;
+      return Number.isInteger(blocks) && blocks > 0 ? String(blocks) : "";
+    } catch (_err) {
+      return "";
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
+  const updateSealBoxUi = (txHash, blockHeight) => {
     const stampImgWrap = sealBox.querySelector(".seal-stamp");
     if (stampImgWrap) stampImgWrap.classList.remove("seal-stamp--pending");
     const titleEl = sealInfo.querySelector(".seal-info__title");
@@ -502,14 +571,19 @@ function initStampMode() {
     if (rows.length >= 2) {
       const txRowEl = rows[1];
       const existingBlock = txRowEl.querySelector(".redacted");
-      const blockHtml = existingBlock ? ` ${existingBlock.outerHTML}` : "";
+      const safeBlock = String(blockHeight || "").replace(/[^0-9]/g, "");
+      const blockHtml = safeBlock
+        ? ` <span class="redacted" title="Mpurseで解除">(BLOCK #${safeBlock})</span>`
+        : existingBlock
+          ? ` ${existingBlock.outerHTML}`
+          : "";
       const safeTx = txHash.replace(/[^a-zA-Z0-9]/g, "");
       txRowEl.innerHTML = `MONACOIN TX: <a href="https://insight.electrum-mona.org/insight/tx/${safeTx}" target="_blank" rel="noopener noreferrer">${safeTx}</a>${blockHtml}`;
     }
     sealBox.setAttribute("data-txid", txHash);
   };
 
-  const saveStampToGithub = async (targetSlug, txHash, targetMemo, retryCount = 0) => {
+  const saveStampToGithub = async (targetSlug, txHash, targetMemo, targetBlock, retryCount = 0) => {
     const headers = {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
@@ -535,11 +609,13 @@ function initStampMode() {
       stamps = decoded ? JSON.parse(decoded) : {};
     }
 
-    stamps[targetSlug] = {
+    const entry = {
       txid: txHash,
       memo: targetMemo,
       stampedAt: new Date().toISOString(),
     };
+    if (targetBlock) entry.block = String(targetBlock);
+    stamps[targetSlug] = entry;
 
     const payload = {
       message: `chore(stamp): ${targetSlug}`,
@@ -558,7 +634,7 @@ function initStampMode() {
     });
 
     if (putRes.status === 409 && retryCount < 1) {
-      return saveStampToGithub(targetSlug, txHash, targetMemo, retryCount + 1);
+      return saveStampToGithub(targetSlug, txHash, targetMemo, targetBlock, retryCount + 1);
     }
     if (!putRes.ok) {
       const errBody = await putRes.json().catch(() => ({}));
@@ -567,15 +643,16 @@ function initStampMode() {
     return putRes.json();
   };
 
-  const attemptSaveGh = async (txHash) => {
+  const attemptSaveGh = async (txHash, blockHeight) => {
     btnRetryGh.disabled = true;
     btnStamp.disabled = true;
     statusEl.textContent = "GitHub (data/stamps.json) へ保存中...";
     try {
-      await saveStampToGithub(slug, txHash, memo);
+      await saveStampToGithub(slug, txHash, memo, blockHeight);
       btnRetryGh.style.display = "none";
+      const blockNote = blockHeight ? ` / BLOCK #${blockHeight}` : "";
       statusEl.textContent =
-        "保存完了: data/stamps.json を更新しました（約30秒後に自動ビルドで反映されます）。";
+        `保存完了: data/stamps.json を更新しました${blockNote}（約30秒後に自動ビルドで反映されます）。`;
       showToast("検閲済みとしてGitHubへ保存しました");
     } catch (err) {
       const msg = err && err.message ? err.message : String(err);
@@ -589,7 +666,7 @@ function initStampMode() {
 
   btnRetryGh.addEventListener("click", () => {
     if (!lastTxid) return;
-    attemptSaveGh(lastTxid);
+    attemptSaveGh(lastTxid, lastBlock);
   });
 
   btnCopyTx.addEventListener("click", async () => {
@@ -625,12 +702,15 @@ function initStampMode() {
         return;
       }
       lastTxid = txHash;
+      statusEl.textContent = "現在のブロック高を取得中...";
+      lastBlock = await fetchMonacoinBlockHeight();
       btnCopyTx.style.display = "inline-flex";
-      updateSealBoxUi(txHash);
+      updateSealBoxUi(txHash, lastBlock);
       if (hasGh) {
-        await attemptSaveGh(txHash);
+        await attemptSaveGh(txHash, lastBlock);
       } else {
-        statusEl.textContent = `刻印完了: TXID = ${txHash}（コピーして管理画面または data/stamps.json に記録してください）`;
+        const blockNote = lastBlock ? ` / BLOCK #${lastBlock}` : "";
+        statusEl.textContent = `刻印完了: TXID = ${txHash}${blockNote}（コピーして管理画面または data/stamps.json に記録してください）`;
       }
     } catch (err) {
       const msg = err && err.message ? err.message : String(err);
