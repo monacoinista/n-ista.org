@@ -1011,12 +1011,8 @@ code {
    Blog Post Detail Template
    -------------------------------------------------------------------------- */
 .article-wrap {
-  max-width: var(--container-max);
+  max-width: 860px;
   margin: 0 auto;
-}
-
-.article-body {
-  max-width: 72ch;
 }
 
 .blogger-body img {

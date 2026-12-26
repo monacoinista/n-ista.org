@@ -73,12 +73,51 @@ function relativePrefixFromSlug(slug) {
   return "../".repeat(depth);
 }
 
+const WHITE_BG_VALUE_RE =
+  /(?:^|[\s,])(?:white|#fff(?:fff)?(?![0-9a-f])|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)|rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*1(?:\.0+)?\s*\))(?=$|[\s,!])/i;
+
+function stripWhiteInlineBackgrounds(html) {
+  return String(html || "").replace(
+    /<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[a-z][a-z0-9:-]*\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi,
+    (token) => {
+      if (/^<(?:style\b|!--)/i.test(token)) return token;
+      return token.replace(/\s+style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (attr, dq, sq) => {
+        const quote = dq !== undefined ? '"' : "'";
+        const rawStyle = dq !== undefined ? dq : sq;
+        const kept = [];
+        let removed = false;
+        for (const decl of rawStyle.split(";")) {
+          const trimmed = decl.trim();
+          if (!trimmed) continue;
+          const colonIdx = trimmed.indexOf(":");
+          if (colonIdx === -1) {
+            kept.push(trimmed);
+            continue;
+          }
+          const prop = trimmed.slice(0, colonIdx).trim().toLowerCase();
+          const val = trimmed.slice(colonIdx + 1).trim();
+          if ((prop === "background" || prop === "background-color") && WHITE_BG_VALUE_RE.test(val)) {
+            removed = true;
+            continue;
+          }
+          kept.push(`${trimmed.slice(0, colonIdx).trim()}: ${val}`);
+        }
+        if (!removed) return attr;
+        if (kept.length === 0) return "";
+        return ` style=${quote}${kept.join("; ")}${quote}`;
+      });
+    }
+  );
+}
+
 function sanitizePostHtml(html, relPrefix) {
-  return String(html || "")
-    .replace(/__ASSETS_PREFIX__/g, relPrefix)
-    // Strip legacy inline font-family / font-size clutter gently only for broken fixed widths
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<img\b(?![^>]*\balt\s*=)([^>]*?)(\s*\/?)>/gi, '<img alt=""$1$2>');
+  return stripWhiteInlineBackgrounds(
+    String(html || "")
+      .replace(/__ASSETS_PREFIX__/g, relPrefix)
+      // Strip legacy inline font-family / font-size clutter gently only for broken fixed widths
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<img\b(?![^>]*\balt\s*=)([^>]*?)(\s*\/?)>/gi, '<img alt=""$1$2>')
+  );
 }
 
 function buildHeader(relPrefix, activeBlog = true) {

@@ -5,8 +5,16 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Sat, 26 Dec 2026 03:31:25 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 03:34:57 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>人類は文字で「強くてニューゲーム」を手に入れた。それでも完全に分かり合えない話</title>
+      <link>https://n-ista.org/blog/2026/12/blog-post_26.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2026/12/blog-post_26.html</guid>
+      <pubDate>Fri, 25 Dec 2026 21:00:00 GMT</pubDate>
+
+      <description>人類は昔から、自分の能力を少しずつ「外部化」してきた。 正確な順番は分からないけれど、話し言葉が生まれ、歌や絵、そして文字が発明された。それによって、ひとりの頭の中にしかなかった思考や感情を、他人に共有できるようになった。 文字が時を超える…</description>
+    </item>
     <item>
       <title>絵師による投稿サイト「モナトーク」</title>
       <link>https://n-ista.org/blog/2026/12/blog-post.html</link>
@@ -399,14 +407,6 @@
       <pubDate>Mon, 01 Apr 2019 09:55:00 GMT</pubDate>
       <category>お知らせ</category>
       <description>にすた財団は、本日モナカードを発行いたしました。 カードの名称は、MONABOIN.2019です。 本日は新元号の発表日でもありました。 新元号は「令和」(れいわ)です。 MONABOINについては、下記の出典が参考になるかと思います。 M…</description>
-    </item>
-    <item>
-      <title>モナッピーギフトコードハッキング事件の犯人書類送検に関する報道</title>
-      <link>https://n-ista.org/blog/2019/03/blog-post_14.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2019/03/blog-post_14.html</guid>
-      <pubDate>Thu, 14 Mar 2019 12:47:00 GMT</pubDate>
-      <category>モナコイン史</category>
-      <description>モナッピーギフトコードハッキング事件の犯人書類送検に関する報道をまとめました。 出典：FNN PRIME 「 モナコイン」1,500万円相当流出 18歳少年 書類送検 」 事件についてはこちら。 Monappyギフトコードハッキング事件 N…</description>
     </item>
   </channel>
 </rss>

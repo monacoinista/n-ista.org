@@ -7,6 +7,14 @@
   "language": "ja",
   "items": [
     {
+      "id": "https://n-ista.org/blog/2026/12/blog-post_26.html",
+      "url": "https://n-ista.org/blog/2026/12/blog-post_26.html",
+      "title": "人類は文字で「強くてニューゲーム」を手に入れた。それでも完全に分かり合えない話",
+      "summary": "人類は昔から、自分の能力を少しずつ「外部化」してきた。 正確な順番は分からないけれど、話し言葉が生まれ、歌や絵、そして文字が発明された。それによって、ひとりの頭の中にしかなかった思考や感情を、他人に共有できるようになった。 文字が時を超える…",
+      "date_published": "2026-12-26T06:00:00.000+09:00",
+      "tags": []
+    },
+    {
       "id": "https://n-ista.org/blog/2026/12/blog-post.html",
       "url": "https://n-ista.org/blog/2026/12/blog-post.html",
       "title": "絵師による投稿サイト「モナトーク」",
@@ -479,16 +487,6 @@
       "date_published": "2019-04-01T09:55:00.002Z",
       "tags": [
         "お知らせ"
-      ]
-    },
-    {
-      "id": "https://n-ista.org/blog/2019/03/blog-post_14.html",
-      "url": "https://n-ista.org/blog/2019/03/blog-post_14.html",
-      "title": "モナッピーギフトコードハッキング事件の犯人書類送検に関する報道",
-      "summary": "モナッピーギフトコードハッキング事件の犯人書類送検に関する報道をまとめました。 出典：FNN PRIME 「 モナコイン」1,500万円相当流出 18歳少年 書類送検 」 事件についてはこちら。 Monappyギフトコードハッキング事件 N…",
-      "date_published": "2019-03-14T12:47:00Z",
-      "tags": [
-        "モナコイン史"
       ]
     }
   ]
