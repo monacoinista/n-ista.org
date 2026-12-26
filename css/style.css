@@ -131,8 +131,8 @@ code {
    -------------------------------------------------------------------------- */
 .brand-mark {
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -445,20 +445,19 @@ code {
 .hero__emblem {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding-top: 24px;
   border-top: 1px solid var(--rule-faint);
+  text-align: center;
 }
 
 @media (min-width: 820px) {
   .hero__emblem {
-    align-items: center;
     padding-top: 0;
     padding-left: 40px;
     border-top: none;
     border-left: 1px solid var(--rule-light);
-    text-align: center;
   }
 }
 
@@ -1005,6 +1004,7 @@ code {
   padding-top: 4px;
   border-bottom: 1px solid var(--rule-strong);
   align-self: start;
+  justify-self: start;
 }
 
 /* --------------------------------------------------------------------------
@@ -1372,6 +1372,10 @@ code {
   margin-bottom: 0;
 }
 
+.contact-box code {
+  overflow-wrap: anywhere;
+}
+
 .policy-meta {
   margin-top: 24px;
   font-family: var(--font-mono);
@@ -1457,10 +1461,31 @@ code {
 .footer-nav a {
   font-size: 0.86rem;
   color: var(--color-secondary);
+  white-space: nowrap;
 }
 
 .footer-nav a:hover {
   color: var(--color-primary);
+}
+
+@media (max-width: 767px) {
+  .footer-nav {
+    gap: 8px 14px;
+  }
+
+  .footer-nav a {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .footer-nav {
+    gap: 8px 10px;
+  }
+
+  .footer-nav a {
+    font-size: 0.76rem;
+  }
 }
 
 .footer-bottom {
@@ -1516,7 +1541,7 @@ code {
 }
 
 .seal-stamp {
-  width: 128px;
+  width: 108px;
   height: auto;
   display: flex;
   align-items: center;
@@ -1554,15 +1579,29 @@ code {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 
 .section-heading__seal {
   display: block;
-  width: 168px;
+  width: 136px;
   height: auto;
   mix-blend-mode: multiply;
   flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .section-heading--with-seal {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-bottom: 14px;
+  }
+
+  .section-heading__seal {
+    width: 120px;
+    align-self: flex-end;
+  }
 }
 
 .about-seal {

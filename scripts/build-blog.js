@@ -140,6 +140,7 @@ function buildHeader(relPrefix, activeBlog = true) {
       <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
         <a href="${relPrefix}index.html" class="site-nav__link">概要</a>
         <a href="${relPrefix}blog/index.html" class="site-nav__link${activeBlog ? " is-active" : ""}"${activeBlog ? ' aria-current="page"' : ""}>記録ブログ</a>
+        <a href="https://portal.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">日刊情報紙</a>
         <a href="${relPrefix}team/index.html" class="site-nav__link">局員・関係</a>
         <a href="${relPrefix}policy/index.html" class="site-nav__link">方針・規程</a>
       </nav>
@@ -235,7 +236,7 @@ function buildPostPage(post, prevPost, nextPost) {
     : "";
   const sealBoxHtml = `          <aside class="seal-box" aria-label="編纂局長印・検閲記録" data-post-slug="${escapeHtml(post.slug)}" data-op-return="${escapeHtml(opReturnMemo)}" data-txid="${escapeHtml(txid)}">
             <div class="${sealStateClass}">
-              <img src="${relPrefix}assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+              <img src="${relPrefix}assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="108" height="70">
             </div>
             <div class="seal-info">
               <p class="seal-info__title">検閲記録 / ${statusLabel}</p>
