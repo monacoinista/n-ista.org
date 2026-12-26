@@ -328,11 +328,12 @@ function buildIndexPage(posts) {
     const primaryTag = post.featured ? "代表記事" : cats[0] || "記録";
     const thumbRaw = extractThumbnail(post.contentHtml);
     const thumbSrc = thumbRaw ? thumbRaw.replace(/__ASSETS_PREFIX__/g, "../") : null;
+    const postHref = `../blog/${post.slug}`;
     const thumbHtml = thumbSrc
-      ? `<a href="${escapeHtml(post.slug)}" class="post-row__thumb" aria-label="${escapeHtml(post.title)}">
+      ? `<a href="${escapeHtml(postHref)}" class="post-row__thumb" aria-label="${escapeHtml(post.title)}">
               <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(post.title)}" loading="lazy">
             </a>`
-      : `<a href="${escapeHtml(post.slug)}" class="post-row__thumb post-row__thumb--empty" aria-hidden="true">
+      : `<a href="${escapeHtml(postHref)}" class="post-row__thumb post-row__thumb--empty" aria-hidden="true">
               <span>MMS</span>
             </a>`;
 
@@ -344,11 +345,11 @@ function buildIndexPage(posts) {
                 <span class="tag">${escapeHtml(primaryTag)}</span>
               </div>
               <h2 class="post-row__title">
-                <a href="${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a>
+                <a href="${escapeHtml(postHref)}">${escapeHtml(post.title)}</a>
               </h2>
               <p class="post-row__excerpt">${escapeHtml(post.excerpt)}</p>
             </div>
-            <a href="${escapeHtml(post.slug)}" class="post-row__action">読む &rarr;</a>
+            <a href="${escapeHtml(postHref)}" class="post-row__action">読む &rarr;</a>
           </article>`;
   }
 
