@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【2023年版】BTCPayServer（Monacoin）体験用サンプルページ | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="BTCPAYServerを使う際のイメージ画像 BTCPayServer（Monacoin）（仮称）は、オープンソースで開発されている決済システムです。 対面でもネット上でも使用可能です。 支払期日（今回は１０分）を設定し、送金（トランザク…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="【2023年版】BTCPayServer（Monacoin）体験用サンプルページ | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="BTCPAYServerを使う際のイメージ画像 BTCPayServer（Monacoin）（仮称）は、オープンソースで開発されている決済システムです。 対面でもネット上でも使用可能です。 支払期日（今回は１０分）を設定し、送金（トランザク…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2023/10/2023btcpayservermonacoin.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/8MK_3725.JPG">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2023.10.14</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2023-10-14">2023.10.14</time>
+              
+            </div>
+            <h1 class="article-title">【2023年版】BTCPayServer（Monacoin）体験用サンプルページ</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            <table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto;"><tbody><tr><td style="text-align: center;"><a href="../../../assets/blog/8MK_3725.JPG" style="margin-left: auto; margin-right: auto;"><img alt="" border="0" data-original-height="641" data-original-width="1200" height="342" src="../../../assets/blog/8MK_3725.JPG" width="640" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">BTCPAYServerを使う際のイメージ画像</td></tr></tbody></table><br /><p>BTCPayServer（Monacoin）（仮称）は、オープンソースで開発されている決済システムです。</p><p>対面でもネット上でも使用可能です。</p><div>支払期日（今回は１０分）を設定し、送金（トランザクション作成）後、一定の認証数（今回は０認証）に達すると、決済が完了した旨が表示されます。<br /><br />決済に使用するモナコインアドレスも、毎回変わるので、プライバシーもばっちりですし、入金も請求ごとにID管理をすることもできます。<br /><br />モナコイン導入に関する開発を行ったのは今は亡き者と自称する<a href="https://note.mu/cryptcoin_junkey" target="_blank">無職業者BOT</a>師です。<br />こちらも併せてご覧ください。<br /><br /><ol><li><a href="https://note.mu/cryptcoin_junkey/n/nc6edde15fcc8" target="_blank">BTCPayServer はモナコインのサービスをどう変える？ (1 of 3)</a>（note by&nbsp;<a href="https://note.mu/cryptcoin_junkey" target="_blank">cryptcoin_junkey</a>）</li><li><a href="https://note.mu/cryptcoin_junkey/n/nf2696a17055b" target="_blank">BTCPayServer はモナコインのサービスをどう変える？ (2 of 3)</a>（note by&nbsp;<a href="https://note.mu/cryptcoin_junkey" target="_blank">cryptcoin_junkey</a>）</li><li><a href="https://note.mu/cryptcoin_junkey/n/nf2696a17055b" target="_blank">BTCPayServer はモナコインのサービスをどう変える？ (3 of 3)</a>（note by&nbsp;<a href="https://note.mu/cryptcoin_junkey" target="_blank">cryptcoin_junkey</a>）</li></ol><br /><br />公式のツイートも、「わかってる」ので、ご紹介。</div><div><br /></div><div><blockquote class="twitter-tweet"><p dir="ltr" lang="ja">Monacoin (モナー) support to the docker deployment (by <a href="https://twitter.com/WakiyamaP?ref_src=twsrc%5Etfw">@WakiyamaP</a>)<br /><br /> /\__/\ /<br />（　´∀｀）＜　オマエモナー<br />（　　　） 　＼＿＿＿＿＿<br /> ｜ ｜　|<br />（＿_)＿）</p>— BTCPay Server (@BtcpayServer) <a href="https://twitter.com/BtcpayServer/status/1068859128724905985?ref_src=twsrc%5Etfw">December 1, 2018</a></blockquote> </div><div><br />この記事の下部が想定する使い方は、店頭用で、QRコードで商品確認及び説明画面に誘導し、顧客のスマートフォンで決済画面へ進んでもらう方法か、店頭に設置したタブレットなどのディスプレイを使い、店員が金額が決済画面へのボタンを選択して、ディスプレイに決済画面に表示させ、QRコードを顧客のスマートフォンで読み取ってもらう等の運用でしょうか。<br /><br />オンラインマーケットについては、APIで連携をすることで、在庫管理などもできるかと思います。</div><div>WoocommerceやShopfyと連携ができるようです。</div><div>Shopfyは会計freeeとも連携しているので、経理作業の自動化もできるかもしれません。<br /><br />決済が確認できると、チェックマークが表示されるので、わかりやすいです。<br /><hr style="text-align: center;" />
+<style> .btcpay-form { display: inline-flex; align-items: center; justify-content: center; } .btcpay-form--inline { flex-direction: row; } .btcpay-form--block { flex-direction: column; } .btcpay-form--inline .submit { margin-left: 15px; } .btcpay-form--block select { margin-bottom: 10px; } .btcpay-form .btcpay-custom-container{ text-align: center; }.btcpay-custom { display: flex; align-items: center; justify-content: center; } .btcpay-form .plus-minus { cursor:pointer; font-size:25px; line-height: 25px; background: #DFE0E1; height: 30px; width: 45px; border:none; border-radius: 60px; margin: auto 5px; display: inline-flex; justify-content: center; } .btcpay-form select { -moz-appearance: none; -webkit-appearance: none; appearance: none; color: currentColor; background: transparent; border:1px solid transparent; display: block; padding: 1px; margin-left: auto; margin-right: auto; font-size: 11px; cursor: pointer; } .btcpay-form select:hover { border-color: #ccc; } .btcpay-form option { color: #000; background: rgba(0,0,0,.1); } .btcpay-input-price { -moz-appearance: textfield; border: none; box-shadow: none; text-align: center; font-size: 25px; margin: auto; border-radius: 5px; line-height: 35px; background: #fff; }.btcpay-input-price::-webkit-outer-spin-button, .btcpay-input-price::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } </style>
+<form action="https://btcpay.electrum-mona.org/api/v1/invoices" class="btcpay-form btcpay-form--block" method="POST">
+  <input name="storeId" type="hidden" value="4KhTfBEVkUuYeJdDQWB5o9yDqovpmsWy9hu5dTNpdwPo" />
+  <input name="checkoutDesc" type="hidden" value="[Checkout Description]で設定すると表示される文章です。" />
+  <input name="notifyEmail" type="hidden" value="monacoinista@n-ista.org" />
+  <input name="price" type="hidden" value="39" />
+  <input name="currency" type="hidden" value="JPY" />
+  <input name="defaultPaymentMethod" type="hidden" value="MONA" />
+<button class="submit" name="submit" style="background-color: #0f3b21; border-radius: 4px; border-style: none; cursor: pointer; min-height: 57px; min-width: 209px;" title="Pay with BTCPay Server, a Self-Hosted Bitcoin Payment Processor" type="submit"><span style="color: white;">Pay with Monacoin</span></button></form><hr />このボタンは送金システムBTCPayServer（Monacoin）（仮称）のPay buttonの体験用サンプルです。<br />システムを利用して送金されたモナコインは、寄付として扱われます。</div><div>ウェブ上に簡単に設置できて便利。<br /><br />このシステムを使って支払うと、決済金額、日時やIDなどの管理ができるので、便利です。</div><div>インボイス対応したレシートの発行などが課題になりそうです。<br /><br />その他のUI</div><div><a href="https://btcpay.electrum-mona.org/apps/tL8UqpgJPwCMiuyaDs1oWxH5wz8/pos" target="_blank">Point of SaleのProduct list with cartを選択した場合のページ</a></div><div>弁当と温泉卵トッピングなど、まとめて支払えて便利。<br /><br /><a href="https://btcpay.electrum-mona.org/apps/2Yosw3vbocLphWbJgCwXwihafhRw/pos" target="_blank">Point of SaleのProduct listを選択した場合のページ</a></div><div>単一料金で複数の選択肢を提供する場合に便利。<br /><br /><a href="https://btcpay.electrum-mona.org/apps/u2KREEzw2X1FgkcvokxbgFqpgAN/pos" target="_blank">Point of SaleのKeypadを選択した場合のページ</a></div><div>決済する際に値段だけ店員が打ち込む場合に便利。<br /><br />これらは、管理画面のPoint of Saleで作成ができます。</div><div>寄付などの一方的に送っておしまいという使い方以外のウェブ決済で使用するには、WoocommerceやShopfyと連携した方がよさそうです。</div><div><br />スマホで支払う側は、「<a href="../../2019/02/coinomibtcbchethmona.html">Coinomi wallet</a>」や「もにゃ」を使用するとよいかと思います。<br /><br />自分も使ってみたいという方は、古いですがこちらの記事をご覧ください。<br /><a href="../../2018/12/btcpayservermonacoin.html" target="_blank">BTCPayServer（Monacoin）の初期設定から請求まで</a><br /><br />「暗号通貨決済は時間がかかるからタッチ決済しか使われない、QRコード決済は不便だ」みたいな雰囲気だったのに、PayPayなどでQRコード決済が広まったことで、一般人もQRコード決済を使い始めたら慣れてしまったという結果に。</div><div><div>「秘密鍵の管理がー」な人は、PayPayに数百万円を入れてないように、暗号資産決済のウォレットにも数百万円入れずに数千円だけ入れて、取引所からチャージする運用すればいいと思う。</div><div>ただ、それ以外の法制度やサポート体制、安定性という部分でビジネスで利用するには、引き続き課題はある。</div></div>
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>31005568e1f2632a741670cccbd6a281d103427998f25620fcdeae750733f7c3</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2023-10-14:31005568e1f2632a</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2022/11/blog-post.html" class="btn btn--outline btn--sm">&larr; 三次元モナコインちゃん供給のお知らせ</a>
+            <a href="../../../blog/2026/12/monapartywebmonakeys.html" class="btn btn--outline btn--sm">Monaparty（モナコイン）のWEBウォレッ… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

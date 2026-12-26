@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>systemdを使いOS起動時に自動でスクリプトを動かす方法 | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="こんにちは。 最近仕事で1つ大きな課題をクリアし、社会人になって以来初めての達成感に浸っているLmonaです。 太陽の日差しが照りつける中、麦わら帽子に白いワンピース着てこんなひまわり畑にいってみたいもんです。 夏は暑くて嫌ですが、BBQや…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="systemdを使いOS起動時に自動でスクリプトを動かす方法 | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="こんにちは。 最近仕事で1つ大きな課題をクリアし、社会人になって以来初めての達成感に浸っているLmonaです。 太陽の日差しが照りつける中、麦わら帽子に白いワンピース着てこんなひまわり畑にいってみたいもんです。 夏は暑くて嫌ですが、BBQや…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/07/systemdos.html">
+  <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh0iDsT8q2m6IOioaCzQfmut5lfQlGBv0eFmKTYKHaUp3H6I32xgbt7Php83ON2825fHRACo4TAvY1h1wJODVjr2CCUqMRUurqfZqdjzpIL7kaHMSZc8A4aRWvPiz6OEHd-vJ-dtf6eo-c/s400/gatag-00008808.jpg">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2018.07.25</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2018-07-25">2018.07.25</time>
+              <span class="tag">にすたテックラボ</span>
+              <span class="tag">インフラエンジニアLmonaブログ</span>
+            </div>
+            <h1 class="article-title">systemdを使いOS起動時に自動でスクリプトを動かす方法</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            こんにちは。<br />
+最近仕事で1つ大きな課題をクリアし、社会人になって以来初めての達成感に浸っているLmonaです。<br />
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh0iDsT8q2m6IOioaCzQfmut5lfQlGBv0eFmKTYKHaUp3H6I32xgbt7Php83ON2825fHRACo4TAvY1h1wJODVjr2CCUqMRUurqfZqdjzpIL7kaHMSZc8A4aRWvPiz6OEHd-vJ-dtf6eo-c/s1600/gatag-00008808.jpg" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img alt="" border="0" data-original-height="682" data-original-width="1024" height="265" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh0iDsT8q2m6IOioaCzQfmut5lfQlGBv0eFmKTYKHaUp3H6I32xgbt7Php83ON2825fHRACo4TAvY1h1wJODVjr2CCUqMRUurqfZqdjzpIL7kaHMSZc8A4aRWvPiz6OEHd-vJ-dtf6eo-c/s400/gatag-00008808.jpg" width="400" /></a></div>
+<br />
+<br />
+太陽の日差しが照りつける中、麦わら帽子に白いワンピース着てこんなひまわり畑にいってみたいもんです。<br />
+夏は暑くて嫌ですが、BBQや花火など楽しそうなイベントがたくさんありますよね！（ただし、企画すればのはなし）めんどくさがってたらあっという間に夏が終わる・・ということで人を誘ってBBQでもしようかねーなんて頭の中で考えてます。<br />
+皆さんも夏を満喫してくださいね(^^)/<br />
+<br />
+さて、今日は最近習得したOS起動時に自動でスクリプトが発動するような仕掛けについて伝授いたします!(^^)!<br />
+<br />
+<!--more--><br />
+<br />
+＜前提＞<br />
+・OS：centos7<br />
+<br />
+＜目標＞<br />
+centos7から登場したsystemdを利用して起動したいスクリプトをサービス化することでOSを起動するごとにそのサービスが自動起動されるようにする。<br />
+<br />
+＜用意するファイル＞<br />
+１、○○.service（ユニットファイル）<br />
+２、動かしたいスクリプト<br />
+<br />
+＜説明＞<br />
+１、動かしたいスクリプトを配置する<br />
+　# vi /opt/hello.sh<br />
+&nbsp; &nbsp; &nbsp; 〓スクリプト配置〓<br />
+　　　　　　・<br />
+　　　　　　・<br />
+　　　　　　・<br />
+　実行権限を忘れずに与えましょう<br />
+　# chmod 755 /opt/hello.sh<br />
+<br />
+<br />
+２、ユニット定義ファイルをつくる<br />
+　# vi /etc/systemd/system/hello.service<br />
+<br />
+<span style="background-color: #364549; color: #e3e3e3; font-family: , &quot;segoe ui&quot; , &quot;helvetica neue&quot; , &quot;hiragino kaku gothic pron&quot; , , &quot;meiryo&quot; , sans-serif; font-size: 14.4px;"></span><br />
+<div class="highlight" style="background-color: #364549; box-sizing: inherit; color: #e3e3e3; font-family: -apple-system, &quot;Segoe UI&quot;, &quot;Helvetica Neue&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, メイリオ, meiryo, sans-serif; font-size: 14.4px; overflow-x: auto; padding: 0.5em;">
+<pre style="background-color: transparent; border-radius: 0px; border: none; box-sizing: inherit; color: inherit; font-family: SFMono-Regular, Consolas, &quot;Liberation Mono&quot;, Menlo, Courier, monospace; font-size: inherit; line-height: 1.8; padding: 0px;">[Unit]
+Description = hello daemon
+After = network.target
+[Service]
+ExecStart = /opt/hello.sh
+Restart = always
+Type = simple
+
+[Install]
+WantedBy = multi-user.target</pre>
+</div>
+<br />
+＊Descriptionは自分がわかるような説明をかけばOK!<br />
+＊ExecStart部分にサービススタート時に動かすスクリプトのフルパスを記載！<br />
+＊Afterにはこのユニットより先に起動すべきユニットをかく。<br />
+　今回だとhello.shを実行するサービスが起動する前にネットワークサービスを起動させてくださいということ。<br />
+<br />
+３、systemdに対して新しいhello.serviceが存在することを通知する<br />
+　# systemctl daemon-reload<br />
+<br />
+４、自動起動設定を忘れない<br />
+　# systemctl enable hello<br />
+<br />
+５、サービス起動させてステータスもチェック<br />
+　# systemctl start hello<br />
+　# systemctl status hello<br />
+<br />
+６、再起動させてみてちゃんと自動でスクリプトが実行されたか確認！<br />
+　# reboot<br />
+<br />
+＊うまく動かないなってときは/var/log/messagesなどからログをみてみてください！<br />
+<br />
+<br />
+<br />
+こんな簡単にサービスがつくれてしまいました・・<br />
+ただ注意していただきたいのはcentos7からでたsystemdの機能を使っているということです。ほかのバージョンの場合は違うやり方を使うと思われます。<br />
+<br />
+<br />
+ちなみにOSがシャットダウンする前にスクリプトを実行させることも工夫次第でできますよ(^_-)-☆<br />
+<br />
+<br />
+みなさんぜひお試しを。<br />
+<br />
+Lmonaでした。
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>3002020c72fdb59f0afea44adbd2baf85b66c92a906c4145c124d7724bdf0bc7</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2018-07-25:3002020c72fdb59f</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/07/qr.html" class="btn btn--outline btn--sm">&larr; モナコイン決済支援システム、にすた財団の印刷用Q…</a>
+            <a href="../../../blog/2018/07/blog-post_27.html" class="btn btn--outline btn--sm">にすたメンバーで俺のフレンチ・イタリアンにいって… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

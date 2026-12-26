@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BTCPayServer（Monacoin）の初期設定から請求まで | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="BTCPayServerの初期設定方法を説明します。 BTCPayServerは、オープンソースで開発されている決済システムです。 本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セ…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="BTCPayServer（Monacoin）の初期設定から請求まで | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="BTCPayServerの初期設定方法を説明します。 BTCPayServerは、オープンソースで開発されている決済システムです。 本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セ…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/12/btcpayservermonacoin.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/btcpay01.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2019.04.05</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2019-04-05">2019.04.05</time>
+              <span class="tag">モナコイン関連サービス紹介</span>
+            </div>
+            <h1 class="article-title">BTCPayServer（Monacoin）の初期設定から請求まで</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            BTCPayServerの初期設定方法を説明します。<br />
+<br />
+BTCPayServerは、オープンソースで開発されている決済システムです。<br />
+本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セキュアです。<br />
+<br />
+使用感についてはこちらの記事をご覧ください。<br />
+<a href="btcpay-servermonacoin.html">BTCPayServer（Monacoin）体験用サンプルページ</a><br />
+<br />
+使い始めるのに必要なものは、<br />
+<ul>
+<li><b>Eメールアドレス</b></li>
+<li><b>Electrum-Mona</b> または <b>Coinomi</b></li>
+</ul>
+です。<br />
+<br />
+<div class="waku">
+<span style="font-size: x-small;"><b>更新情報</b></span><br />
+<span style="font-size: xx-small;">2019年4月5日　レートについて、MONA/JPYレート（Bitbank）の取得方法に修正</span></div>
+<!--more--><br />
+<h2>
+新規登録</h2>
+BTCPayServer：<a href="https://btcpay.electrum-mona.org/" target="_blank">https://btcpay.electrum-mona.org/</a><br />
+このサーバは、脇山Pが動作確認のために立ち上げたテストサーバです。<br />
+テストサーバなので、予告なく閉鎖されることもありますが、BTCPayServerをいじって動作の確認をする分には問題ないでしょう。<br />
+<br />
+では、まずアクセスします。<br />
+<br />
+<img alt="" border="0" data-original-height="946" data-original-width="1055" height="357" src="../../../assets/blog/btcpay01.png" width="400" />
+<br />
+一番最初に行うのは登録<b>（REGISTER）</b>です。<br />
+右上からのメニューボタンを押すと表示されます。<br />
+どこから登録するのかわかりにくかったです。<br />
+<br />
+<img alt="" border="0" data-original-height="1058" data-original-width="1055" height="400" src="../../../assets/blog/btcpay02.png" width="398" />
+<br />
+REGISTERを押すと、一般的なメールアドレスとパスワードの登録画面が表示されますので、入力したら<b>Register</b>を選択。<br />
+<br />
+<img alt="" border="0" data-original-height="790" data-original-width="1150" height="273" src="../../../assets/blog/btcpay03.png" width="400" />
+<br />
+すでに、「にすた財団購買部」が作成されていますが、初期状態では何も作成されていないので新規作成<b>（➕Create a new store）</b>を選択しストアを作成します。<br />
+ストアに入金先のモナコインウォレットが紐づきます。<br />
+<br />
+<img alt="" border="0" data-original-height="684" data-original-width="1160" height="235" src="../../../assets/blog/btcpay04.png" width="400" />
+<br />
+ストアの名前はご自由にどうぞ。<br />
+<h2>
+General Settings（一般設定）</h2>
+<img alt="" border="0" data-original-height="707" data-original-width="1155" height="243" src="../../../assets/blog/btcpay05-0.png" width="400" /><br />
+ストアの名前を登録すると、General Settingsの画面になります。<br />
+うっかり閉じてしまった人は、メニューのSTORESからストア名のSettingsを押してください。<br />
+<br />
+今回は、必要最低限の設定のみ記載しますが、<br />
+Derivation Schemeは設定をしないと請求書を作成できない部分です。<br />
+<br />
+<b>Derivation Scheme</b>の<b>Modify</b>を選択します<br />
+<br />
+<img alt="" border="0" data-original-height="719" data-original-width="1158" height="247" src="../../../assets/blog/btcpay05.png" width="400" /><br />
+この部分に、モナコインアドレス（公開鍵）を生成するためのマスター公開鍵を入力します。<br />
+マスター公開鍵はElectrum-Monaより取得が可能です。<br />
+<br />
+<img alt="" border="0" data-original-height="531" data-original-width="961" height="220" src="../../../assets/blog/btcpay06.png" width="400" />
+<br />
+<b>Electrum-Monaを開き</b>、メニューのウォレットから、<b>Information</b>を選択すると<b>マスター公開鍵</b>が表示されます。<br />
+<br />
+<b>Coinomiのマスター公開鍵</b>の表示方法はこちら。<br />
+<b><a href="../../2019/02/coinomibtcbchethmona.html" target="_blank">Coinomiのスマホウォレット（口座）開設方法（BTC・BCH・ETH・MONAなど複数通貨対応！）</a></b><br />
+<br />
+入力し、Continueを押すと、マスター公開鍵から生成されたモナコインアドレスが表示されます。<br />
+<br />
+なお、Electrum-Monaの作成についてはこちらの記事をご覧ください。<br />
+<a href="../07/electrum-mona.html" target="_blank"><b>高機能だぞ、Electrum-Mona</b></a><br />
+<br />
+<img alt="" border="0" data-original-height="428" data-original-width="1124" height="151" src="../../../assets/blog/btcpay07.png" width="400" />
+<br />
+次に、Hint addressに、Electrum-Monaのアドレスをどれか一つを上記の枠の中に入力し、Confirmを押すことで、問題がないかの確認をします。<br />
+<br />
+そのモナコインアドレスが入力したマスター公開鍵で生成されるモナコインアドレスであれば、エラーが出ず通ります。<br />
+<h3>
+その他重要な設定</h3>
+<img alt="" border="0" data-original-height="865" data-original-width="1109" height="311" src="../../../assets/blog/btcpay08.png" width="400" />
+<br />
+<br />
+<span style="color: red;">①</span>は、顧客が送金を行う（トランザクションを生成する）までの期限（分）です。<br />
+<span style="color: red;">②</span>は、顧客の送金（トランザクション）が③で設定した回数の認証するまでの期限（分）です。<br />
+<span style="color: red;">③</span>は、送金とみなす認証回数です。0認証（Is unconfirmed）、1認証、2認証、6認証から選べます。（2018年12月11日現在）<br />
+<br />
+それ以外にも、<br />
+<ul>
+<li><b>Add network fee to invoice (vary with mining fees)</b>：（チェック無し）</li>
+</ul>
+<div>
+送金手数料を請求金額に予め追加するかについてです。</div>
+<div>
+これはチェック無しでいいと思います。</div>
+<div>
+<br /></div>
+設定が完了したら、<b>Save</b>を選択して保存します。<br />
+<h3>
+Rates（モナコインのレート）</h3>
+<img alt="" border="0" data-original-height="631" data-original-width="1117" height="225" src="../../../assets/blog/btcpay09.png" width="400" />
+<br />
+次に、<b>Rates</b>を選択してください。<br />
+<br />
+<b> Turn on advanced rate rule scripting</b>を選択し、<b>Continue</b>を押してください。<br />
+<img alt="" border="0" data-original-height="316" data-original-width="1122" height="112" src="../../../assets/blog/monajpy.png" width="400" />
+<br />
+<b>　MONA_JPY = bitbank(MONA_JPY);</b><br />
+<br />
+上記を入力したら、<b>Save</b>を選択して保存します。<br />
+<br />
+以上で初期設定は完了です。<br />
+<br />
+<h3>
+Checkout experience（決済画面）</h3>
+<div>
+お好みで追加してください。</div>
+<div>
+必須ではありません。</div>
+<ul>
+<li><b>Link to a custom logo</b>：（決済画面に左上に表示したいロゴのURL）</li>
+<li><b>Custom HTML title to display on Checkout page</b>：（決済画面のブラウザタイトル）</li>
+<li><b>Default language on checkout</b>：（日本語が良いと思います。）</li>
+<li><b>Requires a refund email</b>：（チェック無し）</li>
+</ul>
+<div>
+<b>Requires a refund email</b>は、決済QRコードを表示する前に、メールアドレスの登録を求めるかについてです。</div>
+<div>
+用途により選択してください。</div>
+<div>
+表示させない場合は、チェック無しです。</div>
+<br />
+<h3>
+INVOICES（請求書作成）</h3>
+請求書の作成は、メニューの<b>INVOICES</b>を押します<br />
+請求書の新規作成<b>（➕ Create an invoice）</b>で請求書を作成できます。<br />
+<br />
+下記が必須入力項目なので、入力してください。<br />
+<ul>
+<li><b>Amount*</b> ：（請求するモナコイン額）</li>
+<li><b>Currency*</b>：（USDからJPYへ変更）</li>
+</ul>
+<hr />
+参考になった方は、寄付をいただけると嬉しいです。<br>
+寄付した方は、39 SUPPORTERとして表示します。
+<form method="POST" action="https://btcpay.electrum-mona.org/api/v1/invoices">
+    <input type="hidden" name="storeId" value="9NZjn7HWqL3pdCinir9WccZowEeBm4Fwm7J7KQBQkiM5" />
+    <input type="hidden" name="price" value="39" />
+    <input type="hidden" name="currency" value="JPY" />
+    <input type="hidden" name="checkoutDesc" value="ブログからの寄付" />
+    <input type="text" name="orderId" placeholder="記名する名前を入力" size="30"/><br />
+    <input type="submit" value="送金画面表示" name="submit" style="width:146px" alt="Pay with BtcPay, Self-Hosted Bitcoin Payment Processor" />
+</form><br />
+*Bitbankのレートを使用<br />
+<br />
+ちなみに、APIについては互換性があるとのことで、こちらをご覧ください。<br />
+<a href="https://bitpay.com/api" target="_blank">BitPay API</a><br />
+<br />
+Invoiceを20以上作成し、連続して受け取っていないアドレスが20続くと、それ以降の入金をウォレットで認識できなくなります。<br />
+その場合は20個のうち、適当なアドレスにコインを送ってください。<br />
+詳しくは下記の記事に書きました。<br />
+<b><a href="../../2019/02/gaplimit.html" target="_blank">暗号通貨のウォレットとGAP LIMITについて</a></b><br />
+<br />
+メニューのAPPSから、この様な<a href="https://btcpay.electrum-mona.org/apps/2vxAi8Ywg9nn33mbFLAhydYXfdkH/pos" target="_blank">ショッピングページ</a>が作れますので、値段が決まっている場合には、店頭でスマホ画面さえあれば、すぐに請求を作ることができます。
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>f26d167eb697b301fcd5ae1e6750f70918b6a70a9437d1a117b623681702f0db</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2019-04-05:f26d167eb697b301</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2019/04/monaboin2019.html" class="btn btn--outline btn--sm">&larr; 新元号「令和」と新作モナカード「MONABOIN…</a>
+            <a href="../../../blog/2018/12/blog-post.html" class="btn btn--outline btn--sm">モナコイナーによる同人誌モナコミと共に振り返る！ &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

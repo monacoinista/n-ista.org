@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSSでLineなどのチャットアプリ風の吹き出しをレスポンシブに再現（Blogger対応版） | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="見慣れたチャットアプリ風の吹き出しをブログなどに組み込むためのCSSとHTML（Blogger対応版）を作成しました。 そういえば、吹き出しを使った記事って、Yahoo!ジオシティーズによくありましたよね。 ちなみに、Yahoo!ジオシティ…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="CSSでLineなどのチャットアプリ風の吹き出しをレスポンシブに再現（Blogger対応版） | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="見慣れたチャットアプリ風の吹き出しをブログなどに組み込むためのCSSとHTML（Blogger対応版）を作成しました。 そういえば、吹き出しを使った記事って、Yahoo!ジオシティーズによくありましたよね。 ちなみに、Yahoo!ジオシティ…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2019/01/csslineblogger.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/line.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2019.01.14</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2019-01-14">2019.01.14</time>
+              <span class="tag">にすたテックラボ</span>
+            </div>
+            <h1 class="article-title">CSSでLineなどのチャットアプリ風の吹き出しをレスポンシブに再現（Blogger対応版）</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            見慣れたチャットアプリ風の吹き出しをブログなどに組み込むためのCSSとHTML（Blogger対応版）を作成しました。<br />
+そういえば、吹き出しを使った記事って、Yahoo!ジオシティーズによくありましたよね。<br />
+<br />
+ちなみに、Yahoo!ジオシティーズは<a href="https://info-geocities.yahoo.co.jp/close/index.html" target="_blank">2019年3月末にサービスが終了</a>するので、みなさん黒歴史の保護を忘れないように気をつけてください。
+<br />
+私が人生で初めて作ったウェブサイトも、Yahoo!ジオシティーズにあります・・・。<br />
+<img alt="" src="../../../assets/blog/line.png" width="100%" />
+<br />
+ちなみに、画像で表示しているのは、アイキャッチを表示させるためです。
+<br />
+実際のサイズがわかるように、下に置いておきます。<br />
+<br />
+<div class="kaiwa-img-left">
+<img alt="" src="../../../assets/blog/nista.png" />
+</div>
+<div class="kaiwa-name-left">
+にすた
+<br />
+<div class="kaiwa-text-left">
+役にたったよって人はモナコインを投げてください！モナコインを使うと、開発者やクリエイターに直接支援ができます。モナコインは仮想通貨です。<br />
+<a href="monacoin:MVtxwcLstn9imCxiJmnUSgzPr9mHPmAy42">寄付アドレス</a></div>
+</div>
+<!--more--><h2>
+CSS</h2>
+<span style="color: #ea9999;"><i><u>下線部分</u></i></span>は変更することで吹き出しの色が変更できます。
+<br />
+<div class="kokuban">
+.kaiwa-img-left {width: 14%;display: inline-block;vertical-align: top;margin-bottom: 10px;box-sizing: border-box;text-align: right;padding-top: 14px;}<br />
+.kaiwa-img-left img{width: 100%;max-width: 75px!important;border-radius: 50%;}<br />
+.kaiwa-name-left{font-size: small;position: relative;width: 62%;display:inline-block;vertical-align:&nbsp; top;margin-left: 4%;margin-right: 18%;margin-bottom: 10px;box-sizing: border-box;}<br />
+.kaiwa-text-left{display:inline-block; background-color: <u><i><span style="color: #ea9999;">#e0edff</span></i></u>;padding: 10px;border-radius: 10px;font-size: medium;}<br />
+.kaiwa-text-left:after {content: '';position: absolute;width: 0;height: 0;border-style: solid;border-width: 7px 15px 7px 0;border-color: transparent <i><u><span style="color: #ea9999;">#e0edff</span></u></i> transparent transparent;top:<br />
+&nbsp;30px;left: -15px;}<br />
+<br />
+.kaiwa-name-right {font-size: small;position: relative;width: 62%;display: inline-block;vertical-align: top;margin-right: 4%;margin-left: 18%;margin-bottom: 10px;box-sizing: border-box;text-align: right;}<br />
+.kaiwa-img-right {width: 14%;display: inline-block;vertical-align: top;margin-bottom: 10px;box-sizing: border-box;padding-top: 14px;text-align: left;}<br />
+.kaiwa-img-right img{width: 100%;max-width: 75px!important;border-radius: 50%;}
+.kaiwa-img-right p{text-align: left;padding:0px;margin:0px;}<br />
+.kaiwa-text-right{display: inline-block;text-align:left;background-color: <u><i><span style="color: #ea9999;">#ffeda5</span></i></u>;padding: 10px;border-radius: 10px;font-size: medium;}<br />
+.kaiwa-text-right:after {content: '';position: absolute;width: 0;height: 0;border-style: solid;border-width: 7px 0 7px 15px;border-color: transparent transparent transparent <span style="color: #ea9999;"><i><u>#ffeda5</u></i></span>;top: 30px;right: -15px;}
+</div>
+<br />
+<h2>
+HTML（左側の吹き出し）</h2>
+<span style="color: #ea9999;"><u><i>下線部分</i></u></span>を変更してください。<br />
+<div class="kokuban">
+&lt;!--左の吹き出し開始地点--&gt;<br />
+&lt;div class="kaiwa-img-left"&gt;<br />
+&lt;img src="<u><i><span style="color: #ea9999;">【画像URL】</span></i></u>" /&gt;<br />
+&lt;/div&gt;&lt;div class="kaiwa-name-left"&gt;<br />
+<u><i><span style="color: #ea9999;">にすた</span></i></u><br />
+&lt;br /&gt;&lt;div class="kaiwa-text-left"&gt;<br />
+<span style="color: #ea9999;"><u><i>このように表示されます。</i></u></span><br />
+&lt;/div&gt;&lt;/div&gt;</div>
+<h2>
+HTML（右側の吹き出し）</h2>
+<i><u><span style="color: #ea9999;">下線部分</span></u></i>を変更してください。
+<br />
+<div class="kokuban">
+&lt;!--右の吹き出し開始地点--&gt;<br />
+&lt;div class="kaiwa-name-right"&gt;<br />
+<u><i><span style="color: #ea9999;">Lmona</span></i></u><br />
+&lt;br /&gt;&lt;div class="kaiwa-text-right"&gt;<br />
+<span style="color: #ea9999;"><u><i>あの、じおしてぃーずってなんですか？</i></u></span><br />
+&lt;/div&gt;&lt;/div&gt;&lt;div class="kaiwa-img-right"&gt;<br />
+&lt;img src="<u><i><span style="color: #ea9999;">【画像URL】</span></i></u>" /&gt;<br />
+&lt;/div&gt;</div>
+みなさんの環境でうまく動きますように。
+<br />
+<h2>
+思い出</h2>
+今では、吹き出しは、ブログ投稿者として、何かコメントをするというようなレベルで使われているように思いますが、吹き出しを使っているウェブサイトは、ディベート形式の形を取っているけど、実は片方に偏っていて、情弱には扱うのが難しいインターネットの代表という感じでした。<br />
+<br />
+具体的には、<b>日本帝国軍が世界的に最弱レベルであったことを議論した結果、証明されたことが判明！</b>みたいネトウヨを釣るためのウェブサイトです。<br />
+当然、批判側も擁護側もの、中の人は同じ人が両方の立場で書いているので、実態は議論なんてものではなく、とにかく偏っていて日本帝国軍擁護側は、論理的なことは発言せず、意味不明なことを喚き始めて最後にはおしっこを漏らして逃げ出すみたいな内容です。<br />
+昨今はフェイクニュースが話題ですが、今も昔も、形は変われど、偏った内容の記事はあり、ネットリテラシーがないとインターネットを使うのは難しいですね。<br />
+<h2>
+吹き出しについて</h2>
+ちなみに、<br />
+もともと、CSSをきちんと勉強したことがなかったこともありますが、上記のコードを作るのに１２時間くらいかかりました。<br />
+コピペで済ませようかなと思っていたのですが、ブラウザサイズを変えるとブラウザの外に出て行ってしまったり、短い文章だと余白が画面いっぱいに出てしまったり、スマホで見ると、下のセンテンスと重なってしまったり、まさかのGoogleのブログサービスであるBloggerのエディタによって&lt;p&gt;や空の&lt;span&gt;などの一部タグが自動的に削除される仕様であったりと、なんとも使いにくかったため、自作を思い至りました。<br />
+position:absoluteを使ったり、<span style="background-color: white; color: #333333; font-family: &quot;lato&quot; , sans-serif; font-size: 16px;">display: inline-blockを使ったり、久しぶりにCSSに触れました。</span><br />
+最後は、Lmona様に泣きつき、力を借りて完成しました。
+<br />
+<br />
+<br />
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>50e60a81718b12426c7fdc61eb7f3bb59194ae9ea3c9fa7602fccde7eadd59e5</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2019-01-14:50e60a81718b1242</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2019/01/aws1.html" class="btn btn--outline btn--sm">&larr; 新卒１年目でAWSソリューションアーキテクトアソ…</a>
+            <a href="../../../blog/2019/01/blog-post_19.html" class="btn btn--outline btn--sm">『モナコイナーの品格』１０箇条 &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

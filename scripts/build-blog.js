@@ -1,0 +1,701 @@
+/**
+ * にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)
+ * ブログ静的サイト・フィード生成スクリプト
+ *
+ * 使い方:
+ *   node scripts/build-blog.js
+ *
+ * data/posts.json を読み込み、以下を一括生成します:
+ *   - blog/<year>/<month>/<slug>.html (全記事の静的HTML)
+ *   - blog/index.html (代表記事5件を先頭にした全記事一覧)
+ *   - feed.xml (RSS 2.0)
+ *   - feed.json (JSON Feed 1.1)
+ */
+
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+const SITE_ROOT = path.resolve(__dirname, "..");
+const SITE_URL = "https://n-ista.org";
+const DATA_PATH = path.join(SITE_ROOT, "data", "posts.json");
+const BLOG_DIR = path.join(SITE_ROOT, "blog");
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizeHashPart(s) {
+  return String(s || "").replace(/\r\n/g, "\n").trim();
+}
+
+function escapeXml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function formatDateDot(isoDate) {
+  if (!isoDate || isoDate.length < 10) return "";
+  return isoDate.slice(0, 10).replace(/-/g, ".");
+}
+
+function relativePrefixFromSlug(slug) {
+  // e.g. slug = "2018/07/blog-post_21.html" -> file is at "blog/2018/07/blog-post_21.html"
+  const depth = slug.split("/").length; // 3 -> "../../../"
+  return "../".repeat(depth);
+}
+
+function sanitizePostHtml(html, relPrefix) {
+  return String(html || "")
+    .replace(/__ASSETS_PREFIX__/g, relPrefix)
+    // Strip legacy inline font-family / font-size clutter gently only for broken fixed widths
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<img\b(?![^>]*\balt\s*=)([^>]*?)(\s*\/?)>/gi, '<img alt=""$1$2>');
+}
+
+function buildHeader(relPrefix, activeBlog = true) {
+  return `  <header class="site-header">
+    <div class="container header-inner">
+      <a href="${relPrefix}index.html" class="site-brand">
+        <img src="${relPrefix}assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="${relPrefix}index.html" class="site-nav__link">概要</a>
+        <a href="${relPrefix}blog/index.html" class="site-nav__link${activeBlog ? " is-active" : ""}"${activeBlog ? ' aria-current="page"' : ""}>記録ブログ</a>
+        <a href="${relPrefix}team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="${relPrefix}policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>`;
+}
+
+function buildFooter(relPrefix) {
+  return `  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="${relPrefix}assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="${relPrefix}index.html">概要</a>
+          <a href="${relPrefix}blog/index.html">記録ブログ</a>
+          <a href="${relPrefix}team/index.html">局員・関係</a>
+          <a href="${relPrefix}policy/index.html">方針・規程</a>
+          <a href="${relPrefix}classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function extractThumbnail(html) {
+  const regex = /<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi;
+  let m;
+  while ((m = regex.exec(String(html || ""))) !== null) {
+    const src = m[1].trim();
+    if (!src) continue;
+    // Skip tiny tracking pixels / Amazon ad widgets
+    if (/amazon-adsystem\.com|adservice\.google|1x1/i.test(src)) continue;
+    return src;
+  }
+  return null;
+}
+
+function buildPostPage(post, prevPost, nextPost) {
+  const relPrefix = relativePrefixFromSlug(post.slug);
+  const pageUrl = `${SITE_URL}/blog/${post.slug}`;
+  const dateDot = formatDateDot(post.date);
+  const desc = post.excerpt || `${post.title} — にすた史料編纂局 記録ブログ`;
+  const thumbRaw = extractThumbnail(post.contentHtml);
+  const rawOgImage = thumbRaw
+    ? thumbRaw.startsWith("__ASSETS_PREFIX__")
+      ? `${SITE_URL}/${thumbRaw.replace("__ASSETS_PREFIX__", "")}`
+      : thumbRaw
+    : `${SITE_URL}/assets/mms-logo.png`;
+  let ogImage = rawOgImage;
+  try {
+    ogImage = new URL(rawOgImage).href;
+  } catch {}
+  const tagsHtml = [
+    post.featured ? '<span class="tag">代表記事</span>' : "",
+    ...(post.categories || []).slice(0, 4).map((c) => `<span class="tag">${escapeHtml(c)}</span>`),
+  ]
+    .filter(Boolean)
+    .join("\n              ");
+
+  const bodyHtml = sanitizePostHtml(post.contentHtml, relPrefix);
+  const sha256 = crypto
+    .createHash("sha256")
+    .update(
+      `${normalizeHashPart(post.title)}\n${normalizeHashPart(post.date)}\n${normalizeHashPart(post.contentHtml)}`,
+      "utf8"
+    )
+    .digest("hex");
+  const txid = String(post.txid || "").trim();
+  const blockHeight = String(post.block || "").trim();
+  const hasRedacted = bodyHtml.includes('class="redacted"') || Boolean(blockHeight);
+  const statusLabel = txid ? "検閲済み" : "検閲前（未刻印）";
+  const sealStateClass = txid ? "seal-stamp" : "seal-stamp seal-stamp--pending";
+  const blockPart = blockHeight
+    ? ` <span class="redacted" title="Mpurseで解除">(BLOCK #${escapeHtml(blockHeight)})</span>`
+    : "";
+  const txRow = txid
+    ? `<p class="seal-info__row">MONACOIN TX: <a href="https://insight.electrum-mona.org/insight/tx/${escapeHtml(txid)}" target="_blank" rel="noopener noreferrer">${escapeHtml(txid)}</a>${blockPart}</p>`
+    : `<p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:${escapeHtml(post.date)}:${sha256.slice(0, 16)}</code>）${blockPart}</p>`;
+  const mpurseBar = hasRedacted
+    ? `<div class="mpurse-bar">
+                <button type="button" class="mpurse-btn" data-mpurse-login>ウォレット連携（黒塗り解除）</button>
+                <button type="button" class="mpurse-btn" data-mpurse-logout style="display:none;">再検閲</button>
+                <span data-mpurse-addr></span>
+              </div>`
+    : "";
+  const sealBoxHtml = `          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="${sealStateClass}">
+              <img src="${relPrefix}assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / ${statusLabel}</p>
+              <p class="seal-info__row">SHA-256: <code>${sha256}</code></p>
+              ${txRow}
+              ${mpurseBar}
+            </div>
+          </aside>`;
+
+  const prevLink = prevPost
+    ? `<a href="${relPrefix}blog/${prevPost.slug}" class="btn btn--outline btn--sm">&larr; ${escapeHtml(prevPost.title.slice(0, 24))}${prevPost.title.length > 24 ? "…" : ""}</a>`
+    : "";
+  const nextLink = nextPost
+    ? `<a href="${relPrefix}blog/${nextPost.slug}" class="btn btn--outline btn--sm">${escapeHtml(nextPost.title.slice(0, 24))}${nextPost.title.length > 24 ? "…" : ""} &rarr;</a>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(post.title)} | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="${escapeHtml(desc)}">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="${escapeHtml(post.title)} | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="${escapeHtml(desc)}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="${escapeHtml(pageUrl)}">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="${relPrefix}assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="${SITE_URL}/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="${SITE_URL}/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="${relPrefix}css/style.css">
+</head>
+<body>
+${buildHeader(relPrefix, true)}
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="${relPrefix}index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="${relPrefix}blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>${escapeHtml(dateDot)}</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="${escapeHtml(post.date)}">${escapeHtml(dateDot)}</time>
+              ${tagsHtml}
+            </div>
+            <h1 class="article-title">${escapeHtml(post.title)}</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            ${bodyHtml}
+          </div>
+
+${sealBoxHtml}
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="${relPrefix}blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${prevLink}
+            ${nextLink}
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+${buildFooter(relPrefix)}
+
+  <script src="${relPrefix}js/main.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function buildIndexPage(posts) {
+  const featuredPosts = posts
+    .filter((p) => p.featured)
+    .sort((a, b) => a.featuredOrder - b.featuredOrder);
+  const nonFeaturedPosts = posts.filter((p) => !p.featured);
+
+  // Top categories for filter pills
+  const catCount = new Map();
+  for (const p of posts) {
+    for (const c of p.categories || []) {
+      catCount.set(c, (catCount.get(c) || 0) + 1);
+    }
+  }
+  const topCats = [...catCount.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([name]) => name);
+
+  const filterPills = [
+    `<button type="button" class="filter-pill is-active" data-filter="all">すべて (${posts.length})</button>`,
+    `<button type="button" class="filter-pill" data-filter="featured">代表記事 (${featuredPosts.length})</button>`,
+    ...topCats.map(
+      (c) => `<button type="button" class="filter-pill" data-filter="${escapeHtml(c)}">${escapeHtml(c)} (${catCount.get(c)})</button>`
+    ),
+  ].join("\n            ");
+
+  function renderRow(post) {
+    const dateDot = formatDateDot(post.date);
+    const cats = [...(post.categories || [])];
+    const filterKey = post.featured ? `featured|${cats.join("|")}` : cats.join("|");
+    const primaryTag = post.featured ? "代表記事" : cats[0] || "記録";
+    const thumbRaw = extractThumbnail(post.contentHtml);
+    const thumbSrc = thumbRaw ? thumbRaw.replace(/__ASSETS_PREFIX__/g, "../") : null;
+    const thumbHtml = thumbSrc
+      ? `<a href="${escapeHtml(post.slug)}" class="post-row__thumb" aria-label="${escapeHtml(post.title)}">
+              <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(post.title)}" loading="lazy">
+            </a>`
+      : `<a href="${escapeHtml(post.slug)}" class="post-row__thumb post-row__thumb--empty" aria-hidden="true">
+              <span>MMS</span>
+            </a>`;
+
+    return `          <article class="post-row post-row--thumb" data-category="${escapeHtml(filterKey)}">
+            ${thumbHtml}
+            <div>
+              <div class="post-row__meta" style="margin-bottom: 6px; padding-top: 0;">
+                <time datetime="${escapeHtml(post.date)}">${escapeHtml(dateDot)}</time>
+                <span class="tag">${escapeHtml(primaryTag)}</span>
+              </div>
+              <h2 class="post-row__title">
+                <a href="${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a>
+              </h2>
+              <p class="post-row__excerpt">${escapeHtml(post.excerpt)}</p>
+            </div>
+            <a href="${escapeHtml(post.slug)}" class="post-row__action">読む &rarr;</a>
+          </article>`;
+  }
+
+  // Strictly newest-first order in blog/index.html
+  const orderedRows = posts.map((p) => renderRow(p)).join("\n\n");
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>記録ブログ | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）の記録ブログ。旧 blog.n-ista.org の全${posts.length}記事を静的アーカイブとして移行・収録しています。">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="記録ブログ | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="旧 blog.n-ista.org の全${posts.length}記事を移行・収録した「にすた史料編纂局」記録ブログ。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${SITE_URL}/blog/">
+  <meta property="og:image" content="${SITE_URL}/assets/mms-logo.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../assets/mms-logo.png">
+
+  <!-- Feeds (RSS / JSON Feed) -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="${SITE_URL}/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="${SITE_URL}/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+${buildHeader("../", true)}
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <span>BLOG</span>
+        </nav>
+        <h1 class="page-hero__title">記録ブログ</h1>
+        <p class="page-hero__desc">
+          旧 <code>blog.n-ista.org</code> より全 ${posts.length} 件の公開記事を移行・収録しています。常に最新記事が先頭に並びます。
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <aside class="archive-note" aria-label="フィード配信案内">
+          <strong>FEED</strong>
+          <a href="../feed.xml" style="text-decoration: underline;">RSS (feed.xml)</a> /
+          <a href="../feed.json" style="text-decoration: underline;">JSON Feed (feed.json)</a> に対応しています（The Monacoinic Times 等からの自動取得用）。
+        </aside>
+
+        <!-- Category Filter -->
+        <div class="blog-toolbar">
+          <div class="filter-pills" role="group" aria-label="分類絞り込み">
+            ${filterPills}
+          </div>
+        </div>
+
+        <!-- Archival List -->
+        <div class="blog-list">
+${orderedRows}
+        </div>
+      </div>
+    </section>
+  </main>
+
+${buildFooter("../")}
+
+  <script src="../js/main.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function buildRss(posts) {
+  const recent = posts.slice(0, 50);
+  const items = recent
+    .map((p) => {
+      const url = `${SITE_URL}/blog/${p.slug}`;
+      const pubDate = p.published ? new Date(p.published).toUTCString() : new Date().toUTCString();
+      const cats = (p.categories || [])
+        .map((c) => `      <category>${escapeXml(c)}</category>`)
+        .join("\n");
+      return `    <item>
+      <title>${escapeXml(p.title)}</title>
+      <link>${escapeXml(url)}</link>
+      <guid isPermaLink="true">${escapeXml(url)}</guid>
+      <pubDate>${escapeXml(pubDate)}</pubDate>
+${cats}
+      <description>${escapeXml(p.excerpt)}</description>
+    </item>`;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>にすた史料編纂局 記録ブログ</title>
+    <link>${SITE_URL}/blog/</link>
+    <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
+    <language>ja</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
+`;
+}
+
+function buildJsonFeed(posts) {
+  const recent = posts.slice(0, 50);
+  return JSON.stringify(
+    {
+      version: "https://jsonfeed.org/version/1.1",
+      title: "にすた史料編纂局 記録ブログ",
+      home_page_url: `${SITE_URL}/blog/`,
+      feed_url: `${SITE_URL}/feed.json`,
+      description:
+        "にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。",
+      language: "ja",
+      items: recent.map((p) => ({
+        id: `${SITE_URL}/blog/${p.slug}`,
+        url: `${SITE_URL}/blog/${p.slug}`,
+        title: p.title,
+        summary: p.excerpt,
+        date_published: p.published || `${p.date}T00:00:00+09:00`,
+        tags: [...(p.featured ? ["代表記事"] : []), ...(p.categories || [])],
+      })),
+    },
+    null,
+    2
+  ) + "\n";
+}
+
+function updateHomeFeatured(posts) {
+  const homePath = path.join(SITE_ROOT, "index.html");
+  if (!fs.existsSync(homePath)) return;
+  const html = fs.readFileSync(homePath, "utf8");
+  const startMarker = "<!-- FEATURED_POSTS_START -->";
+  const endMarker = "<!-- FEATURED_POSTS_END -->";
+  if (!html.includes(startMarker) || !html.includes(endMarker)) return;
+
+  const featuredPosts = posts
+    .filter((p) => p.featured)
+    .sort((a, b) => a.featuredOrder - b.featuredOrder);
+
+  const rows = featuredPosts
+    .map((post) => {
+      const dateDot = formatDateDot(post.date);
+      const href = `blog/${post.slug}`;
+      const thumbRaw = extractThumbnail(post.contentHtml);
+      const thumbSrc = thumbRaw ? thumbRaw.replace(/__ASSETS_PREFIX__/g, "") : null;
+      const thumbHtml = thumbSrc
+        ? `<a href="${escapeHtml(href)}" class="post-row__thumb" aria-label="${escapeHtml(post.title)}">
+              <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(post.title)}" loading="lazy">
+            </a>`
+        : `<a href="${escapeHtml(href)}" class="post-row__thumb post-row__thumb--empty" aria-hidden="true">
+              <span>MMS</span>
+            </a>`;
+
+      return `          <article class="post-row post-row--thumb">
+            ${thumbHtml}
+            <div>
+              <div class="post-row__meta" style="margin-bottom: 6px; padding-top: 0;">
+                <time datetime="${escapeHtml(post.date)}">${escapeHtml(dateDot)}</time>
+                <span class="tag">代表記事</span>
+              </div>
+              <h3 class="post-row__title">
+                <a href="${escapeHtml(href)}">${escapeHtml(post.title)}</a>
+              </h3>
+              <p class="post-row__excerpt">${escapeHtml(post.excerpt)}</p>
+            </div>
+            <a href="${escapeHtml(href)}" class="post-row__action">読む &rarr;</a>
+          </article>`;
+    })
+    .join("\n\n");
+
+  const re = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+  const updated = html.replace(re, `${startMarker}\n${rows}\n          ${endMarker}`);
+  fs.writeFileSync(homePath, updated, "utf8");
+}
+
+function inlineMd(line) {
+  return escapeHtml(line)
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\|\|([^|]+)\|\|/g, '<span class="redacted" title="Mpurseで解除">$1</span>');
+}
+
+function markdownToHtml(md) {
+  const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  let inList = false;
+  let inQuote = false;
+  const close = () => {
+    if (inList) { out.push("</ul>"); inList = false; }
+    if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { close(); continue; }
+    if (line.startsWith("### ")) { close(); out.push(`<h3>${inlineMd(line.slice(4))}</h3>`); }
+    else if (line.startsWith("## ")) { close(); out.push(`<h2>${inlineMd(line.slice(3))}</h2>`); }
+    else if (line.startsWith("# ")) { close(); out.push(`<h2>${inlineMd(line.slice(2))}</h2>`); }
+    else if (line.startsWith("- ") || line.startsWith("* ")) {
+      if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`  <li>${inlineMd(line.slice(2))}</li>`);
+    } else if (line.startsWith("> ")) {
+      if (inList) { out.push("</ul>"); inList = false; }
+      if (!inQuote) { out.push("<blockquote>"); inQuote = true; }
+      out.push(`  <p>${inlineMd(line.slice(2))}</p>`);
+    } else {
+      close();
+      out.push(`<p>${inlineMd(line)}</p>`);
+    }
+  }
+  close();
+  return out.join("\n");
+}
+
+function stripTags(html) {
+  return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function parsePublishedJst(rawDate, fallbackDate) {
+  const s = String(rawDate || "").trim();
+  // Match YYYY-MM-DD HH:mm(:ss) or YYYY-MM-DDTHH:mm(:ss)(+TZ/Z)?
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?)?$/);
+  if (m) {
+    const dateStr = m[1];
+    const hh = m[2] || "00";
+    const mm = m[3] || "00";
+    const ss = m[4] || "00";
+    const tz = m[5] || "+09:00";
+    return { dateStr, publishedIso: `${dateStr}T${hh}:${mm}:${ss}${tz}` };
+  }
+  const fb = fallbackDate || "2027-01-01";
+  return { dateStr: fb, publishedIso: `${fb}T00:00:00+09:00` };
+}
+
+function loadMarkdownPosts() {
+  const postsDir = path.join(SITE_ROOT, "posts");
+  if (!fs.existsSync(postsDir)) return [];
+  const results = [];
+  for (const file of fs.readdirSync(postsDir)) {
+    if (!/\.md$/i.test(file)) continue;
+    const raw = fs.readFileSync(path.join(postsDir, file), "utf8").replace(/\r\n/g, "\n");
+    const fmMatch = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    const meta = {};
+    let bodyMd = raw;
+    if (fmMatch) {
+      for (const line of fmMatch[1].split("\n")) {
+        const idx = line.indexOf(":");
+        if (idx === -1) continue;
+        meta[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+      }
+      bodyMd = fmMatch[2];
+    }
+    const baseName = file.replace(/\.md$/i, "");
+    const dateMatch = baseName.match(/^(\d{4}-\d{2}-\d{2})-(.+)$/);
+    const { dateStr, publishedIso } = parsePublishedJst(meta.date, dateMatch ? dateMatch[1] : "2027-01-01");
+    const [yyyy, mm] = dateStr.split("-");
+    const slugPart = (meta.slug || (dateMatch ? dateMatch[2] : baseName))
+      .replace(/[^a-zA-Z0-9_-]/g, "-")
+      .toLowerCase();
+    const slug = `${yyyy}/${mm}/${slugPart}.html`;
+    const categories = (meta.category || "記録").split(",").map((c) => c.trim()).filter(Boolean);
+    const contentHtml = markdownToHtml(bodyMd);
+    const plain = stripTags(contentHtml);
+    const excerpt = plain.length > 120 ? plain.slice(0, 120).trim() + "…" : plain;
+    const featured = String(meta.featured || "").toLowerCase() === "true";
+
+    results.push({
+      slug,
+      legacyUrl: `${SITE_URL}/blog/${slug}`,
+      title: meta.title || slugPart,
+      published: publishedIso,
+      updated: publishedIso,
+      date: dateStr,
+      categories,
+      featured,
+      featuredOrder: featured ? 0 : 999,
+      excerpt,
+      contentHtml,
+      txid: meta.txid || "",
+      block: meta.block || "",
+    });
+  }
+  return results;
+}
+
+function main() {
+  const jsonPosts = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
+  const mdPosts = loadMarkdownPosts();
+  const bySlug = new Map();
+  for (const p of jsonPosts) bySlug.set(p.slug, p);
+  for (const p of mdPosts) bySlug.set(p.slug, p); // posts/*.md overrides same slug
+
+  const nowMs = Date.now();
+  const allPosts = [...bySlug.values()];
+  const posts = allPosts.filter((p) => {
+    const t = Date.parse(p.published || `${p.date}T00:00:00+09:00`);
+    return Number.isNaN(t) || t <= nowMs;
+  });
+  const scheduledCount = allPosts.length - posts.length;
+  posts.sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+
+  // Generate individual article HTML pages
+  for (let i = 0; i < posts.length; i++) {
+    const post = posts[i];
+    const prevPost = i + 1 < posts.length ? posts[i + 1] : null; // older
+    const nextPost = i - 1 >= 0 ? posts[i - 1] : null; // newer
+    const outPath = path.join(BLOG_DIR, post.slug);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buildPostPage(post, prevPost, nextPost), "utf8");
+  }
+
+  // Generate blog/index.html
+  fs.writeFileSync(path.join(BLOG_DIR, "index.html"), buildIndexPage(posts), "utf8");
+
+  // Update featured pickup block in index.html
+  updateHomeFeatured(posts);
+
+  // Generate feed.xml & feed.json
+  fs.writeFileSync(path.join(SITE_ROOT, "feed.xml"), buildRss(posts), "utf8");
+  fs.writeFileSync(path.join(SITE_ROOT, "feed.json"), buildJsonFeed(posts), "utf8");
+
+  console.log(
+    `Generated ${posts.length} published article pages (${scheduledCount} scheduled for future release), blog/index.html, index.html pickup, feed.xml, and feed.json.`
+  );
+}
+
+main();

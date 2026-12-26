@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monacoin Core（0.16.2）の解説とBlock Withholding Attackとは | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="画像はモナコインとは全く関係がない男性です。 Monacoin Coreが0.16.2にアップデートされました。 Monacoin 0.16.2をリリースしました。攻撃によるreorg対策を行っているので更新を強く推奨します。 Monaco…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="Monacoin Core（0.16.2）の解説とBlock Withholding Attackとは | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="画像はモナコインとは全く関係がない男性です。 Monacoin Coreが0.16.2にアップデートされました。 Monacoin 0.16.2をリリースしました。攻撃によるreorg対策を行っているので更新を強く推奨します。 Monaco…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/09/monacoin-core0162block-withholding.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/8MK_7233.jpg">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2018.09.12</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2018-09-12">2018.09.12</time>
+              <span class="tag">モナコイン史</span>
+              <span class="tag">モナコイン関連サービス紹介</span>
+            </div>
+            <h1 class="article-title">Monacoin Core（0.16.2）の解説とBlock Withholding Attackとは</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            <img alt="" src="../../../assets/blog/8MK_7233.jpg" width="100%" />
+<br />
+<div style="text-align: center;">
+<span style="font-size: xx-small;">画像はモナコインとは全く関係がない男性です。</span></div>
+<div>
+<br /></div>
+Monacoin Coreが0.16.2にアップデートされました。<br />
+<blockquote class="twitter-tweet" data-lang="ja">
+<div dir="ltr" lang="ja">
+Monacoin 0.16.2をリリースしました。攻撃によるreorg対策を行っているので更新を強く推奨します。<br />
+Monacoin Core v0.16.2 released! All users are strongly advised to upgrade.</div>
+— monacoinproject (@tcejorpniocanom) <a href="https://twitter.com/tcejorpniocanom/status/1039797529947172864?ref_src=twsrc%5Etfw">2018年9月12日</a></blockquote>
+
+
+面倒臭がらずにアップデートをしましょう。<br />
+ダウンロードは<a href="https://monacoin.org/" target="_blank">こちら</a>から。<br />
+<br />
+では、稚拙ながら、以下に解説をします。<br />
+<!--more--><br />
+<br />
+<h1>
+アップデートの経緯</h1>
+主なアップデートの内容は、モナコインのブロックチェーンへのアタック対策です。<br />
+<br />
+ブロックチェーンは、全体として見ると、取引が格納されたブロックを数珠つなぎに一本に繋がっていく様子から、「ブロックチェーン」とその名前がつけられたものと思いますが、個々のブロックを繋ぐ段階では、マイニングは競争であるため、ほぼ同時にブロックを見つけた場合などには、頻繁にブロックチェーンに枝分かれが発生し、どちらの枝が正規のもの（正しいブロックチェーン）であるかを判断するルールが必要です。<br />
+<br />
+その際に、最長のブロックチェーンを「正しいブロックチェーン」として扱うことになっており、無視されるブロック達を「オーファン（orphan）ブロック」と呼びます。<br />
+オーファンブロック側の視点では、ブロックチェーンは再構成（Reorganization、いわゆる「reorg」とか「巻き戻し」）され、以後そのブロックは無視されます。<br />
+<br />
+ちなみに、自分の取引が含まれるブロックにreorgが発生し、オーファンブロックになってしまったとしても、改めて正しいブロックチェーンにその取引は取り込まれるので安心です。<br />
+<br />
+しかし、先日、とある海外の取引所が上記のルールを利用され、モナコインを盗まれました。<br />
+方法としては、その取引所が、自身へモナコインの入金があったことを承認（正当なブロックチェーンと認識）した後に、悪意ある者が故意に隠していた、より長いブロックチェーンを公開することで、意図的にreorgを起こすことで実行されました。<br />
+<br />
+取引所のデータベースは、ブロックチェーンとは独立しているので、reorgの結果、取引所にモナコインが存在していないのに、その取引所はモナコインが入金されたものとして認識しているために、その取引所で売買ができてしまったのです。<br />
+<br />
+いわゆる、モナコインに対するSelfish Mining（またはBlock Withholding Attack）事件です。<br />
+<br />
+ブロックチェーンとしては正常な挙動であり、この事件が起こるまで、「なぜ、ビットコイン の６認証（６０分程）と同様に、モナコインも６認証（９分程）で正当なブロックチェーンであると確定していいのか」ということが、あまり検討さされなかったので、仕方がないのですが、酷な言い方ですが、取引所が正しいブロックチェーンの確定（ファイナリティ）を見誤ったとも言えます。<br />
+<br />
+この事件を受けて、<a href="../07/bitbank.html">Bitbank</a>は認証回数を１００認証（１５０分程）や、tipmonaは３０認証（４５分程）へ変更しています。<br />
+<br />
+bitFlyerの加納裕三社長はTwitterで、この事件に関しブロックチェーンが改竄されたと報道を受け、この事件はファイナリティの問題だと強調しています。
+<br />
+<blockquote class="twitter-tweet" data-lang="ja">
+<div dir="ltr" lang="ja">
+モナコインの件に関して、改ざん不可能性(immutability)とファイナリティを勘違いしています。今回の件は想定されており、特に大きなニュースになる事案でもありません。<br />
+<br />
+ブロックチェーンが改ざん不可能であることは間違いありません。</div>
+— 加納裕三 (Yuzo Kano) (@YuzoKano) <a href="https://twitter.com/YuzoKano/status/998180002989391873?ref_src=twsrc%5Etfw">2018年5月20日</a></blockquote>
+<br />
+<h1>
+アップデートの内容</h1>
+<div>
+<br /></div>
+さて、今回のアップデートにより、ジャッジノードと呼ばれる特別なノードがネットワーク上に複数設置され、予め定められたルールに基づいて、モナコインのブロックチェーンを確定させるようになります。<br />
+<br />
+今後は、このジャッジノードへブロックの発見報告が先に届いた方が「正当なブロックチェーン」としてみなされるということだと思います。<br />
+ジャッジノードが悪意のある者に攻撃されるリスクや、狂って暴走する可能性もあります。<br />
+したがって、手放しで喜ぶかは考え方次第です。<br />
+<blockquote class="twitter-tweet" data-lang="ja">
+<div dir="ltr" lang="ja">
+monacoin 0.16.2はreorgに関する判定が実質中央集権的？になりますので、人によって感じ方が分かれる絶妙な更新内容になっていると思います。<br />
+個人的には、認証数が少ない場合に攻撃が比較的しやすい現状はすでにmonacoinの価値が毀損された状態になっていると考えているため...-&gt;</div>
+— なちゃっと (@nachat_dayo) <a href="https://twitter.com/nachat_dayo/status/1039814015663321088?ref_src=twsrc%5Etfw">2018年9月12日</a></blockquote>
+
+
+<br />
+<blockquote class="twitter-tweet" data-lang="ja">
+<div dir="ltr" lang="ja">
+ん～<br />
+にてしても長期的に考えるとやはり微妙な気がする...<br />
+あくまで中期的な処置になるといいなと思うなあ</div>
+— なちゃっと (@nachat_dayo) <a href="https://twitter.com/nachat_dayo/status/1039814832239693824?ref_src=twsrc%5Etfw">2018年9月12日</a></blockquote>
+
+
+<br />
+モナコインの開発者（通称、わたなべ氏）も下記のように述べるのはそのためでしょう。
+<br />
+<div class="inyo">
+物議を醸しそうな手法は避けるべきなのは重々承知で、まずはチェーンの安定と導入・廃止のしやすさを取った。<br />
+ハイブリッド案も検討したが採算度外視なら攻撃可能で、規模の小さいコインでの採用は危険と判断。<br />
+他のチェーンに依存する提案も来たが、それはあまり好ましくないかなと保留。
+<br />
+<br />
+<a href="https://gist.github.com/monacoinproject/ff813bc5ec64783ca39dd5d058bc58f2#gistcomment-2704525" target="_blank">引用元</a></div>
+<br />
+中央集権化、つまり、ブロックチェーンの分散台帳の意義がなくなるのではないかという意見に対しては、わたなべ氏は、次のようにコメントをしています。
+<br />
+<blockquote class="twitter-tweet" data-lang="ja">
+<div dir="ltr" lang="ja">
+所謂マスターノードに移行したら戻れなくなる点と、Bitcoinの仕様から大きく逸脱することで関連技術の流用が難しくなる。<br />
+対してジャッジノード案は所詮一時的な対策であり、現仕様のまま導入・廃止がいつでも可能。<br />
+今のMonacoinはCoreだけで成り立ってるわけではないので。 <a href="https://t.co/0qvHubYUPO">https://t.co/0qvHubYUPO</a></div>
+— monacoinproject (@tcejorpniocanom) <a href="https://twitter.com/tcejorpniocanom/status/1040514982754959360?ref_src=twsrc%5Etfw">2018年9月14日</a></blockquote>
+
+わたなべ氏のモナコインに対する開発方針として透けて見えるのは、モナコインは新たな技術を開拓していくのではなく、既存の実践的な技術を取り込み、実際の問題の解決策として導入していく点にあると思われます。<br />
+この点については、いつか記事に書いてみたいと思います。<br />
+Monacoin Coreについて、もっと知りたい方はこちら。<br />
+<a class="embedly-card" href="../07/monacoin-core.html">とりあえず、古参が使っているMonacoin Core（フルノード）</a>
+<br />
+<br />
+アップデートの内容はこちらです。<br />
+<div class="inyo">
+51%攻撃などの大規模reorgを狙った攻撃を無効化するため、0.16.2がある程度浸透したところでチェックポイントの配信が行われます(*)。<br />
+<br />
+ジャッジノードと呼ばれる特別なノードがネットワーク上に複数設置され、予め定められたルールに基づいてチェーンを確定させます。採掘から数ブロックの経過をモニタし、確定したブロックをチェックポイントとして配信します。<br />
+<br />
+判定には個々のトランザクションの内容は参照されず、Monacoinprojectが取引に介入するようなことはありません。ただしMonacoinのチェーンを乱すSelfish Mining等の手法に対しては今後対策を行う可能性はあります。ジャッジノードの仕様についてはセキュリティの点から非公開とします。<br />
+<br />
+最後に受信したチェックポイントはdumpvolatilecheckpointコマンドで参照できるので、このコマンドで返るHeightの値より低ければ入金は確定したとして良いと思います。ただしメンテナンス等によりチェックポイントの配信が停止する場合も考えられるので、200ブロック以上経過など、大きめのブロック数経過による判定も併用してください。<br />
+<br />
+また、このチェックポイントの受信は強制ではなく、monacoin.conf（cmdcheckpoint=false）又は実行時に引数（-cmdcheckpoint=false）を指定することで拒否できます。チェックポイント関連RPCを用いて誰でも同様の機能を作成可能なので、より良い提案があればそちらを使用されると良いかと思います。<br />
+<br />
+* 0.16.2の浸透前でもテストのため配信する場合があります。 一度配信されるとネットワーク上に残り続けるので、本配信開始前に古いブロックのチェックポイントを受け取ることがありますが正しい動作です。<br />
+<br />
+<a href="https://gist.github.com/monacoinproject/ff813bc5ec64783ca39dd5d058bc58f2#file-checkpoint-txt" target="_blank">引用元</a></div>
+<br />
+今回のアップデートは、中央集権化という批判もあり得るところですが、以下の記事に書いたような、全体へ影響を与えるゲームルールの整備と、個々の環境への介入を区別して議論するのも面白いかもしれません。<br />
+詳しくはこちら。<br />
+<a href="../07/blog-post_11.html" target="_blank"><b>POWは平等か？平等ってなんだろう&nbsp;</b></a><br />
+<br />
+２０１９年２月現在では、モナコインのアルゴリズムに対応したASICが登場し、ネットハッシュレートがNicehashで購入できるハッシュレートと比較して大きくなっています。<br />
+その結果、同様の攻撃の成功するためのコストはさらに大きくなっています。<br />
+<br />
+ASICについてはこちら。<br />
+<a href="lyra2rev2-asic-minerasic.html" target="_blank"><b>LYRA2REV2対応のASIC MINERとモナコインの今後</b></a><br />
+<br />
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>20a75fea4b35175ee1f0ef08a7e7591cc64e5192b9e8f58b2423b02ff4a59e19</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2018-09-12:20a75fea4b35175e</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/09/voxel.html" class="btn btn--outline btn--sm">&larr; VOXELをモナカードコレクションに追加しました…</a>
+            <a href="../../../blog/2018/09/blog-post_16.html" class="btn btn--outline btn--sm">自己責任とは　#暗号通貨界隈のキーワードを考える &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

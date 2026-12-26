@@ -1,0 +1,4 @@
+# Local backups (do not publish to GitHub Pages)
+takeout-*.zip
+*.zip
+assets/original/

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>モナコイン（Monacoin）に対するWithholding Attackと顧客資産を流出させたLivecoin.netについて | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="2018年5月に発生した、モナコイン（Monacoin）に対するWithholding Attackを受けて Livecoin.net取引所 （以下「Livecoin」）が顧客資産を流出させた事件（以下「本事件」）と被害に遭ったLiveco…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="モナコイン（Monacoin）に対するWithholding Attackと顧客資産を流出させたLivecoin.netについて | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="2018年5月に発生した、モナコイン（Monacoin）に対するWithholding Attackを受けて Livecoin.net取引所 （以下「Livecoin」）が顧客資産を流出させた事件（以下「本事件」）と被害に遭ったLiveco…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2019/02/monacoinwithholding-attacklivecoin.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/V21HwOx4.jpg">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2019.02.24</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2019-02-24">2019.02.24</time>
+              <span class="tag">モナコイン史</span>
+            </div>
+            <h1 class="article-title">モナコイン（Monacoin）に対するWithholding Attackと顧客資産を流出させたLivecoin.netについて</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            2018年5月に発生した、モナコイン（Monacoin）に対するWithholding Attackを受けて<a href="https://www.livecoin.net/en" target="_blank">Livecoin.net取引所</a>（以下「Livecoin」）が顧客資産を流出させた事件（以下「本事件」）と被害に遭ったLivecoinユーザの可能な対応についての考察<br />
+<br />
+法学的な視点から考えた、ユーザの意見の一つとして読んでいただけると幸いである。<br />
+<img alt="" src="../../../assets/blog/V21HwOx4.jpg" width="100%" />
+<br />
+<div style="text-align: center;">
+<span style="font-size: xx-small;">絵の提供　<a href="https://twitter.com/75min_kingyo" target="_blank">金魚坂★なごみん</a>師 『<b>奪われし時の記憶</b></span><span style="font-size: xx-small;">』</span></div>
+<h2>
+本事件の概要</h2>
+2018年5月にLivecoinが攻撃を受け、Livecoinでモナコインを購入したユーザがモナコインを引き出すことができない状況に陥った。<br />
+攻撃者のとった手法は、Livecoinが攻撃者からのモナコインの送金を完了したとみなし、モナコインの売却が可能になった後に、モナコインのブロックチェーンを巻き戻(reorgnisation)すことで、Livecoinにモナコインがないのにもかかわらず、モナコインをLivecoinで売却が可能な状態を作り出してモナコインを売却して利益を不当に得たのである。<br />
+<br />
+現在、Livecoinからの出金は停止中であり、Livecoinでモナコインを購入しても出金することはできない。<br />
+<h2>
+Monacoin Project（モナコイン開発者チーム）</h2>
+本事件に関し、モナコインの開発者チーム（以下「Monacoin Project」）に対して対応を求める声があるが、以下の理由でMonacoin Projectに対応できることはない。<br />
+<br />
+求められる対応内容として、<br />
+<ol>
+<li>Monacoin Projectの持つ財産を用いてLivecoinに補償をする</li>
+<li>ハードフォークを提案し、Livecoinの損失分を補填する。</li>
+</ol>
+1．については、モナコインは、MIT Licenceで提供されているため、損害がいかなる理由で発生したとしても開発者は免責され、責任を追及することはできない。<br />
+このような免責の規定がある場合でも、日本法のもとでは、故意や、故意と同一視できる過失（以下「重過失」）がある場合には免責が適用されない可能性があるが、本事件で発生したブロックチェーンの巻き戻りは暗号通貨としては正常な動作の結果（仕様）であるため、Monacoin Projectには一切の過失も認めることができず、補償を求めることは筋違いである。<br />
+また、このような損害発生時に公共の利益のためにMonacoin Projectから見舞金を搬出するということも、Monacoin Projectにはそのような財産を有していないので実行することができない。<br />
+<br />
+<div class="inyo">
+<b><span style="font-size: x-small;">MIT Licenceの概要</span></b><br />
+<span style="font-size: x-small;">このソフトウェアを誰でも無償で無制限に扱って良い。ただし、著作権表示および本許諾表示をソフトウェアのすべての複製または重要な部分に記載しなければならない。</span><br />
+<span style="font-size: x-small;">作者または著作権者は、ソフトウェアに関してなんら責任を負わない。
+</span><br />
+<span style="font-size: xx-small;">出典　<a href="https://ja.wikipedia.org/wiki/MIT_License" target="_blank">Wikipedia（MIT License）</a></span></div>
+<br />
+2．については、Monacoin Projectから提案することが可能であるが、ユーザの支持が得られないハードフォークは、通貨を複数に分裂させ、混乱を引き起こすのみである。<br />
+開発者は自由に開発できるのだが、モナコインが通貨として存在するためには、実質的に開発者は、モナコインユーザの無言の信託が必要不可欠であり、モナコインユーザが支持しない、または支持を失うような行為は慎むべきであり、個人的に本事件においてはハードフォークを提案すべきではないと考える。<br />
+もちろん、ユーザが補償について議論を呼びかけることは問題ないし、多数から支持を得られる状況で、開発者がハードフォークを提案しないのであれば、自らハードフォークを提案して、別のコインを誕生させても良い。<br />
+<br />
+結論として、誰もMonacoin Projectに損害賠償を求めることはできず、その他Monacoin Projectにできることはない。<br />
+<h2>
+Livecoin運営とユーザ</h2>
+Livecoinはユーザから売買手数料等の収益を得る営利事業である。<br />
+ユーザは利用時にLivecoinのUser Agreement（以下「利用規約」）に同意をする。<br />
+<br />
+利用規約には、本事件のような場合にはLivecoinは免責される旨が規定されている。<br />
+利用規約の解釈について、適用法と裁判所管轄の定めがないが、仮に日本法を適用し、日本の裁判所にて訴訟を起こす場合には、重過失がある場合には免責が適用されない可能性があるが、以下の理由からLivecoinに重過失があるというのは難しい。<br />
+<br />
+本事件発生の原因は、モナコイン送金を完了したとみなす認証回数をLivecoinが低く設定したことである。<br />
+通常、モナコインのマイニングで新たに誕生したコインは認証回数を１０１認証（１５０分程）で確定させているのに対し、Livecoinはそれよりも低く設定していたようであるが、Livecoinに重過失があるかというと、業界の運用状況を考えると難しいのではないか。<br />
+なぜなら、この事件が起こるまで、「なぜ、ビットコイン の６認証（６０分程）と同様に、モナコインも６認証（９分程）で正当なブロックチェーンであると確定していいのか」ということが、あまり検討されなかったのである。<br />
+<br />
+本事件を受けて、Bitbankはモナコイン入金時の認証回数を１００認証（１５０分程）とするなどの対応が業界で行われている。<br />
+<br />
+その他、KYC（顧客の本人確認）を精確に実施していない点や、モナコインのブロックチェーンが頻繁に巻き戻っていた状況の監視と対応を怠った点などその他技術的な部分で顧客の資産を保護する上で重過失がなければ、利用規約においてLivecoinは免責され、ユーザはLivecoinに対して損害の賠償を求めることはできない。<br />
+<br />
+では、ユーザは犯人に直接請求できるかというと、ユーザの持つ情報では、不可能に近い。<br />
+その点、Livecoinは犯人に関する情報を最も保有しているという立場であり、顧客の資産に対し一定の行動を求められる立場であることから、実際に資金がかえってくるかは別問題としても、ユーザは警察機関と連携し顧客の資産を取り戻す努力を求めることが限界であると思われる。<br />
+<br />
+過去の本事件に関連する記事はこちら。<br />
+<b><a href="../../2018/09/monacoin-core0162block-withholding.html" target="_blank">MONACOIN CORE（0.16.2）の解説とBLOCK WITHHOLDING ATTACKとは</a></b><br />
+<br />
+２０１９年２月現在では、モナコインのアルゴリズムに対応したASICが登場し、ネットハッシュレートがNicehashで購入できるハッシュレートと比較して大きくなっています。<br />
+その結果、同様の攻撃の成功するためのコストはさらに大きくなっています。<br />
+<br />
+ASICについてはこちら。<br />
+<a href="../../2018/09/lyra2rev2-asic-minerasic.html" target="_blank"><b>LYRA2REV2対応のASIC MINERとモナコインの今後</b></a>
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>1751225da53653e2386f94e08772d2459a31432c1adf94f93868066ec071c5db</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2019-02-24:1751225da53653e2</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2019/02/coinomibtcbchethmona.html" class="btn btn--outline btn--sm">&larr; Coinomiのスマホウォレット（口座）開設方法…</a>
+            <a href="../../../blog/2019/02/blog-post_24.html" class="btn btn--outline btn--sm">ぶっりだいこん！いえす！ &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

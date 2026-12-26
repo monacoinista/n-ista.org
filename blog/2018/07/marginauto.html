@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中央寄せに便利なmargin:autoの落とし穴・・！ | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="こんにちは！ 仕事初めてから1週間過ぎるのが早いです・・( ;∀;) 土日がすぐ来るのは嬉しいことなのですが、このまま月日が経って何も成長してないのにもうこんなに年とっちゃった・・？ってことになるのは避けたいです。 日々学びの精神を忘れずに…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="中央寄せに便利なmargin:autoの落とし穴・・！ | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="こんにちは！ 仕事初めてから1週間過ぎるのが早いです・・( ;∀;) 土日がすぐ来るのは嬉しいことなのですが、このまま月日が経って何も成長してないのにもうこんなに年とっちゃった・・？ってことになるのは避けたいです。 日々学びの精神を忘れずに…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/07/marginauto.html">
+  <meta property="og:image" content="https://n-ista.org/assets/mms-logo.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2018.07.07</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2018-07-07">2018.07.07</time>
+              <span class="tag">にすたテックラボ</span>
+              <span class="tag">インフラエンジニアLmonaブログ</span>
+            </div>
+            <h1 class="article-title">中央寄せに便利なmargin:autoの落とし穴・・！</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            <div class="separator" style="clear: both; text-align: center;">
+</div>
+<br />
+こんにちは！<br />
+仕事初めてから1週間過ぎるのが早いです・・( ;∀;)<br />
+土日がすぐ来るのは嬉しいことなのですが、このまま月日が経って何も成長してないのにもうこんなに年とっちゃった・・？ってことになるのは避けたいです。<br />
+日々学びの精神を忘れずに生きよう！(=ﾟωﾟ)ﾉということで学んだ知識をかいていきます。<br />
+<br />
+今日は「margin autoの使い方」についてです。<br />
+WEBページを作成している方なら多くの人が知っているであろうmargin auto。<br />
+私はもちろん最近知りました。<br />
+<br />
+通常何も指定しなければdivやpといったブロック要素は左寄りですよね？<br />
+でもそれだと初心者感丸出し・・ってときに「中央寄せ　css」で検索するとだいたい出てきます。<br />
+<!--more--><br />
+<br />
+ここからはWEB制作にも慣れてきてmargin autoを結構使い始めた時に陥った落とし穴について話します。<br />
+<br />
+状況：style="margin-top: 65px;"を指定済み。それに加え左右の中央寄せをしたい。<br />
+行動：style="margin-top: 65px;　margin:auto;"とする。<br />
+結果：左右の中央寄せはクリア。だが問題が浮上。<br />
+　　　topにmargin を設定していたのにコンテンツが上にへばりついてしまった！！<br />
+↓↓<br />
+原因をつきつめると共にお約束をまとめていきます。<br />
+皆さんお付き合いください。<br />
+<br />
+私は結果をみて疑問に思いました。<br />
+むむ・・・margin autoって左右の中央寄せに使うものじゃなかったっけ？<br />
+なんで上下が動くんだ？？意味わかんねえ！！！と。<br />
+<br />
+ーーー<br />
+そもそもの説明はさみます。<br />
+マージンをautoに指定すると値が自動算出されて調整してくれます。<br />
+以上、説明おわり。<br />
+ーーー<br />
+<br />
+そして<br />
+改善案:style="margin:auto;margin-top: 65px;"<br />
+にしてみるといい感じで左右の中央寄せとtopの余白をつくってくれたんです！<br />
+（このコードはあまり正しくないですが）<br />
+<br />
+調べたりCSSの前提をふりかえったりした結果、謎が解けました。<br />
+発見①基本、左右の中央寄せをする場合はmargin: 0 auto;を使う<br />
+発見②autoが有効に機能するのは左右のマージンのみ<br />
+発見③CSSは後述したものに上書きされていく<br />
+<br />
+<u>発見①に関して</u><br />
+今回私が使っていたmargin:auto;は「上下左右全部auto」という意味なんですね。<br />
+せっかく書いたのもなんですが、margin: 0 auto;は「上下0左右auto」という意味なので結局margin:auto;と同じような結果になっちゃいます（上にへばりつく）。よってこの情報は解決策ではないようです。<br />
+<br />
+ーーーーーーーー<br />
+ここでめもです。<br />
+<span style="text-indent: 1em;">marginに関する指定をまとめて行う。&nbsp;</span><br />
+<span style="text-indent: 1em;">上下左右を異なるマージン幅にしたい場合には、スペースで区切って複数の値を指定。</span><br />
+<table border="0" cellpadding="4" cellspacing="0" style="color: black;"><tbody>
+<tr><td>＊値を1つ指定した場合：</td><td>指定した値が[上下左右]のマージンになる。</td></tr>
+<tr><td>＊値を2つ指定した場合：</td><td>記述した順に[上下][左右]のマージンになる。</td></tr>
+<tr><td>＊値を3つ指定した場合：</td><td>記述した順に[上][左右][下]のマージンになる。</td></tr>
+<tr><td>＊値を4つ指定した場合：</td><td>記述した順に[上][右][下][左]のマージンになる。</td></tr>
+</tbody></table>
+ーーーーーーーーー<br />
+<br />
+今なんで同じになっちゃうの？と思った方。読み進めましょう。<br />
+はい、<br />
+<u>発見②に関して</u><br />
+上下マージンはもともとautoが機能しないんです。<br />
+だから上下マージンにautoを指定したらそれはmargin:０と同じということです。（ここが一番大事だ！！！）<br />
+つまりmargin:auto;=margin:auto auto;=margin:0 auto;というわけですね。<br />
+わたしはてっきりmargin:auto;で左右の調整だけやってくれるものと思ってましたが、上下を０にするという余計なことまでされていたようです・・<br />
+<br />
+<br />
+ここまで来たらわかってきましたか？<br />
+<u>発見③に関して</u><br />
+初めの結果だとmargin-top: 65px;でtopの余白を指定したのにそのあとにmargin:auto;で上下の余白を０に戻しちゃってるんですね。（意味わからなければ「②に関して」を読んでください）<br />
+改善案のようにmargin:auto;とmargin-top: 65px;の順番にすれば<br />
+margin:auto;（margin 0 auto;）で左右調整して上下の余白は0になっているがそのあとにmargin-topでtopの余白を65pxとるように書き換えられてるんですね～<br />
+<br />
+すっきり！！！<br />
+<br />
+まぁ一番シンプルなのは新結果でまわりくどい書き換えなんてせずに<br />
+margin: 65px&nbsp; auto 0;とするのがよいのかも・・？<br />
+<br />
+それから発見①にかいたあとで申し上げるのは恐縮なのですが<br />
+皆さんが左右中央寄せの時に使うらしいmargin 0 auto;は無駄だということです。<br />
+最後の最後ですみません。発見②を踏まえたらわかるはず。<br />
+marginの初期値は上下左右が0なので、margin 0 auto;したい場合はmargin:auto;だけでいいってことですね～。<br />
+上下は初期値の０でよくて左右の中央寄せだけしたいってときはmargin:auto;使いましょう！<br />
+<br />
+<u>結論</u><br />
+今回の解決策は<br />
+・margin:auto;からのmargin-top:65pxでtopのみ上書きする<br />
+・magrin: 65px auto 0;とひとまとまにしちゃう<br />
+この二択かと・・！！<br />
+<br />
+Lmonaはまた1つ成長しました。(/・ω・)/<br />
+<br />
+それでは失礼します。<br />
+<br />
+参考URL<br />
+<a href="http://www.recipi.jp/3906" target="_blank">http://www.recipi.jp/3906</a><br />
+<a href="https://iwb.jp/css-wasted-properties/" target="_blank">https://iwb.jp/css-wasted-properties/</a><br />
+<a href="http://www.htmq.com/style/margin.shtml" target="_blank">http://www.htmq.com/style/margin.shtml</a><br />
+<br />
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>2740df938201f8f40980841bc16ecbaa02b92fdf11515943f71b87481b9a0744</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2018-07-07:2740df938201f8f4</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/07/blog-post_1.html" class="btn btn--outline btn--sm">&larr; みんなに便利な情報サイトのモナコインチャート</a>
+            <a href="../../../blog/2018/07/blog-post_56.html" class="btn btn--outline btn--sm">モナパーティーと言うモナコインちゃんスマートコン… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>記事投稿UI | にすた史料編纂局 (MMS)</title>
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="icon" type="image/png" href="../assets/mms-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    @media (min-width: 960px) {
+      .admin-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+    .field {
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--color-secondary);
+      margin-bottom: 6px;
+    }
+    .field input[type="text"],
+    .field input[type="date"],
+    .field input[type="time"],
+    .field input[type="password"],
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 0;
+      background-color: var(--color-surface);
+      color: var(--color-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.6;
+    }
+    .field textarea {
+      min-height: 300px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 560px) {
+      .field-row {
+        grid-template-columns: 160px 1fr;
+      }
+      .field-row--triple {
+        grid-template-columns: 160px 120px 1fr;
+      }
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--color-secondary);
+    }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .preview-box {
+      border: 1px solid var(--rule-light);
+      background-color: var(--color-surface);
+      padding: 24px;
+      min-height: 420px;
+    }
+    .preview-box__label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+    .gh-settings {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule-strong);
+    }
+    .status-msg {
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--color-secondary);
+      min-height: 1.4em;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="site-brand">
+        <img src="../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../index.html" class="site-nav__link">概要</a>
+        <a href="../blog/index.html" class="site-nav__link">記録ブログ</a>
+        <a href="../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <span>ADMIN</span>
+        </nav>
+        <h1 class="page-hero__title">記事投稿UI</h1>
+        <p class="page-hero__desc">
+          Markdown で記事を作成・プレビューし、そのまま GitHub の <code>posts/</code> へ投稿できます。投稿後は GitHub Actions が自動で HTML・一覧・RSS / JSON フィードを更新します。
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="admin-grid">
+          <!-- Editor Form -->
+          <div>
+            <div class="field">
+              <label for="post-title">記事タイトル</label>
+              <input type="text" id="post-title" placeholder="例: 公式サイトを「にすた史料編纂局」へ改称しました">
+            </div>
+
+            <div class="field-row field-row--triple">
+              <div class="field">
+                <label for="post-date">公開日（JST）</label>
+                <input type="date" id="post-date">
+              </div>
+              <div class="field">
+                <label for="post-time">公開時刻（時）</label>
+                <input type="time" id="post-time" step="3600" value="00:00">
+              </div>
+              <div class="field">
+                <label for="post-category">カテゴリ（カンマ区切り）</label>
+                <input type="text" id="post-category" value="告知" placeholder="告知, モナコイン史">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="post-slug">ファイル名スラッグ（英数字・任意）</label>
+              <input type="text" id="post-slug" placeholder="例: renewal-2027">
+            </div>
+
+            <div class="field">
+              <label for="post-body">本文（Markdown対応 ／ 先頭に <code>---</code> ヘッダーごと貼ると上の各項目へ自動反映）</label>
+              <textarea id="post-body" placeholder="---&#10;title: 記事タイトル&#10;date: 2027-01-01 09:00&#10;category: 告知&#10;slug: renewal-2027&#10;---&#10;&#10;ここに本文を書きます。"></textarea>
+            </div>
+
+            <details class="field" style="margin-top: 8px;">
+              <summary style="cursor: pointer; font-family: var(--font-mono); font-size: 0.78rem; color: var(--color-accent);">詳細オプション（代表記事・ブロックチェーン刻印）</summary>
+              <div style="padding-top: 12px;">
+                <label class="checkbox-row" style="margin-bottom: 14px;">
+                  <input type="checkbox" id="post-featured">
+                  <span>トップページの「代表記事ピックアップ」に含める</span>
+                </label>
+                <div class="field-row">
+                  <div class="field" style="margin-bottom: 0;">
+                    <label for="post-block">ブロック高（任意）</label>
+                    <input type="text" id="post-block" placeholder="例: 3500000">
+                  </div>
+                  <div class="field" style="margin-bottom: 0;">
+                    <label for="post-txid">Monacoin TXID（OP_RETURN刻印後）</label>
+                    <input type="text" id="post-txid" placeholder="任意：トランザクションID">
+                  </div>
+                </div>
+                <p style="margin: 12px 0 0; font-family: var(--font-mono); font-size: 0.74rem; color: var(--color-secondary); word-break: break-all;">
+                  OP_RETURN用メモ: <code id="op-return-preview">MMS:----:----------------</code>
+                  <button type="button" id="btn-copy-opreturn" class="btn btn--outline btn--sm" style="margin-left: 8px; padding: 2px 8px; font-size: 0.7rem;">コピー</button>
+                </p>
+              </div>
+            </details>
+
+            <div class="action-bar">
+              <button type="button" id="btn-copy-md" class="btn btn--outline btn--sm">Markdownをコピー</button>
+              <button type="button" id="btn-download-md" class="btn btn--outline btn--sm">.md ダウンロード</button>
+              <button type="button" id="btn-open-gh" class="btn btn--outline btn--sm">GitHubで新規作成を開く</button>
+              <button type="button" id="btn-publish-gh" class="btn btn--primary btn--sm">GitHubへ直接投稿</button>
+            </div>
+            <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Live Preview -->
+          <div class="preview-box">
+            <div class="preview-box__label">Live Preview</div>
+            <header style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--rule-strong);">
+              <div class="article-meta" style="margin-bottom: 8px;">
+                <span id="preview-date">----.--.--</span>
+                <span id="preview-category" class="tag">告知</span>
+              </div>
+              <h2 id="preview-title" style="font-size: 1.45rem; margin: 0;">タイトル未入力</h2>
+            </header>
+            <div id="preview-body" class="article-body">
+              <p>左の入力欄に本文を書くと、ここにプレビューが表示されます。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional GitHub Direct Commit Settings -->
+        <section class="gh-settings" aria-label="GitHub直接投稿設定">
+          <h2 style="font-size: 1.18rem; margin-bottom: 10px;">GitHub 直接投稿設定（任意）</h2>
+          <p style="font-size: 0.88rem; color: var(--color-secondary); max-width: 72ch;">
+            リポジトリ名と Personal Access Token（Fine-grained PAT、対象リポジトリの <code>Contents: Read and write</code> のみ）を設定すると、「GitHubへ直接投稿」ボタンからスマホ・ブラウザだけで公開まで完了します。入力値はこのブラウザの <code>localStorage</code> のみに保存され、外部サーバーへは送信されません。
+          </p>
+          <div class="field-row" style="max-width: 680px;">
+            <div class="field">
+              <label for="gh-branch">ブランチ</label>
+              <input type="text" id="gh-branch" value="main">
+            </div>
+            <div class="field">
+              <label for="gh-repo">リポジトリ（owner/repo）</label>
+              <input type="text" id="gh-repo" placeholder="例: your-name/n-ista.org">
+            </div>
+          </div>
+          <div class="field" style="max-width: 680px;">
+            <label for="gh-token">GitHub Personal Access Token</label>
+            <input type="password" id="gh-token" placeholder="github_pat_...">
+          </div>
+          <div class="action-bar" style="margin-top: 8px;">
+            <button type="button" id="btn-save-gh" class="btn btn--outline btn--sm">設定をブラウザに保存</button>
+            <button type="button" id="btn-clear-gh" class="btn btn--outline btn--sm">保存設定を削除</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="margin-top: 0; padding-top: 0; border-top: none;">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js" defer></script>
+  <script>
+    (function () {
+      const elTitle = document.getElementById("post-title");
+      const elDate = document.getElementById("post-date");
+      const elTime = document.getElementById("post-time");
+      const elCat = document.getElementById("post-category");
+      const elSlug = document.getElementById("post-slug");
+      const elFeatured = document.getElementById("post-featured");
+      const elTxid = document.getElementById("post-txid");
+      const elBlock = document.getElementById("post-block");
+      const elOpReturn = document.getElementById("op-return-preview");
+      const elBody = document.getElementById("post-body");
+      const elStatus = document.getElementById("status-msg");
+
+      const pTitle = document.getElementById("preview-title");
+      const pDate = document.getElementById("preview-date");
+      const pCat = document.getElementById("preview-category");
+      const pBody = document.getElementById("preview-body");
+
+      const ghRepo = document.getElementById("gh-repo");
+      const ghBranch = document.getElementById("gh-branch");
+      const ghToken = document.getElementById("gh-token");
+
+      // Default date = today, time = current hour
+      const now = new Date();
+      elDate.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      elTime.value = `${String(now.getHours()).padStart(2, "0")}:00`;
+
+      // Load saved GitHub settings
+      ghRepo.value = localStorage.getItem("mms_gh_repo") || "";
+      ghBranch.value = localStorage.getItem("mms_gh_branch") || "main";
+      ghToken.value = localStorage.getItem("mms_gh_token") || "";
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeHashPart(s) {
+        return String(s || "").replace(/\r\n/g, "\n").trim();
+      }
+
+      function inlineMd(line) {
+        return escapeHtml(line)
+          .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
+          .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\|\|([^|]+)\|\|/g, '<span class="redacted" title="Mpurseで解除">$1</span>');
+      }
+
+      function mdToHtml(md) {
+        const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let inList = false;
+        let inQuote = false;
+        const close = () => {
+          if (inList) { out.push("</ul>"); inList = false; }
+          if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+        };
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) { close(); continue; }
+          if (line.startsWith("### ")) { close(); out.push(`<h3>${inlineMd(line.slice(4))}</h3>`); }
+          else if (line.startsWith("## ")) { close(); out.push(`<h2>${inlineMd(line.slice(3))}</h2>`); }
+          else if (line.startsWith("# ")) { close(); out.push(`<h2>${inlineMd(line.slice(2))}</h2>`); }
+          else if (line.startsWith("- ") || line.startsWith("* ")) {
+            if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+            if (!inList) { out.push("<ul>"); inList = true; }
+            out.push(`  <li>${inlineMd(line.slice(2))}</li>`);
+          } else if (line.startsWith("> ")) {
+            if (inList) { out.push("</ul>"); inList = false; }
+            if (!inQuote) { out.push("<blockquote>"); inQuote = true; }
+            out.push(`  <p>${inlineMd(line.slice(2))}</p>`);
+          } else {
+            close();
+            out.push(`<p>${inlineMd(line)}</p>`);
+          }
+        }
+        close();
+        return out.join("\n");
+      }
+
+      function getFileName() {
+        const current = new Date();
+        const d = elDate.value || "2027-01-01";
+        const slugRaw = (elSlug.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "-").replace(/-+/g, "-").toLowerCase();
+        const suffix = slugRaw || `post-${String(current.getHours()).padStart(2, "0")}${String(current.getMinutes()).padStart(2, "0")}`;
+        return `${d}-${suffix}.md`;
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function buildMarkdown() {
+        const title = (elTitle.value || "").trim() || "無題";
+        const date = elDate.value || "2027-01-01";
+        const time = elTime.value || "00:00";
+        const cat = (elCat.value || "記録").trim();
+        const featured = elFeatured.checked ? "true" : "false";
+        const txid = (elTxid.value || "").trim();
+        const block = (elBlock.value || "").trim();
+        const body = (elBody.value || "").trim();
+        let fm = `---\ntitle: ${title}\ndate: ${date} ${time}\ncategory: ${cat}\nfeatured: ${featured}\n`;
+        if (txid) fm += `txid: ${txid}\n`;
+        if (block) fm += `block: ${block}\n`;
+        fm += `---\n\n${body}\n`;
+        return fm;
+      }
+
+      async function updateOpReturnHash() {
+        if (!window.crypto || !crypto.subtle) return;
+        const htmlBody = mdToHtml(elBody.value);
+        const text = `${normalizeHashPart(elTitle.value)}\n${normalizeHashPart(elDate.value)}\n${normalizeHashPart(htmlBody)}`;
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        elOpReturn.textContent = `MMS:${normalizeHashPart(elDate.value) || "YYYY-MM-DD"}:${hex.slice(0, 16)}`;
+      }
+
+      function updatePreview() {
+        pTitle.textContent = (elTitle.value || "").trim() || "タイトル未入力";
+        const dVal = elDate.value || "----.--.--";
+        const tVal = elTime.value || "00:00";
+        const pubMs = Date.parse(`${dVal}T${tVal}:00+09:00`);
+        const isFuture = !Number.isNaN(pubMs) && pubMs > Date.now();
+        pDate.textContent = `${dVal.replace(/-/g, ".")} ${tVal}${isFuture ? " (予約投稿)" : ""}`;
+        pCat.textContent = ((elCat.value || "記録").split(",")[0] || "記録").trim();
+        pBody.innerHTML = mdToHtml(elBody.value) || "<p>左の入力欄に本文を書くと、ここにプレビューが表示されます。</p>";
+        updateOpReturnHash();
+      }
+
+      function parseFrontmatterIfPresent() {
+        const raw = (elBody.value || "").replace(/\r\n/g, "\n");
+        const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+        if (!m) return;
+        const meta = {};
+        for (const line of m[1].split("\n")) {
+          const idx = line.indexOf(":");
+          if (idx === -1) continue;
+          meta[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
+        }
+        if (meta.title) elTitle.value = meta.title;
+        if (meta.date) {
+          const dm = meta.date.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/);
+          if (dm) {
+            elDate.value = dm[1];
+            if (dm[2]) elTime.value = dm[2];
+          }
+        }
+        if (meta.category) elCat.value = meta.category;
+        if (meta.slug) elSlug.value = meta.slug;
+        if (meta.featured !== undefined) elFeatured.checked = meta.featured.toLowerCase() === "true";
+        if (meta.txid) elTxid.value = meta.txid;
+        if (meta.block) elBlock.value = meta.block;
+        elBody.value = m[2].replace(/^\n+/, "");
+        setStatus("ヘッダー情報（タイトル・公開日時・カテゴリ等）を自動反映しました");
+      }
+
+      elBody.addEventListener("input", () => {
+        parseFrontmatterIfPresent();
+        updatePreview();
+      });
+      [elTitle, elDate, elTime, elCat].forEach((el) => el.addEventListener("input", updatePreview));
+      updatePreview();
+
+      function setStatus(msg) {
+        elStatus.textContent = msg;
+      }
+
+      document.getElementById("btn-copy-opreturn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(elOpReturn.textContent);
+          setStatus(`OP_RETURN用メモをコピーしました: ${elOpReturn.textContent}`);
+        } catch {
+          setStatus("コピーに失敗しました");
+        }
+      });
+
+      document.getElementById("btn-copy-md").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildMarkdown());
+          setStatus(`Markdown をコピーしました（推奨ファイル名: posts/${getFileName()}）`);
+        } catch {
+          setStatus("コピーに失敗しました");
+        }
+      });
+
+      document.getElementById("btn-download-md").addEventListener("click", () => {
+        const fname = getFileName();
+        const blob = new Blob([buildMarkdown()], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus(`${fname} をダウンロードしました`);
+      });
+
+      document.getElementById("btn-open-gh").addEventListener("click", () => {
+        const repo = ghRepo.value.trim();
+        if (!repo || !repo.includes("/")) {
+          setStatus("下の「リポジトリ（owner/repo）」を入力してください");
+          return;
+        }
+        const branch = ghBranch.value.trim() || "main";
+        const fname = encodeURIComponent(getFileName());
+        const val = encodeURIComponent(buildMarkdown());
+        window.open(`https://github.com/${repo}/new/${branch}/posts?filename=${fname}&value=${val}`, "_blank", "noopener,noreferrer");
+        setStatus("GitHub の新規ファイル作成画面を開きました");
+      });
+
+      document.getElementById("btn-save-gh").addEventListener("click", () => {
+        localStorage.setItem("mms_gh_repo", ghRepo.value.trim());
+        localStorage.setItem("mms_gh_branch", ghBranch.value.trim() || "main");
+        localStorage.setItem("mms_gh_token", ghToken.value.trim());
+        setStatus("GitHub 設定をこのブラウザに保存しました");
+      });
+
+      document.getElementById("btn-clear-gh").addEventListener("click", () => {
+        localStorage.removeItem("mms_gh_repo");
+        localStorage.removeItem("mms_gh_branch");
+        localStorage.removeItem("mms_gh_token");
+        ghRepo.value = "";
+        ghBranch.value = "main";
+        ghToken.value = "";
+        setStatus("保存した GitHub 設定を削除しました");
+      });
+
+      document.getElementById("btn-publish-gh").addEventListener("click", async () => {
+        const repo = ghRepo.value.trim();
+        const branch = ghBranch.value.trim() || "main";
+        const token = ghToken.value.trim();
+        if (!elTitle.value.trim()) {
+          setStatus("記事タイトルを入力してください");
+          return;
+        }
+        if (!repo || !repo.includes("/") || !token) {
+          setStatus("下の「GitHub 直接投稿設定」でリポジトリと PAT を入力してください");
+          return;
+        }
+        const filePath = `posts/${getFileName()}`;
+        const md = buildMarkdown();
+        const b64 = utf8ToBase64(md);
+
+        setStatus("GitHub へ投稿中...");
+        try {
+          const res = await fetch(`https://api.github.com/repos/${repo}/contents/${filePath}`, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message: `Add blog post: ${elTitle.value.trim()}`,
+              content: b64,
+              branch,
+            }),
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            setStatus(`投稿エラー (${res.status}): ${err.message || "設定を確認してください"}`);
+            return;
+          }
+          setStatus(`投稿完了: ${filePath}（GitHub Actions が自動でビルド・反映します）`);
+        } catch (err) {
+          setStatus(`通信エラー: ${err.message}`);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

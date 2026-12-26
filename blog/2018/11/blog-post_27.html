@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>暗号通貨の裏コンセンサスアルゴリズムの説明 | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="記事とは関係はないが、モナコインやXEM払いでピザやビール、生ハムを提供していた男性 ブロックチェーンは、取引が記録されたブロックを、次々に繋げていく必要がありますが、誰が次のブロックを繋げるかの決め方をコンセンサスアルゴリズムといいます。…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="暗号通貨の裏コンセンサスアルゴリズムの説明 | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="記事とは関係はないが、モナコインやXEM払いでピザやビール、生ハムを提供していた男性 ブロックチェーンは、取引が記録されたブロックを、次々に繋げていく必要がありますが、誰が次のブロックを繋げるかの決め方をコンセンサスアルゴリズムといいます。…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/11/blog-post_27.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/8MK_7948.jpg">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2018.11.27</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2018-11-27">2018.11.27</time>
+              <span class="tag">モナコイン史</span>
+              <span class="tag">モナコイン関連サービス紹介</span>
+            </div>
+            <h1 class="article-title">暗号通貨の裏コンセンサスアルゴリズムの説明</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            <img alt="" src="../../../assets/blog/8MK_7948.jpg" width="100%" />
+<br />
+<div style="text-align: center;">
+<span style="font-family: inherit; font-size: xx-small;">記事とは関係はないが、モナコインやXEM払いでピザやビール、生ハムを提供していた男性</span></div>
+<br />
+ブロックチェーンは、取引が記録されたブロックを、次々に繋げていく必要がありますが、誰が次のブロックを繋げるかの決め方をコンセンサスアルゴリズムといいます。<br />
+裏コンセンサスアルゴリズムの説明をする前に、一般論として、コンセンサスアルゴリズムの説明をします。<br />
+<br />
+最終的にお伝えしたいのは、取引所で購入する以外のモナコインの入手方法です。<br />
+<!--more--><br />
+<h2>
+PoWの特徴</h2>
+PoWとは、【Proof of Work（プルーフオブワーク）】の略で、Bitcoinを初め、多くの暗号通貨に採用されているコンセンサスアルゴリズムです。<br />
+PoWは、システムが出題する問題（暗号）を、世界中のコンピュータが計算（採掘・マイニング）し、そして一番早く解を発見したコンピュータがブロックをつなげ、そして発見した者に報酬を与えるという仕組みです。
+
+<br />
+したがって、総発行枚数はブロックが発見されるごとに増えていき、計算コストを賄うためにコインを売却するので、一般的に流動性が高いとされます。<br />
+<br />
+計算には、コンピュータの計算コスト（機器代や電気代）が必要なため、PoWのブロックチェーンを改竄しようとするには、他の参加者を圧倒した計算力を永続的に発揮し続けなければならず、攻撃コストは無限であり、ブロッチェーンに記録された取引について、改竄ができません。<br />
+<br />
+Block Withholding Attackという攻撃の仕方であれば、一定期間のみの攻撃で済むためコストは下がりますが、これは取引所などのブロックチェーンの内容を記録するサーバーの記録タイミングに対する攻撃であり、ブロックチェーンの改竄ではありません。<br />
+<span style="font-size: xx-small;">詳しくは、<a href="../09/monacoin-core0162block-withholding.html" target="_blank">こちらの記事（Monacoin Core（0.16.2）の解説とBlock Withholding Attackとは）</a>をご覧ください。</span><br />
+<br />
+<h2>
+PoSの特徴</h2>
+PoS【Proof of Stake（プルーフオブステーク】はコインの保有量に応じてブロックの生成と報酬があたえられるコンセンサスアルゴリズムです。&nbsp;
+<br />
+XEMの場合、上記の原則に更に重要度という指標を追加し、PoI【Proof of Importance（プルーフオブインポータンス）】と表現しています。
+
+<br />
+<br />
+PoSの場合、攻撃のためのコストはコインの保有のための入手コストなので、攻撃する負のインセンティブは、攻撃することで保有しているコインの価値が下がることであり、保有し続けることでコインを得られるので、攻撃に参加をする気のない人たちが保有を継続するインセンティブがあります。<br />
+<br />
+PoSを採用するコインは、コインを保有している者の中から、ブロックを生成するものを選択するので、PoWとは異なり、所定の枚数が発行された状態でそのコインは誕生します。
+<br />
+（XEMは100%発行）<br />
+<br />
+従って、所定の枚数は何らかの方法で配られることになります。<br />
+<br />
+PoWに対する優位点を語っている人も多いと思うので、興味がある人は検索して見てください。<br />
+（PoSマイニングなどと表現している人がいて、とても残念な気持ちになります！）<br />
+<br />
+<div class="separator" style="clear: both; text-align: center;">
+<img alt="" src="../../../assets/blog/IMG_20181216_090844.jpg" width="40%" /></div>
+<div class="separator" style="clear: both; text-align: center;">
+<span style="font-size: xx-small;">モナー大学 <a href="https://twitter.com/askmona_2477" target="_blank">ひとばしら名誉教授</a>にコメントを頂き、一部修正しました。</span></div>
+<br />
+<h2>
+その他</h2>
+発行済型コインの配布方法として、PoB【Proof of Burn（プルーフオブバーン）】や、ICO、希望者への配布などがあります。<br />
+PoBは、特定の通貨を破棄させる（燃やす）ことで、通貨を発行する仕組みのことを言います。<br />
+通貨の発行方法の説明で、PoWがマイニング、PoSがステーキング、PoBがバーンというような文脈で出てきます。<br />
+<br />
+中には、PoWでマイニングで一定枚数の新規発行を行い、規定の発行枚数に到達した後にPoSへ移行するコインもあります。<br />
+<span style="font-size: xx-small;">例えば、国産コインで言えば、<a href="https://dkwzjw.github.io/ringo/" target="_blank">Ringo</a>とか。</span><br />
+<br />
+<h2>
+モナコインの裏コンセンサスアルゴリズム</h2>
+モナコインはPoWを採用していますが、裏のPoWと言われるコンセンサスアルゴリズムが実装されており、マイニング以外でもコインを得ることができます。
+<br />
+<br />
+（そもそも書きたい記事の内容はこっちでした。）<br />
+それは、PoW【Proof of Wakiyama Tamami-chan（プルーフオブワキヤマタマミチャン）】です。<br />
+<br />
+Askmonaに書き込むことで、モナコインをもらえるチャンスがあるのですが、闇雲に書き込んでもいけません。<br />
+みんなの息を合わせて、「脇山珠美ちゃんかわいい！」を完成される必要があります。<br />
+<br />
+詳しいルール（記事執筆現在）は下記の通りです。<br />
+<div id="res_1" style="color: #222222; font-size: 16px; margin-bottom: 10px; margin-top: 10px;">
+<span class="rh" style="font-family: sans-serif;">1 ：<a class="ru" href="https://askmona.org/user/1282" style="color: #008800; text-decoration-line: none;">もなこいにすた★七段</a><span class="u_title" style="color: #32540a; font-size: 12.8px; font-weight: bold;">教士</span></span>(LTI)：2018/11/19 19:34:26&nbsp;<span class="rm" style="font-weight: bold;">&nbsp;1.149MONA/3人</span>
+<br />
+<div class="res lv4" style="color: #2222ff; font-size: 20px; font-weight: bold; line-height: 22px; margin-bottom: 10px; margin-top: 10px; overflow-wrap: break-word;">
+■モナコイナー伝統ゲームの概要<br />
+綺麗に「脇→山→珠→美→ち→ゃ→ん→か→わ→い→い→！」が繋がったら、報酬として成功者たちにモナコイン投げます。<br />
+<br />
+■ルール<br />
+・1人1文字のみ投稿すること<br />
+・指定の時刻の間に成立したもの<br />
+・一文字あければ連続参加あり<br />
+・終了宣言をしたら報酬のモナゲは終了<br />
+・追加のルールは備考欄に記載</div>
+</div>
+<br />
+現在は、<b>毎日午後９時２０分から午後９時３０分</b>の間で行われています。<br />
+成功したら、モナコインを投げますので、奮ってご参加ください。<br />
+<br />
+<a class="embedly-card" data-card-type="article" href="https://askmona.org/11304" target="_blank">PoW【脇山珠美ちゃんかわいい！】2認証目</a><br />
+<br />
+脇山珠美ちゃんとは、<br />
+<div class="inyo">
+脇山珠美（わきやま　たまみ）とは、Mobageにて配信されているバンダイナムコエンターテインメントのソーシャルゲーム『アイドルマスター シンデレラガールズ』に登場する佐賀の剣道少女である。ちっちゃくないよ！
+<br />
+<br />
+<span style="font-size: xx-small;">出典　<a href="https://dic.nicovideo.jp/a/%E8%84%87%E5%B1%B1%E7%8F%A0%E7%BE%8E" target="_blank">脇山珠美とは (ワキヤマタマミとは) [単語記事] - ニコニコ大百科</a></span></div>
+<br />
+モナコイナーであれば、「脇山珠美ちゃんかわいい！」という言葉を聞いたことない人はいないはずです。<br />
+<br />
+この遊びは、古代モナコイン人により始められ、現人類に伝わる文化です。<br />
+<span style="font-size: xx-small;">脇山珠美ちゃんとモナコインの関係については、<a href="../06/201419.html" target="_blank">こちらの記事（脇山珠美ちゃんカワイイ！ （2014年1月9日〜））</a>をご覧ください。</span><br />
+<br />
+<br />
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>51cdcf12350298ad554a9fbb0b6677ebdc6aa27f79e399a9eb15fa2d83477ffc</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2018-11-27:51cdcf12350298ad</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/07/bitbank.html" class="btn btn--outline btn--sm">&larr; 「光の取引所」のビットバンク（Bitbank）の…</a>
+            <a href="../../../blog/2018/11/zaif.html" class="btn btn--outline btn--sm">【無視するとどうなる？】 ZAIF「承継同意お手… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

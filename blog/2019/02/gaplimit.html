@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>暗号通貨のウォレットとgap limitについて | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="記事の内容とは関係のない ちょめじ さんの弁当と放水口の 現代アート 写真 BTCPayServerを使っていて、送金したはずなのにモナコインがウォレットに着金しないということがありました。 そこで、今回はウォレットの仕組みについて調べたの…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="暗号通貨のウォレットとgap limitについて | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="記事の内容とは関係のない ちょめじ さんの弁当と放水口の 現代アート 写真 BTCPayServerを使っていて、送金したはずなのにモナコインがウォレットに着金しないということがありました。 そこで、今回はウォレットの仕組みについて調べたの…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2019/02/gaplimit.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/Dzft0C0VYAEs3qY.jpg">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2019.02.16</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2019-02-16">2019.02.16</time>
+              <span class="tag">にすたテックラボ</span>
+            </div>
+            <h1 class="article-title">暗号通貨のウォレットとgap limitについて</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            <img alt="" src="../../../assets/blog/Dzft0C0VYAEs3qY.jpg" width="100%" />
+<br />
+<div style="text-align: center;">
+<span style="font-size: xx-small;">記事の内容とは関係のない<a href="https://twitter.com/ch0meji" target="_blank">ちょめじ</a>さんの弁当と放水口の<b>現代アート</b>写真</span></div>
+<br />
+BTCPayServerを使っていて、送金したはずなのにモナコインがウォレットに着金しないということがありました。<br />
+<br />
+そこで、今回はウォレットの仕組みについて調べたので、記事にまとめます。<br />
+便宜上、この記事では仮想通貨・暗号通貨のことをモナコインを呼称しています。<br />
+<span id="goog_397099848"></span><br />
+<!--more-->さて、様々な種類のウォレットがありますが、どんなウォレットでも、受取用モナコインアドレスが表示されると思います。<br />
+このアドレスにモナコインを送ると、ウィレット上には送られた分だけのモナコインが表示されるのですが、「<b>ウォレットで、モナコインを保管している</b>」と思ったら、それは精確ではありません。<br />
+<br />
+実際は、ウォレットとは、秘密鍵を保管し、その秘密鍵から受取用モナコインアドレスを生成し、そのモナコインアドレスにどれほどのモナコインが入っているかをブロックチェーンを参照して表示するソフトウェアです。<br />
+<div class="kokuban">
+<b>秘密鍵　→　公開鍵　→　モナコインアドレス</b></div>
+<h2>
+非決定性ウォレット</h2>
+かつては、秘密鍵一つに一つのモナコインアドレスでした。<br />
+このような仕組みのウォレットを非決定性ウォレットと言います。<br />
+<br />
+今でも、このような仕組みをイメージしている人が多いのではないでしょうか。<br />
+しかし、一つのアドレスを使い回すと、いつどのような取引をしたのかがバレバレなので、プライバシーの観点から、これは避けるべきという考え方があります。<br />
+では、取引ごとに秘密鍵をたくさん作って、管理をすればいいのだということになりますが、秘密鍵が増えていくと、管理が大変です。<br />
+秘密鍵はランダムに生成されるため、同じウォレットを再現するためには、同じ秘密鍵を取り込む以外に方法はありません。<br />
+<br />
+そこで新たな決定性ウォレットという仕組みが考えられました。<br />
+<h2>
+決定性ウォレット</h2>
+これは、秘密鍵の上位の概念として、シード（Seed）を用いて管理するウォレットです。<br />
+シードからは秘密鍵を生成することができますが、生成のルールが決まっているため、シードを覚えておけば、いつでも、どんな環境でも複数の同じコインアドレスを生成することができます。<br />
+<div class="kokuban">
+<b>シード　→　マスター鍵　→　秘密鍵1　→　公開鍵1　→　コインアドレス1</b><br />
+<b>シード　→　マスター鍵　→　秘密鍵2　→　公開鍵2　→　コインアドレス2</b><br />
+<b>シード　→　マスター鍵　→　秘密鍵3　→　公開鍵3　→　コインアドレス3</b></div>
+<span style="font-size: x-small;">＊説明のしやすさのために一部を端折っていますので、精確な説明ではありません。</span><br />
+<br />
+なお、シードは覚えるのが大変なので、<b>Mnemonic Code</b>という人の認識しやすい単語の組み合わせをウォレットの初期起動時にキーフレーズとしてメモするように出ることが多いです。<br />
+<br />
+シードを盗まれると、そのウォレットの生成する秘密鍵全てを盗まれることを意味します。<br />
+<br />
+これをさらに発展させたものが現在は使われています。<br />
+<h2>
+階層的決定性ウォレット</h2>
+階層的決定性ウォレットは、HDウォレットとも呼ばれています。<br />
+<b>BIP32</b>で定義され、階層を決定するパスフレーズを <b>m/ account / change / address_index</b> というような形式で指定します。<br />
+この仕様で階層を指定しておくことで、他のウォレットへのインポートも可能になります。<br />
+<div class="inyo">
+<b>m...マスター鍵</b><br />
+<b>account...アカウント識別</b><br />
+<b>change...受取種別識別（0：受取用 or 1：おつり用)</b><br />
+<b>address_index...ｋ番目の鍵</b><br />
+つまり、mのマスター鍵で作成したとあるアカウントの受取用のk番目に生成した鍵 という意味です。<br />
+詳しくは<a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki#specification-key-derivation" target="_blank">bips/bip-0032.mediawiki</a>をご覧ください。</div>
+<br />
+<b>BIP44</b>では、BIP32のアルゴリズムに基づいて、改良（？）した規格が提案されています。<br />
+<b>m / purpose' / coin_type' / account' / change / address_index</b> とこのような階層を構成します。<br />
+<div class="inyo">
+<b>m...マスター鍵</b><br />
+<b>purpose'...44で固定</b><br />
+<b>coin_type'...通貨識別番号</b>　BITCOINは1で、MONAは22、KOTOは510　その他は<a href="https://github.com/satoshilabs/slips/blob/master/slip-0044.md" target="_blank">こちら</a><br />
+<b>account'...アカウントの識別</b><br />
+<b>change’...受取種別識別（0：受取用 or 1：おつり用)</b><br />
+<b>ddress_index...ｋ番目の鍵</b><br />
+詳しくは<a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#path-levels" target="_blank">bips/bip-0044.mediawiki</a>をご覧ください。</div>
+<br />
+このような階層の仕組みを使うことによって、一つのシードで複数のコインを扱え、また複数のユーザアカウントを作成できるようになります。<br />
+<h2>
+gap limit</h2>
+さて、ようやくgap limitの話ができます。<br />
+そもそもこの記事は、gap limitを理解するために書き始めました。<br />
+BTCPayServerを使っていて入金が表示されなくなることがあったのですが、原因はgap limitでした。<br />
+<br />
+BTCPayServerとは？という方は、下記をご覧ください。<br />
+<span style="font-size: x-small;"><b><a href="../../2018/12/btcpay-servermonacoin.html" target="_blank"><span id="goog_397099847"></span>BTCPAYSERVER（MONACOIN）体験用サンプルページ&nbsp;&nbsp;</a></b></span><br />
+<span style="font-size: x-small;"><b><a href="../../2018/12/btcpayservermonacoin.html" target="_blank">BTCPAYSERVER（MONACOIN）の初期設定から請求まで</a></b></span><br />
+<br />
+BTCPayServerを使ってInvoiceをたくさん生成ということは、アドレスを次々に増やしていくということです。<br />
+HDウォレットはgap limitというアドレスを認識する範囲が設定されており、アドレスを確認していった結果、範囲数のアドレスで取引が確認できなかった場合には、その範囲から先は確認しても取引がないものと看做し、その先に実際に取引があったとしても認識しません。<br />
+端的にいうと、Invoiceをgap limitである20を超えて作成し、その後21個目のInvoiceで生成したアドレスに入金をしても、あなたのHDウォレットでは入金が表示されません。<br />
+<br />
+なぜなら、gap limitが20であるため、ウォレットが１個目に生成したアドレスから２０個目に生成したアドレスまでしか取引の確認をしていないからです。<br />
+<br />
+解決方法は、２個目から２０個目のInvoiceで作成したモナコインアドレスにモナコインを送金することです。<br />
+認識している範囲内に取引があると、そのアドレスからさらに２０個の取引のないアドレスが現れるまで、HDウォレットはアドレスを確認をしてくれます。<br />
+<div class="inyo">
+<ol>
+<li style="box-sizing: border-box;">derive the first account's node (index = 0)</li>
+<li style="box-sizing: border-box; margin-top: 0.25em;">derive the external chain node of this account</li>
+<li style="box-sizing: border-box; margin-top: 0.25em;">scan addresses of the external chain; respect the gap limit described below</li>
+<li style="box-sizing: border-box; margin-top: 0.25em;">if no transactions are found on the external chain, stop discovery</li>
+<li style="box-sizing: border-box; margin-top: 0.25em;">if there are some transactions, increase the account index and go to step 1</li>
+</ol>
+中略
+<br />
+<br />
+Address gap limit is currently set to 20. If the software hits 20 unused addresses in a row, it expects there are no used addresses beyond this point and stops searching the address chain. We scan just the external chains, because internal chains receive only coins that come from the associated external chains.
+<br />
+Wallet software should warn when the user is trying to exceed the gap limit on an external chain by generating a new address.<br />
+<span style="font-size: xx-small;">出典　<a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#account-discovery" target="_blank">bips/bip-0044.mediawiki</a></span></div>
+<br />
+Gaplimitが煩わしいという方は、２０００に増やすという方法が<a href="https://github.com/btcpayserver/btcpayserver-doc/blob/master/Xadrez.md#electrum" target="_blank">こちら</a>で紹介されています。<br />
+Gaplimitを増やすと、メモリに負荷がかかるとのことがありますが、どの程度の影響があるかは不明です。
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>c054dd3fe902f63f2fd0ecad8abe16e709abc5598fbd2530b2a3df420f00806d</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2019-02-16:c054dd3fe902f63f</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/09/lyra2rev2-asic-minerasic.html" class="btn btn--outline btn--sm">&larr; LYRA2REV2対応のASIC MINERとモ…</a>
+            <a href="../../../blog/2019/02/coinomibtcbchethmona.html" class="btn btn--outline btn--sm">Coinomiのスマホウォレット（口座）開設方法… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

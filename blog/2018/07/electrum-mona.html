@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electrum-Monaのウォレット（口座）開設方法 | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="トップページ モナコイン関連サービスの紹介 です。 ELECTRUM-MONA: https://electrum-mona.org/ モナコインをパソコンで保存するためのウォレットとして、 Monacoin Core（フルノード） を紹介…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="Electrum-Monaのウォレット（口座）開設方法 | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="トップページ モナコイン関連サービスの紹介 です。 ELECTRUM-MONA: https://electrum-mona.org/ モナコインをパソコンで保存するためのウォレットとして、 Monacoin Core（フルノード） を紹介…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/07/electrum-mona.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/electrum_mona.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2018.07.16</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2018-07-16">2018.07.16</time>
+              <span class="tag">モナコイン関連サービス紹介</span>
+            </div>
+            <h1 class="article-title">Electrum-Monaのウォレット（口座）開設方法</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            <img alt="" src="../../../assets/blog/electrum_mona.png" width="100%" />
+トップページ
+<br />
+<br />
+<a href="https://blog.n-ista.org/search/label/%E3%83%A2%E3%83%8A%E3%82%B3%E3%82%A4%E3%83%B3%E9%96%A2%E9%80%A3%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9%E7%B4%B9%E4%BB%8B">モナコイン関連サービスの紹介</a>です。<br />
+ELECTRUM-MONA:<a href="https://electrum-mona.org/">https://electrum-mona.org/</a>
+<br />
+<!--more--><br />
+モナコインをパソコンで保存するためのウォレットとして、<a href="monacoin-core.html">Monacoin Core（フルノード）</a>を紹介しました。
+<br />
+<a class="embedly-card" data-card-description="0" data-card-type="article" href="monacoin-core.html">とりあえず、古参が使っているMonacoin Core（フルノード）</a><br />
+こちらはフルノードと呼ばれ、モナコインのブロックチェーンを全て（フルで）パソコン内に保存します。したがって、いつの間にかパソコンのストレージを圧迫していることがあります。<br />
+<br />
+そこで登場するのが、ELECTRUM-MONAです。軽量ウォレットと呼ばれるように、ブロックチェーンを全てパソコンに保管せず必要な分だけ他のフルノードの協力を得て参照する仕組みです。
+<br />
+開発者は<a href="https://twitter.com/WakiyamaP" target="_blank">脇山P</a>で、アナウンス用の<a href="https://twitter.com/ElectrumMona" target="_blank">Twitterアカウント</a>はこちらです。<br />
+<br />
+この記事では、インストールをし、自身のウォレットを持てるようになるまでを案内します。<br />
+Mac版の画像ですが、Windowsでも同様の操作で問題ないはずです。<br />
+<br />
+まずは、<a href="https://electrum-mona.org/" target="_blank">ウェブサイト</a>からお使いのOSにあわせてダウンロード、インストールをしましょう。<br />
+<a class="embedly-card" data-card-controls="0" href="https://electrum-mona.org/">Electrum-mona</a>
+
+<br />
+<img alt="" src="../../../assets/blog/ele01.png" width="100%" />Walletに名前をつけてあげます。名前をつけたら、NEXTを選択してください。
+<br />
+<br />
+<img alt="" src="../../../assets/blog/ele02.png" width="100%" />通常は、この初期選択のまま、NEXTを選択してください。
+<br />
+<img alt="" src="../../../assets/blog/ele03.png" width="100%" />この初期選択のまま、NEXTを選択してください。バックアップを読み込む場合の選択です。<br />
+<br />
+<img alt="" src="../../../assets/blog/ele04.png" width="100%" />
+この初期選択のまま、NEXTを選択してください。Standardの方が汎用性が高いです。<br />
+<br />
+<img alt="" src="../../../assets/blog/ele05.png" width="100%" />こちらに表示されたSeedはあなたのウォレット専用の文字列です。メモをします。<br />
+これを他人に知られると、あなたのモナコインは他人に盗まれます。<br />
+<img alt="" src="../../../assets/blog/ele05_2.png" width="100%" />先ほどメモしたSeedを入力します。絶対忘れるなよという本気が伝わりましたか。
+<img alt="" src="../../../assets/blog/ele06.png" width="100%" />
+送信やウォレットを削除するときに入力するパスワードを設定します。<br />
+<br />
+<img alt="" src="../../../assets/blog/ele07.png" width="100%" />Recieveを押せば、これであなたのモナコインアドレスが手に入ります。
+<br />
+<br />
+<img alt="" src="../../../assets/blog/ele08.png" width="100%" />言語の変更は、タブのTools → Electrum preferences → Appearance → Language: Japanese です。
+<br />
+<br />
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>594a93438adf315ee25d7dab1916e43a006706ff2262f10650bfc0ad185de557</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2018-07-16:594a93438adf315e</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/07/blog-post_16.html" class="btn btn--outline btn--sm">&larr; さあスーパーで桃を買おう！ The 桃の簡単な切…</a>
+            <a href="../../../blog/2018/07/blog-post_19.html" class="btn btn--outline btn--sm">お米から手投げ弾まで買えるMonappyができた… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

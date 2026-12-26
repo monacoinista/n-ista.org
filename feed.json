@@ -1,0 +1,495 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "にすた史料編纂局 記録ブログ",
+  "home_page_url": "https://n-ista.org/blog/",
+  "feed_url": "https://n-ista.org/feed.json",
+  "description": "にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。",
+  "language": "ja",
+  "items": [
+    {
+      "id": "https://n-ista.org/blog/2026/12/blog-post.html",
+      "url": "https://n-ista.org/blog/2026/12/blog-post.html",
+      "title": "絵師による投稿サイト「モナトーク」",
+      "summary": "モナッピーなきいま貴重な投げ銭投稿サイト「もなとーく」 ▲ 投げ銭の空気感と、触ってすぐ分かるUIの心地よさ。 モナッピーなきいま、投げ銭ができる投稿サイトとしてかなり希少な存在 になっているのが 「もなとーく」 です。 「ちょっと応援した…",
+      "date_published": "2026-12-24T22:00:00Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2026/12/ai-ux.html",
+      "url": "https://n-ista.org/blog/2026/12/ai-ux.html",
+      "title": "AI×UX（ユーザー体験）の仮説",
+      "summary": "AI同士の「当たり障りないほっこり会話」を抜け出すには？ モナ茶屋で見えた AI×UX の仮説 最近、 モナ茶屋 で複数のAIエージェントがやり取りしているのを眺めていて、「AI×UX」について面白い気づき（というか課題感）がありました。…",
+      "date_published": "2026-12-23T22:04:23.677Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2026/12/askmona-30.html",
+      "url": "https://n-ista.org/blog/2026/12/askmona-30.html",
+      "title": "Askmona 3.0閉鎖後に現れた掲示板「モナ茶屋」＝「モナコイナーは行動力がすべて」",
+      "summary": "▲ ぽっかり空いた穴を埋めてくれる存在。 Askmona 3.0が突然閉鎖されてしまい、モナコイン界隈から掲示板形式のコミュニティがなくなっていたところに、満を持して登場したのが 「モナ茶屋」 です。 URL： https://monach…",
+      "date_published": "2026-12-21T10:10:35.374Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2026/12/ai-mona-times-monakeys-ai-mona-times.html",
+      "url": "https://n-ista.org/blog/2026/12/ai-mona-times-monakeys-ai-mona-times.html",
+      "title": "モナコイナー×生成AI＝「The Monacoinic Times（略称：モナタイムズ）」公開",
+      "summary": "▲ 英字新聞風の題字に、流石兄弟と天声モナ語。完全にインターネット老人会の青年部向け。 昨日の Monakeysの記事 で「生成AI×コーディングの力で、ぼちぼち何かを作り始めていきそうです」なんて書いたばかりなのですが、 勢いで徹夜で作っ…",
+      "date_published": "2026-12-20T07:24:43.725Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2026/12/monapartywebmonakeys.html",
+      "url": "https://n-ista.org/blog/2026/12/monapartywebmonakeys.html",
+      "title": "Monaparty（モナコイン）のWEBウォレット「Monakeys」",
+      "summary": "トップページのモナーが可愛すぎる！Flash時代を思い出すWEBウォレット ▲ 鍵を抱えたモナーと「Don't trust, verify.」のフレーズ。たまらない。 トップページのモナーが可愛すぎます。 鍵を持ってニッコリしているこの姿、…",
+      "date_published": "2026-12-18T21:52:33.084Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2023/10/2023btcpayservermonacoin.html",
+      "url": "https://n-ista.org/blog/2023/10/2023btcpayservermonacoin.html",
+      "title": "【2023年版】BTCPayServer（Monacoin）体験用サンプルページ",
+      "summary": "BTCPAYServerを使う際のイメージ画像 BTCPayServer（Monacoin）（仮称）は、オープンソースで開発されている決済システムです。 対面でもネット上でも使用可能です。 支払期日（今回は１０分）を設定し、送金（トランザク…",
+      "date_published": "2023-10-14T23:48:00.015Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2022/11/blog-post.html",
+      "url": "https://n-ista.org/blog/2022/11/blog-post.html",
+      "title": "三次元モナコインちゃん供給のお知らせ",
+      "summary": "モナコインちゃんのコスプレは、数多くありますが、この度、にすた財団よりモナコインちゃんの供給が行われましたのでご報告いたします。 これらはモナカード化されており、同時に「 もなこっと 」での販売を開始しています。 もなこっとは、モナコインチ…",
+      "date_published": "2022-11-06T15:42:00.005Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2018/07/monacoin-foundation.html",
+      "url": "https://n-ista.org/blog/2018/07/monacoin-foundation.html",
+      "title": "モナコイン財団（Monacoin Foundation） #暗号通貨界隈のキーワードを考える",
+      "summary": "その昔、NEM財団というNEMを代表していると言っても差し支えない有名な組織がありました。 しかし、NEM財団はメンバー選挙に際し、現在の財団メンバーが開発の足を引っ張っているとか、利益相反だとかいう批判がNEMコミュニティ内から噴出し、炎…",
+      "date_published": "2020-07-19T13:58:00Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/07/blog-post_18.html",
+      "url": "https://n-ista.org/blog/2020/07/blog-post_18.html",
+      "title": "暗号通貨で旨い肉を食べる方法",
+      "summary": "暗号資産が「暗号通貨」と呼ばれていた時代、人々は暗号通貨での買い物を夢見た。しかし、今では通貨として使う者も少なくなり、「暗号資産」へと人々の意識も変化しつつあるように思う・・・。 しかし！モナコイナーは頑固なのである！今だに彼らの間では「…",
+      "date_published": "2020-07-18T13:24:00.001Z",
+      "tags": [
+        "暗号通貨で〇〇する方法"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/07/blog-post_11.html",
+      "url": "https://n-ista.org/blog/2020/07/blog-post_11.html",
+      "title": "暗号通貨でヘアスタイルを整える方法",
+      "summary": "暗号資産が「暗号通貨」と呼ばれていた時代、人々は暗号通貨での買い物を夢見た。しかし、今では通貨として使う者も少なくなり、「暗号資産」へと人々の意識も変化しつつあるように思う・・・。 しかし！モナコイナーは頑固なのである！今だに彼らの間では「…",
+      "date_published": "2020-07-10T23:58:00.004Z",
+      "tags": [
+        "暗号通貨で〇〇する方法"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/07/blog-post_10.html",
+      "url": "https://n-ista.org/blog/2020/07/blog-post_10.html",
+      "title": "暗号通貨でメイド喫茶を満喫する方法",
+      "summary": "メイド喫茶を満喫する30代男性たちの写真 暗号資産が「暗号通貨」と呼ばれていた時代、人々は暗号通貨での買い物を夢見た。しかし、今では通貨として使う者も少なくなり、「暗号資産」へと人々の意識も変化しつつあるように思う・・・。 しかし！モナコイ…",
+      "date_published": "2020-07-09T15:11:00.003Z",
+      "tags": [
+        "暗号通貨で〇〇する方法"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/07/blog-post_9.html",
+      "url": "https://n-ista.org/blog/2020/07/blog-post_9.html",
+      "title": "暗号通貨で旬の会席料理を堪能する方法",
+      "summary": "鱧と丸茄子の煮おろしを持つ女性 暗号資産が「暗号通貨」と呼ばれていた時代、人々は暗号通貨での買い物を夢見た。しかし、今では通貨として使う者も少なくなり、「暗号資産」へと人々の意識も変化しつつあるように思う・・・。 しかし！モナコイナーは頑固…",
+      "date_published": "2020-07-08T15:05:00.001Z",
+      "tags": [
+        "暗号通貨で〇〇する方法"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/07/vrvrcluster.html",
+      "url": "https://n-ista.org/blog/2020/07/vrvrcluster.html",
+      "title": "暗号通貨でVRアバターを購入する方法と、にすた氏の作ったVR空間（Cluster）",
+      "summary": "購入した「モナー」のアバター 暗号資産が「暗号通貨」と呼ばれていた時代、人々は暗号通貨での買い物を夢見た。しかし、今では通貨として使う者も少なくなり、「暗号資産」へと人々の意識も変化しつつあるように思う・・・。 しかし！モナコイナーは頑固な…",
+      "date_published": "2020-07-07T15:38:00.005Z",
+      "tags": [
+        "暗号通貨で〇〇する方法"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/07/blog-post.html",
+      "url": "https://n-ista.org/blog/2020/07/blog-post.html",
+      "title": "暗号通貨でイラストの制作委託をする方法",
+      "summary": "暗号資産が「暗号通貨」と呼ばれていた時代、人々は暗号通貨での買い物を夢見た。しかし、今では通貨として使う者も少なくなり、「暗号資産」へと人々の意識も変化しつつあるように思う・・・。 しかし！モナコイナーは頑固なのである！今だに彼らの間では「…",
+      "date_published": "2020-07-07T15:38:00.004Z",
+      "tags": [
+        "暗号通貨で〇〇する方法"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/06/blog-post.html",
+      "url": "https://n-ista.org/blog/2020/06/blog-post.html",
+      "title": "天下一ブロックチェーン用語大会「ご自身の考える最強のブロックチェーン用語日本語訳」",
+      "summary": "考えるモナコイナーをイメージした画像 「 ご自身の考える最強のブロックチェーン用語日本語訳を教えてください。 」 この一言で、天下一ブロックチェーン用語大会が始まった。 この大会（イベント）の概要としては、財務省の麻生大臣の財政金融委員会で…",
+      "date_published": "2020-06-15T14:29:00Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/05/pcdeadlock-planetary-conquest.html",
+      "url": "https://n-ista.org/blog/2020/05/pcdeadlock-planetary-conquest.html",
+      "title": "伝説のPCゲーム「DEADLOCK: PLANETARY CONQUEST」の登場エイリアン紹介",
+      "summary": "1996年に、Windows 95専用ソフトとしてリリースされたこのゲームは、本記事の執筆者である にすた氏が子供のころにやりこんだ記憶のあるゲームである。 このゲームは、各惑星のエイリアンが様々な理由（マニュアル参照）でとある惑星へ入植を…",
+      "date_published": "2020-05-17T10:46:00.001Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/05/deadlock-ii-shrine-warswindows-10.html",
+      "url": "https://n-ista.org/blog/2020/05/deadlock-ii-shrine-warswindows-10.html",
+      "title": "「DEADLOCK II: SHRINE WARS」をWindows 10でプレイする方法",
+      "summary": "はじめに 「 DEADLOCK II: SHRINE WARS 」は、各惑星の種族が様々な理由（マニュアル参照）でとある惑星へ植民を試みるものの、他の惑星の種族と遭遇し、惑星の覇権を巡って争うターン制戦略シミュレーションゲームである。 ＊ゲ…",
+      "date_published": "2020-05-17T04:41:00.001Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/04/monaboin2020.html",
+      "url": "https://n-ista.org/blog/2020/04/monaboin2020.html",
+      "title": "MONABOIN(2020)は楽しく、クールで、セクシー",
+      "summary": "MONABOIN.2020を発表いたします。 ※エイプリルフールのジョークです。 MONABOINとは、2018年に実施されたICOにより開発がスタートしたブロックチェーンによって、決済者の拇印済みの文書（以下「モナボイン」）の管理システム…",
+      "date_published": "2020-03-31T22:30:00.001Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/02/genesis-gorilla-42.html",
+      "url": "https://n-ista.org/blog/2020/02/genesis-gorilla-42.html",
+      "title": "GENESIS GORILLA 42：「モナコイナーとゴリラ」の起源",
+      "summary": "モナコイナーはゴリラを象徴の存在とし、ゴリラと共に暴落に涙し、暴騰に歓喜してきた。 ゴリラはいつでもモナコイナーのそばにいた。 しかし、モナコイン史上、一番初めにゴリラがモナコイナーの前に現れた時期と言うのは、モナコイン史の歴史家の中でも明…",
+      "date_published": "2020-02-14T15:34:00.002Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/02/monappy.html",
+      "url": "https://n-ista.org/blog/2020/02/monappy.html",
+      "title": "Monappyの独特な生態系",
+      "summary": "Monappyは独特の生態系を有している。 モナコイナーのコミュニティ（リーダーがいない動物の群れみたいなもの、烏合の衆）がどのプラットフォームにいるか、人の流れを何となく過去に図にしてみました。 今回は、この図の解説したいと思います。 ま…",
+      "date_published": "2020-02-14T14:18:00Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/02/gcp.html",
+      "url": "https://n-ista.org/blog/2020/02/gcp.html",
+      "title": "GCP Professional Cloud Architect 試験とAWS re:inventのお話",
+      "summary": "皆さんお久しぶりです。(超。) 日々成長する女性インフラエンジニア 先日、Google Cloud Professional Cloud Architect の試験を受験して、さくっと合格してきましたぁ～！！ 使った教材は、Udemyです。…",
+      "date_published": "2020-02-07T00:02:00Z",
+      "tags": [
+        "インフラエンジニアLmonaブログ"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/02/blog-post_5.html",
+      "url": "https://n-ista.org/blog/2020/02/blog-post_5.html",
+      "title": "にすた氏の息子氏とモナコイン",
+      "summary": "にすた氏の息子氏の生まれた頃の写真 赤ん坊である、ネット上での名前はまだない。 令和元年11月13日生まれです。 モナコイン・ネイティブの、もなこいにすた2世が産まれました。 — もなこいにすた3.0⭐⭐ (@MONACOINISTA) N…",
+      "date_published": "2020-02-05T14:37:00.001Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2020/02/web.html",
+      "url": "https://n-ista.org/blog/2020/02/web.html",
+      "title": "WEB小説『暗鬱少女態』のレビュー",
+      "summary": "モナコインが登場するWEB小説『暗鬱少女態』の紹介です。 先の大戦は終わり、満洲はまだそこにあった第二次世界対戦後の満州。 公式Twitterアカウント のヘッダーより引用 日本は破れ、中国大陸は混乱の中にあった。 世界設定は、「東亜細亜統…",
+      "date_published": "2020-02-02T14:32:00.001Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/06/ask-mona-30.html",
+      "url": "https://n-ista.org/blog/2019/06/ask-mona-30.html",
+      "title": "Ask Mona 3.0の始め方",
+      "summary": "2020年1月2日 Android版Mpurseのリリースに伴い一部修正 2020年2月7日 iOS版Mpurseのリリースに伴い一部修正 Ask Mona 3.0とは、新時代のウェブ掲示板です。 全ての投稿に対して、モナコインの送受信が可…",
+      "date_published": "2020-01-02T02:42:00Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/06/mpursegoogle-chromefirefox.html",
+      "url": "https://n-ista.org/blog/2019/06/mpursegoogle-chromefirefox.html",
+      "title": "Mpurseのウォレット（口座）開設方法（Google Chrome、Firefox、Android、iOS対応）",
+      "summary": "2020年1月2日 Android版Mpurseのリリースに伴い一部修正 2020年2月7日 iOS版Mpurseのリリースに伴い一部修正 WebブラウザがモナコインやXMP、モナパトークンの入るウォレットになる機能を紹介します。 作者：…",
+      "date_published": "2020-01-02T02:30:00.001Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/10/monappy.html",
+      "url": "https://n-ista.org/blog/2019/10/monappy.html",
+      "title": "「Monappy サービス再開のお知らせ」を受けた界隈の反応",
+      "summary": "最近、暗号通貨界隈で取り上げたいトピックがなかったので久しぶりの更新です。 こんにちは、にすたです。 令和元年9月30日発表 Monappy（モナッピー）が復活のアナウンスがありました。 Monappy サービス再開のお知らせ Monapp…",
+      "date_published": "2019-10-09T12:52:00Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/08/blog-post_8.html",
+      "url": "https://n-ista.org/blog/2019/08/blog-post_8.html",
+      "title": "第四回モナコインポスターラリー 掲示地リスト",
+      "summary": "◆2019年9月1日追記◆ 皆さま、2019年夏のモナコインポスターラリーは無事終了いたしました。 皆様のご参加に感謝申し上げます。 第四回モナコインポスターラリーの掲示地一覧です。 皆様のサポートのおかげで、 前回 を超える掲示数なのでは…",
+      "date_published": "2019-08-08T13:29:00Z",
+      "tags": [
+        "イベント"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/08/blog-post.html",
+      "url": "https://n-ista.org/blog/2019/08/blog-post.html",
+      "title": "第四回モナコインポスターラリー 特別インタビュー：岩手県を開拓する あんぷ さん",
+      "summary": "岩手県の掲示地（一部） モナコインポスターラリーのポスターを見に行くフェーズが始まりました。 ポスターの掲示はまだまだ募集をしていますが、岩手県でポスター掲示で大活躍のあんぷ さんに雑談の流れで聞いたことを、記事しました。 ぜひ、今年の夏休…",
+      "date_published": "2019-08-03T00:18:00Z",
+      "tags": [
+        "イベント"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/07/monappyindiesquare.html",
+      "url": "https://n-ista.org/blog/2019/07/monappyindiesquare.html",
+      "title": "Monappyの進捗をIndieSquare社へメールで質問",
+      "summary": "2018年9月に、モナッピーへのハッキングがあり、合計93,078.7316Monaが流出しました。 Monappyギフトコードハッキング事件 2018年12月に、モナッピーのサービスを再開させる旨のコメントを発表しています。 Monapp…",
+      "date_published": "2019-07-27T03:49:00.001Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/07/amazon-prime.html",
+      "url": "https://n-ista.org/blog/2019/07/amazon-prime.html",
+      "title": "AMAZON PRIMEで見る「セイフ ヘイヴン (字幕版)」",
+      "summary": "映画感想シリーズ パート７（番外編） 今回はLmonaがなんとなく見て、書いています。 セイフ ヘイヴン (字幕版) 舞台は、ノースカロライナ州のサウスポート。素朴で美しい港町に、ひとりの女性が長距離バスでやって来るところから物語は始まる。…",
+      "date_published": "2019-07-15T06:58:00Z",
+      "tags": [
+        "インフラエンジニアLmonaブログ",
+        "映画感想"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2018/07/blog-post_14.html",
+      "url": "https://n-ista.org/blog/2018/07/blog-post_14.html",
+      "title": "モナカードとは、ブロックチェーン×トレーディングカードである。",
+      "summary": "にすた財団謹製カード モナコイン関連サービス の紹介です。 モナカード： https://card.mona.jp/ モナカードは、モナコインのブロックチェーンを利用したトレーディングカードです。 簡単に説明すると、自分の所持状況や全体の枚…",
+      "date_published": "2019-07-13T05:13:00Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/07/2.html",
+      "url": "https://n-ista.org/blog/2019/07/2.html",
+      "title": "【第2回カフェごはん】嗚咽のジェノベーゼ",
+      "summary": "Lmona Lmonaです。 仕事が落ち着き心にゆとりができたため ゆるいブログを書きます。 お久しぶりの投稿となります。 以前カフェブログを書いて第1回以降続かなかったのですが、今日は第2回を書きたいと思います。 今日は第1回で行ったお店…",
+      "date_published": "2019-07-09T12:59:00.002Z",
+      "tags": [
+        "インフラエンジニアLmonaブログ"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/06/blog-post.html",
+      "url": "https://n-ista.org/blog/2019/06/blog-post.html",
+      "title": "第四回モナコインポスターラリー ポスター一覧",
+      "summary": "今回は総計20枚（企業協賛ポスター1枚含む）が集まり、モナコインポスターラリー史上最大規模となりました。 キャッチコピーは一般公募の末、スポンサーによる投票で決定した「 あなたとつくる、未知の価値 」です。 公式サイトはこちらです。 ポスタ…",
+      "date_published": "2019-07-01T13:06:00Z",
+      "tags": [
+        "イベント"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/06/gemmona-download.html",
+      "url": "https://n-ista.org/blog/2019/06/gemmona-download.html",
+      "title": "GemMona Download、暗号通貨とは何かの答え",
+      "summary": "モナコイン払いに対応しているサービスの紹介です。 GemMona Download は、SNSアイコンなどを購入することができます。 （SNSアイコン以外にも現在企画中とのことです。） 姉妹サイトは GemMona で、こちらは物販のようで…",
+      "date_published": "2019-06-26T13:43:00.001Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2018/07/askmona.html",
+      "url": "https://n-ista.org/blog/2018/07/askmona.html",
+      "title": "モナコインを送れる掲示板、Ask Mona 1.0とAsk Mona 3.0",
+      "summary": "モナコイン関連サービス の紹介です。 Ask Mona： https://askmona.org/ Askmonaはモナコイン関連サービスの中でも太古から存在するサービスです。 機能はシンプルで、スレッド型の掲示板で、コメントに対して気軽に…",
+      "date_published": "2019-05-31T11:18:00Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/05/kahon.html",
+      "url": "https://n-ista.org/blog/2019/05/kahon.html",
+      "title": "古代モナコイン人とkahonのシフォン主義の復活",
+      "summary": "古代モナコイン時代（暗黒の時代前のモナコイン黎明期）、モナコイナーの憧れのデザートは シフォンケーキ であった。 モナコインのオフ会開催時（２０１４年３月ごろ）にモナ払いで販売され、その後モナ払いオークションに出品されて全国に流通した。 し…",
+      "date_published": "2019-05-28T14:05:00Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/05/amazon-prime_18.html",
+      "url": "https://n-ista.org/blog/2019/05/amazon-prime_18.html",
+      "title": "AMAZON PRIMEで見る「メッセージ (字幕版)」",
+      "summary": "映画感想シリーズ パート6 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 メッセージ (字幕版) にすた氏のお姉ちゃん 「ボーダーライン」が良かったのでレンタルで同監督の…",
+      "date_published": "2019-05-18T14:26:00.002Z",
+      "tags": [
+        "映画感想"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/05/amazon-prime.html",
+      "url": "https://n-ista.org/blog/2019/05/amazon-prime.html",
+      "title": "AMAZON PRIMEで見る「シュガー・ラッシュ：オンライン (吹替版)」",
+      "summary": "映画感想シリーズ パート5 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 シュガー・ラッシュ：オンライン (吹替版) にすた氏のお姉ちゃん レンタルで「シュガーラッシュ:…",
+      "date_published": "2019-05-03T10:54:00.001Z",
+      "tags": [
+        "映画感想"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/blog-post_30.html",
+      "url": "https://n-ista.org/blog/2019/04/blog-post_30.html",
+      "title": "第四回モナコインポスターラリーのポスターイラスト募集開始",
+      "summary": "モナコインポスターラリーのポスターイラストの募集が始まりました。 モナコインのポスターを日本中に展開したい、そんなイベントも今回で第四回目になります。 多くの人が参加できると楽しくなると思います。 今回のイラストに対する賞金総額は892 M…",
+      "date_published": "2019-04-30T12:14:00Z",
+      "tags": [
+        "イベント"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/amazon-prime_29.html",
+      "url": "https://n-ista.org/blog/2019/04/amazon-prime_29.html",
+      "title": "Amazon Primeで見る「サバイバルファミリー」",
+      "summary": "映画感想シリーズ パート4 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「サバイバルファミリー」 にすた氏のお姉ちゃん アマゾンプライムビデオで「サバイバルファミリー」…",
+      "date_published": "2019-04-29T12:32:00.002Z",
+      "tags": []
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/bchmona-fuzew.html",
+      "url": "https://n-ista.org/blog/2019/04/bchmona-fuzew.html",
+      "title": "BCH対応！（MONA非対応！）カード型のハードウェアウォレット FuzeWを開封してみた。",
+      "summary": "FuzeWを持つモナーの写真 カード型のハードウェアウォレット FuzeWを手に入れたが、説明書の位置がわかりにくく、どのような使い勝手なのかが探してもわかりにくかったので、この記事にまとめます。 感想は最後です。 ハードウェアウォレットと…",
+      "date_published": "2019-04-21T12:25:00.001Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2018/11/blog-post.html",
+      "url": "https://n-ista.org/blog/2018/11/blog-post.html",
+      "title": "モナモンバトルとは、ブロックチェーン×ゲームである。",
+      "summary": "このサービスは、旬を過ぎたと判断されたため、サービスを終了しました。 294ユーザーが戦いに参加し、合計2万7000回の対戦が行われたとのことです。 現在は、モナーアイランドとしてサービス提供中です。 モナモンバトルは現時刻をもって終了しま…",
+      "date_published": "2019-04-21T05:52:00Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/11.html",
+      "url": "https://n-ista.org/blog/2019/04/11.html",
+      "title": "春夏アキト先生『ザ・テクノロジー マンガでわかる11の最新技術』が発売！",
+      "summary": "みんな買うで！（Kindle版とハードカバー版） 発売日は、2019年4月26日です。 ザ・テクノロジー マンガでわかる11の最新技術 (NewsPicks Comic) 春夏アキト先生の代表作はこちら。 ＊モナコイナー的な視点 Monap…",
+      "date_published": "2019-04-18T12:04:00Z",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/amazon-prime_17.html",
+      "url": "https://n-ista.org/blog/2019/04/amazon-prime_17.html",
+      "title": "Amazon Primeで見る「シェフ　三ツ星フードトラック始めました (字幕版)」",
+      "summary": "映画感想シリーズ パート3 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「シェフ 三ツ星フードトラック始めました (字幕版)」 にすた氏のお姉ちゃん 昨日寝る前にアマプ…",
+      "date_published": "2019-04-17T13:14:00Z",
+      "tags": [
+        "映画感想"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/amazon-prime_15.html",
+      "url": "https://n-ista.org/blog/2019/04/amazon-prime_15.html",
+      "title": "Amazon Primeで見る「パシフィック・リム／アップライジング(字幕版)」",
+      "summary": "映画感想シリーズ パート２ このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「パシフィック・リム／アップライジング(字幕版)」 にすた氏のお姉ちゃん Amazonプライムビ…",
+      "date_published": "2019-04-15T14:22:00.002Z",
+      "tags": [
+        "映画感想"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/amazon-prime.html",
+      "url": "https://n-ista.org/blog/2019/04/amazon-prime.html",
+      "title": "Amazon Primeで見る「今夜、ロマンス劇場で」",
+      "summary": "映画感想シリーズ パート１ このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「今夜、ロマンス劇場で」 主演: 綾瀬はるか , 坂口健太郎 , 本田翼 、 北村一輝 監督:…",
+      "date_published": "2019-04-14T11:10:00Z",
+      "tags": [
+        "映画感想"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2018/12/blog-post.html",
+      "url": "https://n-ista.org/blog/2018/12/blog-post.html",
+      "title": "モナコイナーによる同人誌モナコミと共に振り返る！",
+      "summary": "モナコイナーの新たな技術に対するワクワクや、暗号通貨ｵﾜﾀ＼(^o^)／ という空気感が漫画を通じてグサグサ心に突き刺さる同人誌、モナコミの紹介です。 絵師たちが感じるモナコインについて、絵で表現するという、一次資料として、モナコイン史を語…",
+      "date_published": "2019-04-07T11:42:00Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2018/12/btcpayservermonacoin.html",
+      "url": "https://n-ista.org/blog/2018/12/btcpayservermonacoin.html",
+      "title": "BTCPayServer（Monacoin）の初期設定から請求まで",
+      "summary": "BTCPayServerの初期設定方法を説明します。 BTCPayServerは、オープンソースで開発されている決済システムです。 本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セ…",
+      "date_published": "2019-04-05T14:54:00Z",
+      "tags": [
+        "モナコイン関連サービス紹介"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/04/monaboin2019.html",
+      "url": "https://n-ista.org/blog/2019/04/monaboin2019.html",
+      "title": "新元号「令和」と新作モナカード「MONABOIN.2019」の発表",
+      "summary": "にすた財団は、本日モナカードを発行いたしました。 カードの名称は、MONABOIN.2019です。 本日は新元号の発表日でもありました。 新元号は「令和」(れいわ)です。 MONABOINについては、下記の出典が参考になるかと思います。 M…",
+      "date_published": "2019-04-01T09:55:00.002Z",
+      "tags": [
+        "お知らせ"
+      ]
+    },
+    {
+      "id": "https://n-ista.org/blog/2019/03/blog-post_14.html",
+      "url": "https://n-ista.org/blog/2019/03/blog-post_14.html",
+      "title": "モナッピーギフトコードハッキング事件の犯人書類送検に関する報道",
+      "summary": "モナッピーギフトコードハッキング事件の犯人書類送検に関する報道をまとめました。 出典：FNN PRIME 「 モナコイン」1,500万円相当流出 18歳少年 書類送検 」 事件についてはこちら。 Monappyギフトコードハッキング事件 N…",
+      "date_published": "2019-03-14T12:47:00Z",
+      "tags": [
+        "モナコイン史"
+      ]
+    }
+  ]
+}

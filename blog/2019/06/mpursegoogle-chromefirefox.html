@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mpurseのウォレット（口座）開設方法（Google Chrome、Firefox、Android、iOS対応） | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="2020年1月2日 Android版Mpurseのリリースに伴い一部修正 2020年2月7日 iOS版Mpurseのリリースに伴い一部修正 WebブラウザがモナコインやXMP、モナパトークンの入るウォレットになる機能を紹介します。 作者：…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="Mpurseのウォレット（口座）開設方法（Google Chrome、Firefox、Android、iOS対応） | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="2020年1月2日 Android版Mpurseのリリースに伴い一部修正 2020年2月7日 iOS版Mpurseのリリースに伴い一部修正 WebブラウザがモナコインやXMP、モナパトークンの入るウォレットになる機能を紹介します。 作者：…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2019/06/mpursegoogle-chromefirefox.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/001.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2020.01.02</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2020-01-02">2020.01.02</time>
+              <span class="tag">モナコイン関連サービス紹介</span>
+            </div>
+            <h1 class="article-title">Mpurseのウォレット（口座）開設方法（Google Chrome、Firefox、Android、iOS対応）</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            2020年1月2日　Android版Mpurseのリリースに伴い一部修正<br />
+2020年2月7日　iOS版Mpurseのリリースに伴い一部修正<br />
+<br /><br />
+WebブラウザがモナコインやXMP、モナパトークンの入るウォレットになる機能を紹介します。<br />
+作者：<a href="https://twitter.com/tadajam" target="_blank">＠tadajam</a>氏<br />
+<br />
+スマホアプリとしてインストールする場合はこちらから。<br />
+Mpurse　<a href="https://play.google.com/store/apps/details?id=info.mpchain.mpurse" target="_blank">Androidアプリ版</a>（Android）<br />
+Mpurse　<a href="https://apps.apple.com/us/app/mpurse/id1494156643" target="_blank">iOSアプリ版</a>（iOS）<br />
+<br />
+ウェブブラウザへ導入する場合はインストールはこちらから。<br />
+（すでに各ブラウザがインストール済みであることが前提）<br />
+Mpurse　<a href="https://addons.mozilla.org/ja/firefox/addon/mpchain_mpurse/" target="_blank">Firefox版</a>（PC/Android）<br />
+Mpurse　<a href="https://chrome.google.com/webstore/detail/mpurse/ljkohnccmlcpleonoiabgfggnhpkihaa" target="_blank">Google Chrome版</a>（PC）<br />
+<br />
+ただのモナコインが受け取れるモナコインアドレスが作れるだけではなく、モナパトークンも受け取れるモナパアドレスを気軽に作ることができるのが特徴です。<br />
+<br />
+<!--more-->スマホアプリではそのままインストールするだけですが、PCを使っている場合のウェブブラウザへのインストールの方法もいたって簡単です。<br />
+自分の使用しているブラウザで、上記URLへアクセスをしてください。<br />
+<br />
+以降はGoogle Chrome版で説明しますが、スマホアプリでも同じような画面です。<br />
+また、現在は日本語対応がなされていますが、画像は英語版です。<br />
+<img alt="" src="../../../assets/blog/001.png" width="100%" />
+<br />
+Chromeに追加を選ぶと、<b>Mpurseを追加しますか？</b>と聞かれるので、<b>拡張機能を追加</b>を選択するとインストール完了です。<br />
+<img alt="" src="../../../assets/blog/002.png" width="100%" />
+<br />
+Google Chromeの右上にこのアイコンがでてくればインストール成功です。<br />
+<br />
+クリックするとMpurseが表示されます。<br />
+<img alt="" src="../../../assets/blog/003.png" width="100%" /><br />
+なんだか落ち着くAAですね。<br />
+<b>Accept</b>を選択します。<br />
+<br />
+<img alt="" src="../../../assets/blog/004.png" width="100%" />
+<br />
+秘密鍵の表示をするときなどに使うパスワードを設定します。<br />
+<br />
+<br />
+<img alt="" src="../../../assets/blog/005.png" width="100%" />
+<br />
+新規でウォレットを作成する場合は、タブは<b>Generate</b>を選択します。<br />
+ウォレットを再現するためのパスフレーズなので必ずメモをしましょう。<br />
+<br />
+すでに、パスフレーズを持っている場合は、<b>Import</b>を選択すると入力することができます。<br />
+<br />
+<img alt="" src="../../../assets/blog/006.png" width="100%" />
+<br />
+<b>Account 1</b>というのは、そのモナパアドレスの名前です。<br />
+右上の&nbsp;<b>…</b>&nbsp;を押し、<b>Account Details</b>から好きな名前に変更することができます。<br />
+<br />
+このモナパアドレスの名前を押すと、そのアドレスをコピーすることができます。<br />
+その他にも、右上のメニューボタンを押すと、<br />
+<img alt="" src="../../../assets/blog/007.png" width="100%" />
+<br />
+<br />
+<ul>
+<li><b>Account</b>でモナパアドレスの切り替え</li>
+<li><b>＋Create Account</b>でモナパアドレスの追加</li>
+<li><b>→Import Account</b>で秘密鍵からモアパアドレスを追加</li>
+</ul>
+などが可能です。<br />
+<br />
+Ask Mona 3.0を楽しみたい方は、下記をご覧ください。<br />
+<a class="embedly-card" data-card-description="0" data-card-type="article" href="ask-mona-30.html">Ask Mona 3.0の始め方</a>
+
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>ca4fffcb35a2b32656f9a9bd188189e786138e1896e96ec5a6b80d4fb5e2448b</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2020-01-02:ca4fffcb35a2b326</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2019/10/monappy.html" class="btn btn--outline btn--sm">&larr; 「Monappy サービス再開のお知らせ」を受け…</a>
+            <a href="../../../blog/2019/06/ask-mona-30.html" class="btn btn--outline btn--sm">Ask Mona 3.0の始め方 &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

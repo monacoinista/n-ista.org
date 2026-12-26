@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ゴリラでもわかる！モナコインのマイニングの仕方 | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="「 全世界でプレイされているオンラインゲーム、モナコインを今すぐプレイ！ 」という記事を以前書きましたが、オンラインゲーム、モナコインのコンテンツの一つには、採掘師（マイナー）というジョブ（アビリティ）があります。 今日は、そのジョブについ…">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="ゴリラでもわかる！モナコインのマイニングの仕方 | にすた史料編纂局 (MMS)">
+  <meta property="og:description" content="「 全世界でプレイされているオンラインゲーム、モナコインを今すぐプレイ！ 」という記事を以前書きましたが、オンラインゲーム、モナコインのコンテンツの一つには、採掘師（マイナー）というジョブ（アビリティ）があります。 今日は、そのジョブについ…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://n-ista.org/blog/2018/09/blog-post_24.html">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/blizen.png">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../../assets/mms-logo.png">
+
+  <!-- Feeds -->
+  <link rel="alternate" type="application/rss+xml" title="にすた史料編纂局 記録ブログ (RSS)" href="https://n-ista.org/feed.xml">
+  <link rel="alternate" type="application/feed+json" title="にすた史料編纂局 記録ブログ (JSON)" href="https://n-ista.org/feed.json">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../../index.html" class="site-brand">
+        <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../../../index.html" class="site-nav__link">概要</a>
+        <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../../../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <a href="../../../blog/index.html">BLOG</a>
+          <span aria-hidden="true">/</span>
+          <span>2018.09.24</span>
+        </nav>
+        <p class="page-hero__desc">にすた史料編纂局 記録ブログ</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container article-wrap">
+        <article class="article-card">
+          <header class="article-header">
+            <div class="article-meta">
+              <time datetime="2018-09-24">2018.09.24</time>
+              <span class="tag">モナコイン関連サービス紹介</span>
+            </div>
+            <h1 class="article-title">ゴリラでもわかる！モナコインのマイニングの仕方</h1>
+          </header>
+
+          <div class="article-body blogger-body">
+            「<a href="../07/blog-post_21.html" target="_blank">全世界でプレイされているオンラインゲーム、モナコインを今すぐプレイ！</a>」という記事を以前書きましたが、オンラインゲーム、モナコインのコンテンツの一つには、採掘師（マイナー）というジョブ（アビリティ）があります。<br />
+今日は、そのジョブについて説明をします。<br />
+<div class="separator" style="clear: both; text-align: center;">
+<a href="../../../assets/blog/blizen.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;"><img alt="" border="0" data-original-height="768" data-original-width="768" height="400" src="../../../assets/blog/blizen.png" width="400" /></a></div>
+<br />
+<br />
+<!--more--><br />
+採掘師は、モナコインネットワークを支え、その報酬として、最も原始的な方法でモナコインを手に入れるジョブです。<br />
+採掘師は、GPUでマイニングという行為をこなすことで、モナコインを手に入れています。<br />
+したがって、GPUを使うPCでゲームをやっているような人は、そのPCで設定をして放置すれば採掘師としてモナコインを手に入れることができます。<br />
+<br />
+多くの人が暗号通貨のマイニングを調べ、自分のスキルセットに採掘師アビリティをセットしています。<br />
+私も、モナコインとは、マイニングがきっかけで出会いました。<br />
+<h2>
+採掘師アビリティのセットの方法</h2>
+カジュアルにやる場合、他のジョブの傍らで採掘師をエンジョイできます。<br />
+マイニングに必要なものは、<br />
+<ul>
+<li>３DゲームができるくらいのGPUを積んだデスクトップパソコン</li>
+<li>電気代を払っている認識と消費電力（W）が測れる延長コード</li>
+<li>温めたい空間</li>
+</ul>
+そこそこのGPUで挑まないと、どんどん自分のマイニングスペックをあげたくなって、新たにGPUを買い増したい気持ちが高まるので気をつけたいところですが、低スペックでもマイニング自体は可能です。<br />
+<br />
+GPUに計算させるため、マイニングするのに電気を使い、計算以外のロスしたエネルギーは熱として排熱されます。<br />
+計算能力と排熱のバランス（節電）調整が、採掘師アビリティの発揮しどころなのですが、玄人の中には、むしろ、寒い冬は暖かい排熱で楽しむ者もいます。<br />
+<br class="Apple-interchange-newline" />
+したがって、寒くなるこの季節、「〜マイニング はじめました〜」とする人が日に日に増えていきます。<br />
+<br />
+排熱の温度は、設定でお好みの変更ができますが、温度を上げすぎるとPCの破損に繋がる恐れがあるので、温度を測るソフトウェアは必須です。<br />
+<br />
+また、実家で親が電気代を払っている人は忘れがちなので、電気代が結構かかることを忘れないようにし、消費電力も測定するようにしましょう。<br />
+<br />
+ちなみに私のマイニング環境を作って見たところ、消費電力は２３０Wが下限でした。<br />
+約２３０Wの環境で２４時間マイニングを行うと、電気代は約１５０円です。<br />
+（1kWhあたり２７円で計算）<br />
+<a href="https://www.denkikeisan.com/?w=230&amp;h=24&amp;m=0&amp;d=1&amp;y=27&amp;s=0" target="_blank">参考</a><br />
+<br />
+つまり、２４時間で１５０円分以上のモナコインが掘れなければ、取引所でモナコインを買ったほうが経済的には合理的ということになります。<br />
+<br />
+しかし！<br />
+マイニングは単なる経済的利益だけではなく、設定を調整してハッシュレートでハイスコアを目指すというロマンがたっぷり含まれた高尚な遊びなので、是非挑戦していただきたいです。<br />
+面白いです。<br />
+<h2>魚類でも分かる！</h2>
+では、実際にマイニングを行うのにどのようなソフトウェアが必要かというと<br />
+<ul>
+<li>マイニングソフトウェア（GPUのメーカーごとに存在）</li>
+<li>GPUをコントロールするソフトウェア（出力や温度調節など）</li>
+<li>起動するためのファイル（自分のプールの設定などを書き込んで自作する）</li>
+</ul>
+GPUメーカーごとの使用するソフトウェア名や、出力の調整の詳しい方法などについて、また、マイニングに興味を持った方は、まずは<a href="https://drive.google.com/file/d/12LoAAODvtmVV5dpIHctoEuqoLkdhYuHR/view?usp=drivesdk" target="_blank">PDF『魚類でも分かる！モナコインとマイニング』（ぶりっつぇん著、第四版、2018年9月24日更新）</a>をご覧ください。<br />
+<br />
+このPDFでは、マイニングに必要なソフトウェアやその設定以外にも、モナコインとは何かについて、プールマイニングについてなどを偉大なる<a href="https://twitter.com/BLi_TZen" target="_blank">ぶりっつぇん</a>同志が詳しく説明しています。<br />
+なお、偉大なる<a href="https://twitter.com/BLi_TZen" target="_blank">ぶりっつぇん</a>同志は、私のファイナルファンタジーXIV時代からお世話になっている魚類の同志です。<br />
+<br />
+<a class="embedly-card" data-card-type="article" href="../07/blog-post_21.html">全世界でプレイされているオンラインゲーム、モナコインを今すぐプレイ！</a><br />
+<br />
+なお、ASICが発売されるという噂もあります。<br />
+<a class="embedly-card" data-card-type="article" href="lyra2rev2-asic-minerasic.html">LYRA2REV2対応のASIC MINERとモナコインの今後</a>
+<br />
+<br />
+ASICが発売すると、GPUでのマイニングの効率がグッと落ちますので、興味がある人は動向に注意しましょう。<br />
+<br />
+<br />
+          </div>
+
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録">
+            <div class="seal-stamp seal-stamp--pending">
+              <img src="../../../assets/seal-censored.jpg" alt="にすた史料編纂局 局長 検閲済み印" width="128" height="85">
+            </div>
+            <div class="seal-info">
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>9ddc0b156c4b23a189233da0d5cb9ab0bf7a815a56d05f1c4a98f75098366e13</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2018-09-24:9ddc0b156c4b23a1</code>）</p>
+              
+            </div>
+          </aside>
+
+          <div class="share-box" aria-label="この記事を共有">
+            <p class="share-box__title">Share</p>
+            <div class="share-buttons">
+              <a href="#" class="share-btn" data-share="x" target="_blank" rel="noopener noreferrer">Xで共有</a>
+              <a href="#" class="share-btn" data-share="hatena" target="_blank" rel="noopener noreferrer">はてなブックマーク</a>
+              <button type="button" class="share-btn share-btn--copy" data-share="copy">リンクをコピー</button>
+            </div>
+          </div>
+        </article>
+
+        <nav class="article-nav" aria-label="記事ナビゲーション" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <a href="../../../blog/index.html" class="btn btn--outline btn--sm">&larr; 記録一覧へ戻る</a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="../../../blog/2018/09/blog-post_22.html" class="btn btn--outline btn--sm">&larr; 「ニスタカフェ」始めました　モナコーヒーの〜いつ…</a>
+            <a href="../../../blog/2018/09/ol.html" class="btn btn--outline btn--sm">【俺のGrill＆Bakery 大手町】豪快なス… &rarr;</a>
+          </div>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../../../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../../../index.html">概要</a>
+          <a href="../../../blog/index.html">記録ブログ</a>
+          <a href="../../../team/index.html">局員・関係</a>
+          <a href="../../../policy/index.html">方針・規程</a>
+          <a href="../../../classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../js/main.js" defer></script>
+</body>
+</html>

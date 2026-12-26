@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>機密史料 | にすた史料編纂局 (MMS)</title>
+  <meta name="description" content="にすた史料編纂局（MMS）の機密指定資料ページ。Mpurse による認証で黒塗り箇所を解除できます。">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="icon" type="image/png" href="../assets/mms-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../index.html" class="site-brand">
+        <img src="../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="../index.html" class="site-nav__link">概要</a>
+        <a href="../blog/index.html" class="site-nav__link">記録ブログ</a>
+        <a href="../team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="../policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="パンくずリスト">
+          <a href="../index.html">INDEX</a>
+          <span aria-hidden="true">/</span>
+          <span>CLASSIFIED</span>
+        </nav>
+        <h1 class="page-hero__title">機密史料</h1>
+        <p class="page-hero__desc">
+          一部の記録・小話・注記は黒塗り（検閲状態）で収蔵しています。Mpurse ウォレット接続により閲覧を解除できます。
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="classified-dossier">
+          <span class="classified-stamp-top">極秘指定・閲覧制限</span>
+          <p class="classified-dossier__meta">
+            DOC ID: <span class="mono">MMS-CL-001</span> &bull;
+            STATUS: <span data-mpurse-status>黒塗り中（未認証）</span>
+          </p>
+
+          <p>
+            本資料は、にすた史料編纂局（Monacoin-ista Memorial Seeker / 略称: MMS）の設立および移行過程における付随メモをまとめた控えである。
+          </p>
+
+          <p>
+            前身組織は平成25年12月に始動し、以後 <span class="redacted">モナコイン商會 → にすた財団 → 秘密結社にすた</span> を経て、令和9年1月より現行体制へと移行した。
+          </p>
+
+          <p>
+            当時の運用方針および裏話については、<span class="redacted">「派手に主張せず、後から辿れる記録を静かに残す」という一点のみを守り続けてきた</span> との証言が残されている。
+          </p>
+
+          <div class="redacted redacted--block">
+            <p style="margin: 0;">
+              【追伸・小話枠（差し替え可）】<br>
+              ここに Mpurse 接続者向けの小話、当時の未公開メモ、ブロック高記録、開発時のエピソードなどを自由に追記できます。
+            </p>
+          </div>
+
+          <div class="mpurse-bar" style="margin-top: 24px; padding-top: 16px;">
+            <button type="button" class="mpurse-btn" data-mpurse-login>ウォレット連携（黒塗り解除）</button>
+            <button type="button" class="mpurse-btn" data-mpurse-logout style="display: none;">再検閲（黒塗りに戻す）</button>
+            <span data-mpurse-addr></span>
+          </div>
+        </div>
+
+        <aside class="archive-note" style="margin-top: 32px; max-width: 72ch;">
+          <strong>NOTE</strong>
+          この黒塗り表示は静的サイト上の世界観演出（Mpurse 接続特典）です。ブログ記事内では <code>||黒塗りにしたい文章||</code> の記法で、追伸・小話・ブロック高などを自由に黒塗り指定できます。
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="../assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="../index.html">概要</a>
+          <a href="../blog/index.html">記録ブログ</a>
+          <a href="../team/index.html">局員・関係</a>
+          <a href="../policy/index.html">方針・規程</a>
+          <a href="index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js" defer></script>
+</body>
+</html>
