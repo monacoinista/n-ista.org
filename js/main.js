@@ -178,6 +178,27 @@ function showToast(message) {
    -------------------------------------------------------------------------- */
 const WALLET_STORAGE_KEY = "mms_mpurse_addr";
 const WALLET_COOKIE_NAME = "mms_wallet";
+const CLEARANCE_STORAGE_KEY = "mms_clearance_granted_at";
+
+function readClearanceGrantedAt() {
+  try {
+    const raw = window.localStorage ? localStorage.getItem(CLEARANCE_STORAGE_KEY) : null;
+    const num = raw ? Number(raw) : NaN;
+    return Number.isFinite(num) && num > 0 ? num : null;
+  } catch (_err) {
+    return null;
+  }
+}
+
+function ensureClearanceGrantedAt() {
+  const existing = readClearanceGrantedAt();
+  if (existing) return existing;
+  const now = Date.now();
+  try {
+    if (window.localStorage) localStorage.setItem(CLEARANCE_STORAGE_KEY, String(now));
+  } catch (_err) {}
+  return now;
+}
 
 function isNistaDomain() {
   const host = window.location.hostname || "";
@@ -235,6 +256,9 @@ function ensureAgentModal() {
   let modal = document.getElementById("agent-mode-modal");
   if (modal) return modal;
 
+  const brandHref = document.querySelector(".site-brand")?.getAttribute("href") || "";
+  const classifiedHref = brandHref ? brandHref.replace(/index\.html$/, "classified/index.html") : "/classified/";
+
   modal = document.createElement("div");
   modal.id = "agent-mode-modal";
   modal.className = "agent-modal";
@@ -251,6 +275,10 @@ function ensureAgentModal() {
         </p>
         <p style="margin: 0 0 12px; font-size: 0.84rem; padding: 10px 12px; background-color: var(--color-surface); border-left: 2px solid var(--color-primary);">
           ※ この黒塗りは<strong>「史料編纂局」の世界観を楽しむための演出（ジョーク）</strong>です。Mpurse / Monakeys を連携しても、<strong>送金・秘密鍵の取得・外部サーバーへの情報送信や保存は一切行いません</strong>。ブラウザ上で公開アドレスの確認のみを行い、安心してご利用いただけます。
+        </p>
+        <p style="margin: 0 0 12px; font-size: 0.84rem; padding: 10px 12px; border: 1px solid var(--rule-light); background-color: var(--color-bg);">
+          <strong style="color: var(--color-primary);">機密史料アーカイブ（限定記録）</strong><br>
+          連携を起点に、組織名称変遷の調査記録・過去の対外事案調書・追伸を 5 段階（10秒〜1,000万秒）で自動開示する隠しページ <a href="${classifiedHref}" style="text-decoration: underline; font-weight: 500;">機密史料（/classified/）</a> も閲覧できます。
         </p>
         <p style="margin: 0; font-weight: 700; color: var(--color-primary);">移行方法：</p>
         <ul>
@@ -315,7 +343,9 @@ function initMpurseRedaction() {
 
   const applyState = (addr) => {
     const shortAddr = addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : "";
+    let grantedAt = readClearanceGrantedAt();
     if (addr) {
+      grantedAt = ensureClearanceGrantedAt();
       document.body.classList.add("is-mpurse-verified");
       loginBtns.forEach((b) => (b.style.display = "none"));
       logoutBtns.forEach((b) => (b.style.display = "inline-flex"));
@@ -330,6 +360,11 @@ function initMpurseRedaction() {
       statusEls.forEach((el) => (el.textContent = "黒塗り中（未認証）"));
       navAgentBtns.forEach((b) => (b.textContent = "ウォレット連携"));
     }
+    document.dispatchEvent(
+      new CustomEvent("mms:wallet-state-change", {
+        detail: { verified: Boolean(addr), addr: addr || "", grantedAt },
+      })
+    );
   };
 
   // Restore from shared *.n-ista.org session cookie or sessionStorage

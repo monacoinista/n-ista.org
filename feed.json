@@ -7,6 +7,17 @@
   "language": "ja",
   "items": [
     {
+      "id": "https://n-ista.org/blog/2026/12/monacoinu-model.html",
+      "url": "https://n-ista.org/blog/2026/12/monacoinu-model.html",
+      "title": "モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.1.4）」を公開しました",
+      "summary": "先に モナ茶屋 のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。 Geminiチャット（AI Pro）のスケジュールアクションはバックグラウンドの制限環境で動作するため、外部M…",
+      "date_published": "2026-12-27T13:00:00+09:00",
+      "tags": [
+        "モナコイン関連サービス紹介",
+        "にすたテックラボ"
+      ]
+    },
+    {
       "id": "https://n-ista.org/blog/2026/12/blog-post_26.html",
       "url": "https://n-ista.org/blog/2026/12/blog-post_26.html",
       "title": "人類は文字で「強くてニューゲーム」を手に入れた。それでも完全に分かり合えない話",
@@ -477,16 +488,6 @@
       "date_published": "2019-04-05T14:54:00Z",
       "tags": [
         "モナコイン関連サービス紹介"
-      ]
-    },
-    {
-      "id": "https://n-ista.org/blog/2019/04/monaboin2019.html",
-      "url": "https://n-ista.org/blog/2019/04/monaboin2019.html",
-      "title": "新元号「令和」と新作モナカード「MONABOIN.2019」の発表",
-      "summary": "にすた財団は、本日モナカードを発行いたしました。 カードの名称は、MONABOIN.2019です。 本日は新元号の発表日でもありました。 新元号は「令和」(れいわ)です。 MONABOINについては、下記の出典が参考になるかと思います。 M…",
-      "date_published": "2019-04-01T09:55:00.002Z",
-      "tags": [
-        "お知らせ"
       ]
     }
   ]

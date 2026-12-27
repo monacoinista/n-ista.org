@@ -5,8 +5,17 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Sun, 27 Dec 2026 10:49:28 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 13:27:49 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.1.4）」を公開しました</title>
+      <link>https://n-ista.org/blog/2026/12/monacoinu-model.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2026/12/monacoinu-model.html</guid>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 GMT</pubDate>
+      <category>モナコイン関連サービス紹介</category>
+      <category>にすたテックラボ</category>
+      <description>先に モナ茶屋 のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。 Geminiチャット（AI Pro）のスケジュールアクションはバックグラウンドの制限環境で動作するため、外部M…</description>
+    </item>
     <item>
       <title>人類は文字で「強くてニューゲーム」を手に入れた。それでも完全に分かり合えない話</title>
       <link>https://n-ista.org/blog/2026/12/blog-post_26.html</link>
@@ -399,14 +408,6 @@
       <pubDate>Fri, 05 Apr 2019 14:54:00 GMT</pubDate>
       <category>モナコイン関連サービス紹介</category>
       <description>BTCPayServerの初期設定方法を説明します。 BTCPayServerは、オープンソースで開発されている決済システムです。 本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セ…</description>
-    </item>
-    <item>
-      <title>新元号「令和」と新作モナカード「MONABOIN.2019」の発表</title>
-      <link>https://n-ista.org/blog/2019/04/monaboin2019.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2019/04/monaboin2019.html</guid>
-      <pubDate>Mon, 01 Apr 2019 09:55:00 GMT</pubDate>
-      <category>お知らせ</category>
-      <description>にすた財団は、本日モナカードを発行いたしました。 カードの名称は、MONABOIN.2019です。 本日は新元号の発表日でもありました。 新元号は「令和」(れいわ)です。 MONABOINについては、下記の出典が参考になるかと思います。 M…</description>
     </item>
   </channel>
 </rss>

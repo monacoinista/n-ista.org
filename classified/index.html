@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>機密史料 | にすた史料編纂局 (MMS)</title>
-  <meta name="description" content="にすた史料編纂局（MMS）の機密指定資料ページ。Mpurse による認証で黒塗り箇所を解除できます。">
+  <meta name="description" content="にすた史料編纂局（MMS）の機密指定資料ページ。Mpurse / Monakeys による認証を起点に、黒塗り箇所が段階的に自動解除されます。">
   <meta name="theme-color" content="#0B0C0E">
 
   <link rel="icon" type="image/png" href="../assets/mms-logo.png">
@@ -53,49 +53,111 @@
         </nav>
         <h1 class="page-hero__title">機密史料</h1>
         <p class="page-hero__desc">
-          一部の記録・小話・注記は黒塗り（検閲状態）で収蔵しています。Mpurse ウォレット接続により閲覧を解除できます。
+          一部の記録・覚書・注記は黒塗り（検閲状態）で収蔵しています。Mpurse / Monakeys ウォレット連携を起点として、経過時間に応じて 5 段階で自動開示されます。
         </p>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <div class="classified-dossier">
-          <span class="classified-stamp-top">極秘指定・閲覧制限</span>
-          <p class="classified-dossier__meta">
-            DOC ID: <span class="mono">MMS-CL-001</span> &bull;
-            STATUS: <span data-mpurse-status>黒塗り中（未認証）</span>
-          </p>
-
-          <p>
-            本資料は、にすた史料編纂局（Monacoin-ista Memorial Seeker / 略称: MMS）の設立および移行過程における付随メモをまとめた控えである。
-          </p>
-
-          <p>
-            前身組織は平成25年12月に始動し、以後 <span class="redacted">モナコイン商會 → にすた財団 → 秘密結社にすた</span> を経て、令和9年1月より現行体制へと移行した。
-          </p>
-
-          <p>
-            当時の運用方針および裏話については、<span class="redacted">「派手に主張せず、後から辿れる記録を静かに残す」という一点のみを守り続けてきた</span> との証言が残されている。
-          </p>
-
-          <div class="redacted redacted--block">
-            <p style="margin: 0;">
-              【追伸・小話枠（差し替え可）】<br>
-              ここに Mpurse 接続者向けの小話、当時の未公開メモ、ブロック高記録、開発時のエピソードなどを自由に追記できます。
-            </p>
+        <div class="classified-clearance-panel" aria-live="polite">
+          <div class="classified-clearance-panel__header">
+            <span>CLEARANCE: <strong data-clearance-status>未認証</strong></span>
+            <span class="classified-clearance-panel__debug" data-clearance-debug></span>
           </div>
-
-          <div class="mpurse-bar" style="margin-top: 24px; padding-top: 16px;">
-            <button type="button" class="mpurse-btn" data-mpurse-login>ウォレット連携（黒塗り解除）</button>
+          <div class="classified-clearance-panel__header" style="margin-bottom: 0;">
+            <span>初回連携日時: <span data-clearance-granted>未記録</span></span>
+          </div>
+          <div class="classified-clearance-panel__tiers">
+            <span class="classified-tier" data-tier="10">10秒</span>
+            <span class="classified-tier" data-tier="1000">16分40秒</span>
+            <span class="classified-tier" data-tier="100000">1日03時間46分40秒</span>
+            <span class="classified-tier" data-tier="1000000">11日13時間46分40秒</span>
+            <span class="classified-tier" data-tier="10000000">115日17時間46分40秒</span>
+          </div>
+          <div class="mpurse-bar" style="margin-top: 14px; padding-top: 12px;">
+            <button type="button" class="mpurse-btn" data-mpurse-login>ウォレット連携（開示カウント開始）</button>
             <button type="button" class="mpurse-btn" data-mpurse-logout style="display: none;">再検閲（黒塗りに戻す）</button>
             <span data-mpurse-addr></span>
           </div>
         </div>
 
+        <article class="classified-dossier">
+          <span class="classified-stamp-top">極秘指定・段階開示</span>
+          <p class="classified-dossier__meta">
+            DOC ID: <span class="mono">MMS-CL-001</span> &bull;
+            STATUS: <span data-mpurse-status>黒塗り中（未認証）</span>
+          </p>
+          <h2 class="classified-dossier__title">組織名称変遷・現行体制移行に関する調査記録</h2>
+          <p class="classified-dossier__lead-note">
+            ※本記録は、当事者（にすた氏）への聴取による本人証言および現存する公開記録・過去アーカイブ等の客観的資料をもとに編纂したものである。
+          </p>
+
+          <h3 class="classified-dossier__sub">1. 名称変更の経緯（財団〜秘密結社）</h3>
+          <p>
+            過去の記録によれば、当組織はかつて「にすた財団」の名称を使用していたが、外部より<span class="redacted" data-unlock-sec="10">「財団を名乗ることは違法である」旨</span>の指摘を受けたことを契機として、「秘密結社にすた」へと改称されたことが確認できる。
+            当該経緯に関する本人証言によれば、当組織の法的見解としては<span class="redacted" data-unlock-sec="1000">財団名義で契約行為を行わない限り問題はない</span>との認識であったとされる。しかし、当該名称はそもそも<span class="redacted" data-unlock-sec="1000">NEM財団に対するオマージュ・ジョーク</span>として付与したものであり、<span class="redacted" data-unlock-sec="1000">説明対応に継続的な工数を割く価値はない</span>と判断して改称に至ったとのことである。
+          </p>
+
+          <h3 class="classified-dossier__sub">2. 現行体制（MMS）への移行背景</h3>
+          <p>
+            その後、長年にわたる記録・アーカイブ事業の蓄積を踏まえ、令和9年1月より組織名称が「にすた史料編纂局（Monacoin-ista Memorial Seeker / 略称: MMS）」へと移行されたことが公開記録上確認されている。
+            移行時のコンセプトおよび組織像について本人証言と関連資料を照合したところ、<span class="redacted" data-unlock-sec="10000000">宇宙世紀ガンダムのサイドストーリー系で登場する連邦調査機関（『機動戦士ガンダム MSV-R ジョニー・ライデンの帰還』等のFSS（Federation Survey Service））</span>からの影響が認められた。すなわち、<span class="redacted" data-unlock-sec="1000000">情報収集を行い続けた結果、持っている情報をすべて公開すると連邦政府が崩壊するとされている部分</span>などに着想を得て、モナタイムズで公開している『もなめし年代記』において「<span class="redacted" data-unlock-sec="100000">モナーインシデント・メモリアル・シーカー（モナー事変追悼探究委員会）</span>」（略称：もなめし）が登場していることが確認できる。
+            当事者の証言によれば、現組織名の「<span class="redacted" data-unlock-sec="1000">もなこいにすたメモリアルシーカー</span>」を略しても「<span class="redacted" data-unlock-sec="1000">もなめし</span>」になる点に着目し、にすた氏のウェブサイトであることが判別しやすい名称として「にすた史料編纂局（Monacoin-ista Memorial Seeker）」が採用されたとされている。
+          </p>
+        </article>
+
+        <article class="classified-dossier">
+          <p class="classified-dossier__meta">
+            DOC ID: <span class="mono">MMS-CL-002</span> &bull;
+            CATEGORY: <span class="mono">ACTIVITY LOG</span>
+          </p>
+          <h2 class="classified-dossier__title">過去の対外事案・活動実績調書</h2>
+          <p class="classified-dossier__lead-note">
+            ※旧体制下において実施された主な活動および外部折衝記録の抜粋である。
+          </p>
+
+          <ul class="classified-list">
+            <li><strong>事案01（初期商流開拓）：</strong> 世界で二番目のモナコイン決済対応ウェブストア「<span class="redacted" data-unlock-sec="1000">モナコインショップ（モナコイン商會）</span>」を運営。（現在は閉鎖済み）</li>
+            <li><strong>事案02（賞金保証）：</strong> 脇山P主催のモナキャラコンペにおいて、賞金<span class="redacted" data-unlock-sec="1000">1万モナ</span>の保証人として署名・引受を実施。</li>
+            <li><strong>事案03（地域連携企画）：</strong> モナコインポスターラリーにて、第2回（平成29年）は実行委員会委員、第3回（平成30年）は<span class="redacted" data-unlock-sec="1000">実行委員会の首席委員</span>、第4回（令和元年）は<span class="redacted" data-unlock-sec="1000">企画人</span>として支援・立案を担当。</li>
+            <li><strong>事案04（決済支援ツール）：</strong> レート変動に応じて請求金額を自動調整する<span class="redacted" data-unlock-sec="1000">印刷用QRコード生成ページ</span>を製作。</li>
+            <li><strong>事案05（文献記録）：</strong> 『億り人ハイパーニートポインの 仮想通貨1年生の教科書』（扶桑社）157頁にて、<span class="redacted" data-unlock-sec="100000">キーパーソン</span>として記載。</li>
+            <li><strong>事案06（トークン普及）：</strong> モナカードのコレクション性を高め、モナパトークンの普及を促すコレクションページを製作。</li>
+            <li><strong>事案07（編纂・保管）：</strong> 暗号資産界隈の過去の雰囲気・情勢を記録する<span class="redacted" data-unlock-sec="1000">モナコイン史</span>の編纂、および関連グッズの収集・保管を実施。</li>
+            <li><strong>事案08（文化表現）：</strong> 各月を表現した「モナコイナー春夏秋冬」を完成。</li>
+            <li><strong>事案09（監修業務）：</strong> 株式会社秋コレ発行『秋葉ガイドブック』（平成30年8月12日）の<span class="redacted" data-unlock-sec="100000">モナコイン特集記事</span>を監修。</li>
+            <li><strong>事案10（専門的知見供与）：</strong> <span class="redacted" data-unlock-sec="1000000">4大監査法人の一</span>に所属する公認会計士に対し、ブロックチェーン、公開鍵暗号方式、モナコインについて解説を実施し、監査業務における資産状況の確認方法について示唆を提供。</li>
+            <li><strong>事案11（内部統制構築）：</strong> 民間事業体（ブロックチェーンカンパニー）において、<span class="redacted" data-unlock-sec="1000000">暗号資産レンディング事業</span>の内部統制および業務フロー設計を担当。</li>
+            <li><strong>事案12（非公式会合）：</strong> 都内<span class="redacted" data-unlock-sec="100000">本郷三丁目</span>地区にて、<span class="redacted" data-unlock-sec="100000">モナコイナーオフ会</span>を複数回開催。</li>
+          </ul>
+        </article>
+
+        <article class="classified-dossier">
+          <p class="classified-dossier__meta">
+            DOC ID: <span class="mono">MMS-CL-003</span> &bull;
+            CATEGORY: <span class="mono">POSTSCRIPT</span>
+          </p>
+          <h2 class="classified-dossier__title">閲覧権限保持者への追伸・雑記</h2>
+
+          <p>
+            本調書の黒塗りを解除された貴殿は、現在もなお<span class="redacted" data-unlock-sec="10">Mpurse / Monakeys</span>をブラウザ上に維持している、極めて希少な観測者である。
+            ソースコードを確認すれば誰でも読める静的HTMLである以上、ここには真の機密情報や秘密鍵の類は一切記載されていない。それでもなお、ウォレットを接続してこの黒塗りを剥がすという「一手間」を楽しんでいただける限り、当調査局の記録業務には十分な意味がある。
+          </p>
+
+          <div class="redacted redacted--block" data-unlock-sec="10000000">
+            <p style="margin: 0;">1,000万秒（約115日）もの長きにわたり、本ページの記録を保持していただいたことに静かな敬意を表する。</p>
+          </div>
+
+          <p>
+            本サイト（<code>n-ista.org</code>）および関連する記録媒体・日刊情報紙は、今後も淡々と更新を継続する。
+            それでは、良い調査（アーカイブ）を。
+          </p>
+        </article>
+
         <aside class="archive-note" style="margin-top: 32px; max-width: 72ch;">
           <strong>NOTE</strong>
-          この黒塗り表示は静的サイト上の世界観演出（Mpurse 接続特典）です。ブログ記事内では <code>||黒塗りにしたい文章||</code> の記法で、追伸・小話・ブロック高などを自由に黒塗り指定できます。
+          この黒塗りおよび段階的カウントダウン表示は静的サイト上の世界観演出（Mpurse / Monakeys 接続特典）です。初回ウォレット連携日時はブラウザの <code>localStorage</code>（<code>mms_clearance_granted_at</code>）にのみ保存され、外部サーバーへの送信は行われません。
         </aside>
       </div>
     </section>
@@ -130,5 +192,6 @@
   </footer>
 
   <script src="../js/main.js" defer></script>
+  <script src="../js/classified.js" defer></script>
 </body>
 </html>

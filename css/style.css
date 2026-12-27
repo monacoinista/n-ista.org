@@ -1925,12 +1925,202 @@ body.is-mpurse-verified .section--dark .redacted * {
   max-width: 72ch;
 }
 
+.classified-dossier + .classified-dossier {
+  margin-top: 40px;
+}
+
 .classified-dossier__meta {
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.1em;
   color: var(--color-accent);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+}
+
+.classified-dossier__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.18rem, 2.2vw, 1.42rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.classified-dossier__sub {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin: 24px 0 10px;
+}
+
+.classified-dossier__lead-note {
+  font-size: 0.88rem;
+  color: var(--color-secondary);
+  margin: -6px 0 16px;
+}
+
+.classified-list {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.classified-list li {
+  margin-bottom: 0.78em;
+  line-height: 1.85;
+}
+
+.classified-list li:last-child {
+  margin-bottom: 0;
+}
+
+.classified-clearance-panel {
+  max-width: 72ch;
+  margin: 0 0 36px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule-strong);
+  background-color: var(--color-surface);
+}
+
+.classified-clearance-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  font-family: "Courier New", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+}
+
+.classified-clearance-panel__debug {
+  display: none;
+  padding: 2px 8px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+.classified-clearance-panel__debug.is-active {
+  display: inline-block;
+}
+
+.classified-clearance-panel__tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--rule-faint);
+  font-family: "Courier New", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  color: var(--color-accent);
+}
+
+.classified-tier.is-unlocked {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Timed Redaction Overrides (takes precedence over body.is-mpurse-verified) */
+.redacted[data-unlock-sec]:not(.is-revealed),
+body.is-mpurse-verified .redacted[data-unlock-sec]:not(.is-revealed) {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-items: center;
+  vertical-align: baseline;
+  max-width: 100%;
+  animation: none;
+  background-image: none;
+  background-color: var(--color-primary);
+  color: transparent;
+  padding: 0.08em 0.55em;
+  margin: 0 0.12em;
+  user-select: none;
+  border-bottom: none;
+}
+
+.redacted--block[data-unlock-sec]:not(.is-revealed),
+body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed) {
+  display: grid;
+  width: 100%;
+  margin: 1.2em 0;
+  padding: 14px 18px;
+  background-color: var(--color-primary);
+  color: transparent;
+}
+
+.redacted--block[data-unlock-sec]:not(.is-revealed)::after,
+body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::after {
+  animation: none;
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+.redacted[data-unlock-sec]:not(.is-revealed) > .redacted__text {
+  grid-area: 1 / 1;
+  color: transparent;
+  user-select: none;
+  line-height: 1.6;
+}
+
+.redacted[data-unlock-sec].is-revealed {
+  display: inline;
+  animation: none;
+  background-size: 0% 100%;
+  background-color: rgba(43, 46, 51, 0.08);
+  color: var(--color-primary);
+  user-select: auto;
+  border-bottom: 1px dashed var(--color-accent);
+}
+
+.redacted--block[data-unlock-sec].is-revealed {
+  display: block;
+  border-bottom: none;
+}
+
+.redacted--block[data-unlock-sec].is-revealed::after {
+  animation: none;
+  transform-origin: right center;
+  transform: scaleX(0);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.redacted[data-unlock-sec].is-revealed > .redacted__text {
+  color: inherit;
+}
+
+/* Countdown Timer Overlay (white monospace centered on the black bar) */
+.redacted-timer {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  margin: 0;
+  padding: 0 0.25em;
+  font-family: "Courier New", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78em;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--color-bg);
+  background: transparent;
+  border: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.redacted-timer.is-hidden,
+.redacted[data-unlock-sec].is-revealed > .redacted-timer {
+  display: none;
 }
 
 .classified-stamp-top {
