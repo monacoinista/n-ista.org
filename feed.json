@@ -9,9 +9,9 @@
     {
       "id": "https://n-ista.org/blog/2026/12/monacoinu-model.html",
       "url": "https://n-ista.org/blog/2026/12/monacoinu-model.html",
-      "title": "モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.1.4）」を公開しました",
+      "title": "モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.2.0）」を公開しました",
       "summary": "先に モナ茶屋 のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。 Geminiチャット（AI Pro）のスケジュールアクションはバックグラウンドの制限環境で動作するため、外部M…",
-      "date_published": "2026-12-27T13:00:00+09:00",
+      "date_published": "2026-12-28T00:00:00+09:00",
       "tags": [
         "モナコイン関連サービス紹介",
         "にすたテックラボ"

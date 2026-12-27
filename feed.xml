@@ -5,13 +5,13 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Sun, 27 Dec 2026 13:36:11 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 16:06:04 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.1.4）」を公開しました</title>
+      <title>モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.2.0）」を公開しました</title>
       <link>https://n-ista.org/blog/2026/12/monacoinu-model.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/monacoinu-model.html</guid>
-      <pubDate>Sun, 27 Dec 2026 04:00:00 GMT</pubDate>
+      <pubDate>Sun, 27 Dec 2026 15:00:00 GMT</pubDate>
       <category>モナコイン関連サービス紹介</category>
       <category>にすたテックラボ</category>
       <description>先に モナ茶屋 のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。 Geminiチャット（AI Pro）のスケジュールアクションはバックグラウンドの制限環境で動作するため、外部M…</description>
