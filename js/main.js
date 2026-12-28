@@ -1275,50 +1275,193 @@ function initArticleTips() {
       return !cp.startsWith("OP_RETURN");
     });
 
-    const tagged = incomingAll.filter((t) => {
+    const seenTx = new Set();
+    const allIncoming = [];
+    for (const t of [...localPending, ...incomingAll]) {
+      const id = String(t.txid || "");
+      if (id && seenTx.has(id)) continue;
+      if (id) seenTx.add(id);
+      allIncoming.push(t);
+    }
+
+    const articleTagged = allIncoming.filter((t) => {
       const hay = `${t.memo || ""} ${t.opReturn || ""} ${t.message || ""}`;
       return hay.includes(hashPart);
     });
+    const articleTotal = articleTagged.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
 
-    const isArticleScoped = tagged.length > 0;
-    const rows = [...localPending, ...(isArticleScoped ? tagged : incomingAll)].slice(0, 12);
-    const sumSource = [...localPending, ...(isArticleScoped ? tagged : incomingAll)];
-    const total = sumSource.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
-
-    elTotal.textContent = `${total.toLocaleString("ja-JP", { maximumFractionDigits: 4 })} MONA`;
-    if (!rows.length) {
+    elTotal.textContent = `${articleTotal.toLocaleString("ja-JP", { maximumFractionDigits: 4 })} MONA`;
+    if (!allIncoming.length) {
       elSendersWrap.style.display = "none";
       return;
     }
 
-    elSendersLabel.textContent = isArticleScoped
-      ? `謝辞（この記事への投げ銭 ${rows.length}件）`
-      : "謝辞";
+    // Aggregate supporters across all articles (1 card per address)
+    const supporterMap = new Map();
+    for (const t of allIncoming) {
+      const sender = String(t.counterparty || t.from || "unknown").trim() || "unknown";
+      const amt = Number(t.amount || 0);
+      const ts = Number(t.timestamp || 0);
+      const prev = supporterMap.get(sender);
+      if (!prev) {
+        supporterMap.set(sender, {
+          sender,
+          total: amt,
+          count: 1,
+          latestTs: ts,
+          latestTxid: String(t.txid || ""),
+        });
+      } else {
+        prev.total += amt;
+        prev.count += 1;
+        if (ts >= prev.latestTs) {
+          prev.latestTs = ts;
+          prev.latestTxid = String(t.txid || "");
+        }
+      }
+    }
+
+    const supporters = Array.from(supporterMap.values())
+      .sort((a, b) => b.latestTs - a.latestTs)
+      .slice(0, 12);
+
+    elSendersLabel.textContent = "謝辞";
 
     const MmsId = window.MmsId || null;
-    const rendered = await Promise.all(
-      rows.map(async (t) => {
-        const sender = String(t.counterparty || t.from || "");
-        const hash = MmsId ? await MmsId.sha256HexShort(sender || t.txid || "mona") : "";
+    const supporterEntries = await Promise.all(
+      supporters.map(async (s) => {
+        const sender = s.sender;
+        const hash = MmsId ? await MmsId.sha256HexShort(sender || s.latestTxid || "mona") : "";
         const iconSvg = MmsId ? MmsId.generateIdenticonSvg(hash, "tip-sender__icon") : "";
-        const senderLabel = MmsId ? MmsId.shortAddr(sender || "unknown") : sender;
-        const amtStr = Number(t.amount || 0).toLocaleString("ja-JP", { maximumFractionDigits: 4 });
-        const dateStr = formatTipDate(t.timestamp);
-        const safeTx = String(t.txid || "").replace(/[^a-zA-Z0-9]/g, "");
-        const amountHtml = safeTx
-          ? `<a href="https://insight.electrum-mona.org/insight/tx/${safeTx}" target="_blank" rel="noopener noreferrer">+${amtStr} MONA</a>`
-          : `+${amtStr} MONA`;
-        return `<li class="tip-sender">
-          ${iconSvg}
-          <div class="tip-sender__meta">
-            <span class="tip-sender__addr" title="${sender.replace(/"/g, "&quot;")}">${senderLabel}</span>
-            <span>${dateStr || "送金済み"}</span>
-          </div>
-          <span class="tip-sender__amount">${amountHtml}</span>
-        </li>`;
+        const senderLabel = MmsId ? MmsId.shortAddr(sender) : sender;
+        const amtStr = s.total.toLocaleString("ja-JP", { maximumFractionDigits: 4 });
+        const dateStr = formatTipDate(s.latestTs) || "送金済み";
+        const metaSub = s.count > 1 ? `${dateStr} · ${s.count}回` : dateStr;
+        const safeTx = s.latestTxid.replace(/[^a-zA-Z0-9]/g, "");
+        return { s, hash, iconSvg, senderLabel, amtStr, dateStr, metaSub, safeTx };
       })
     );
-    elList.innerHTML = rendered.join("");
+
+    const openSupporterModal = (entry) => {
+      let modal = document.getElementById("supporter-id-modal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "supporter-id-modal";
+        modal.className = "agent-modal supporter-modal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-label", "支援者ミニIDカード");
+        modal.addEventListener("click", (ev) => {
+          if (ev.target === modal) modal.classList.remove("is-open");
+        });
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "Escape" && modal.classList.contains("is-open")) {
+            modal.classList.remove("is-open");
+          }
+        });
+        document.body.appendChild(modal);
+      }
+
+      const idNo = entry.hash
+        ? `NO. MMS-${entry.hash.slice(0, 4).toUpperCase()}-${entry.hash.slice(4, 8).toUpperCase()}`
+        : "NO. MMS-GUEST";
+      const avatarSvg = MmsId ? MmsId.generateIdenticonSvg(entry.hash, "id-card-avatar") : entry.iconSvg;
+      const safeAddrAttr = entry.s.sender.replace(/"/g, "&quot;");
+      const txLinkHtml = entry.safeTx
+        ? `<a href="https://insight.electrum-mona.org/insight/tx/${entry.safeTx}" target="_blank" rel="noopener noreferrer">最新TXを見る</a>`
+        : "";
+      const addrLinkHtml =
+        entry.s.sender && entry.s.sender !== "unknown"
+          ? `<a href="https://insight.electrum-mona.org/insight/address/${encodeURIComponent(entry.s.sender)}" target="_blank" rel="noopener noreferrer">アドレス履歴</a>`
+          : "";
+
+      modal.innerHTML = `
+        <div class="agent-modal__dialog supporter-modal__dialog">
+          <div class="id-card rank-standard">
+            <div class="id-card-header">
+              <span class="id-card-header-title">にすた史料編纂局 / SUPPORTER ID</span>
+              <span class="id-card-header-no">${idNo}</span>
+            </div>
+            <div class="id-card-profile">
+              ${avatarSvg}
+              <div class="id-card-meta">
+                <div class="id-card-meta-row">
+                  <span class="id-card-label">ADDRESS</span>
+                  <span class="id-card-value is-mono" title="${safeAddrAttr}">${entry.senderLabel}</span>
+                </div>
+                <div class="id-card-meta-row">
+                  <span class="id-card-label">SUPPORT</span>
+                  <span class="id-card-value is-mono">+${entry.amtStr} MONA（${entry.s.count}回）</span>
+                </div>
+                <div class="id-card-meta-row">
+                  <span class="id-card-label">LATEST</span>
+                  <span class="id-card-value is-mono">${entry.dateStr}</span>
+                </div>
+              </div>
+            </div>
+            <div class="id-card-footer">
+              <span class="id-card-sha">SHA-256: ${entry.hash || "—"}</span>
+              <span class="supporter-modal__links">${txLinkHtml}${txLinkHtml && addrLinkHtml ? " / " : ""}${addrLinkHtml}</span>
+            </div>
+          </div>
+          <p class="supporter-modal__note">※ オンチェーンの公開送金情報のみを表示しています（閲覧履歴や資産残高は表示されません）。</p>
+          <div class="agent-modal__actions" style="margin-top: 12px;">
+            <button type="button" class="btn btn--outline btn--sm" data-supporter-copy>アドレスをコピー</button>
+            <button type="button" class="btn btn--primary btn--sm" data-supporter-close>閉じる</button>
+          </div>
+        </div>
+      `;
+
+      const btnClose = modal.querySelector("[data-supporter-close]");
+      const btnCopy = modal.querySelector("[data-supporter-copy]");
+      if (btnClose) {
+        btnClose.addEventListener("click", () => modal.classList.remove("is-open"));
+      }
+      if (btnCopy) {
+        if (!entry.s.sender || entry.s.sender === "unknown") {
+          btnCopy.style.display = "none";
+        } else {
+          btnCopy.addEventListener("click", async () => {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(entry.s.sender);
+              } else {
+                fallbackCopyText(entry.s.sender);
+              }
+              showToast("支援者アドレスをコピーしました");
+            } catch (_err) {
+              showToast("コピーに失敗しました");
+            }
+          });
+        }
+      }
+      modal.classList.add("is-open");
+    };
+
+    elList.innerHTML = "";
+    supporterEntries.forEach((entry) => {
+      const li = document.createElement("li");
+      li.className = "tip-sender tip-sender--clickable";
+      li.setAttribute("role", "button");
+      li.setAttribute("tabindex", "0");
+      li.setAttribute("aria-label", `${entry.senderLabel} の支援者ミニIDカードを表示`);
+      li.innerHTML = `
+        ${entry.iconSvg}
+        <div class="tip-sender__meta">
+          <span class="tip-sender__addr" title="${entry.s.sender.replace(/"/g, "&quot;")}">${entry.senderLabel}</span>
+          <span>${entry.metaSub}</span>
+        </div>
+        <span class="tip-sender__amount">+${entry.amtStr} MONA</span>
+      `;
+      li.addEventListener("click", () => openSupporterModal(entry));
+      li.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openSupporterModal(entry);
+        }
+      });
+      elList.appendChild(li);
+    });
     elSendersWrap.style.display = "block";
   };
 

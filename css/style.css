@@ -2517,6 +2517,32 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   color: inherit;
 }
 
+.tip-sender--clickable {
+  cursor: pointer;
+}
+
+.tip-sender--clickable:hover,
+.tip-sender--clickable:focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.supporter-modal__dialog {
+  max-width: 560px;
+}
+
+.supporter-modal__links a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.supporter-modal__note {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  color: var(--color-secondary);
+  line-height: 1.5;
+}
+
 /* --------------------------------------------------------------------------
    Monameshi Chronicle Archive (/monameshi/)
    -------------------------------------------------------------------------- */
