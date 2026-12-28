@@ -257,6 +257,9 @@ const PROFILE_STORAGE_PREFIX = "mms_agent_profile_v1_";
 const STATS_COOKIE_NAME = "mms_stats";
 const TIMES_STATS_CACHE_KEY = "mms_times_stats_cache_v1";
 const TIMES_STATS_CACHE_TTL_MS = 5 * 60 * 1000;
+const MONAPARTY_API_BASE = "https://mb.monachaya.party/v2";
+const MONAPARTY_CACHE_KEY = "mms_monaparty_stats_cache_v1";
+const MONAPARTY_CACHE_TTL_MS = 5 * 60 * 1000;
 const DEFAULT_GUEST_HASH = "5a3c9e71b2408f6d1a2b3c4d5e6f7081";
 
 function getTodayJstDate() {
@@ -265,7 +268,17 @@ function getTodayJstDate() {
 }
 
 function readAgentProfile(addr) {
-  const empty = { mmsVisits: 0, mmsDays: [], articlesRead: [], tipCount: 0, tipTotalMona: 0, firstSeen: null };
+  const empty = {
+    mmsVisits: 0,
+    mmsDays: [],
+    articlesRead: [],
+    matomeRead: [],
+    featuredRead: [],
+    jan1Visited: false,
+    tipCount: 0,
+    tipTotalMona: 0,
+    firstSeen: null,
+  };
   if (!addr) return empty;
   try {
     const raw = window.localStorage ? localStorage.getItem(PROFILE_STORAGE_PREFIX + addr) : null;
@@ -275,6 +288,9 @@ function readAgentProfile(addr) {
       mmsVisits: Number(parsed.mmsVisits) || 0,
       mmsDays: Array.isArray(parsed.mmsDays) ? parsed.mmsDays : [],
       articlesRead: Array.isArray(parsed.articlesRead) ? parsed.articlesRead : [],
+      matomeRead: Array.isArray(parsed.matomeRead) ? parsed.matomeRead : [],
+      featuredRead: Array.isArray(parsed.featuredRead) ? parsed.featuredRead : [],
+      jan1Visited: Boolean(parsed.jan1Visited),
       tipCount: Number(parsed.tipCount) || 0,
       tipTotalMona: Number(parsed.tipTotalMona) || 0,
       firstSeen: Number(parsed.firstSeen) || null,
@@ -296,6 +312,7 @@ function saveAgentProfile(addr, profile) {
       m: profile.mmsVisits,
       d: profile.mmsDays.length,
       b: profile.articlesRead.length,
+      mt: profile.matomeRead.length,
       tip: profile.tipCount,
     });
     let cookie = `${STATS_COOKIE_NAME}=${encodeURIComponent(compact)}; max-age=31536000; path=/; SameSite=Lax`;
@@ -326,10 +343,22 @@ function recordMmsActivity(addr) {
   if (!profile.mmsDays.includes(today)) {
     profile.mmsDays.push(today);
   }
+  if (today.endsWith("-01-01")) {
+    profile.jan1Visited = true;
+  }
   const sealBox = document.querySelector(".seal-box[data-post-slug]");
   const slug = sealBox ? (sealBox.getAttribute("data-post-slug") || "").trim() : "";
-  if (slug && !profile.articlesRead.includes(slug)) {
-    profile.articlesRead.push(slug);
+  if (slug) {
+    if (!profile.articlesRead.includes(slug)) {
+      profile.articlesRead.push(slug);
+    }
+    const tags = Array.from(document.querySelectorAll(".article-meta .tag")).map((el) => el.textContent.trim());
+    if (tags.includes("まとめスレ") && !profile.matomeRead.includes(slug)) {
+      profile.matomeRead.push(slug);
+    }
+    if (tags.includes("代表記事") && !profile.featuredRead.includes(slug)) {
+      profile.featuredRead.push(slug);
+    }
   }
   saveAgentProfile(addr, profile);
   return profile;
@@ -401,30 +430,169 @@ function getIdenticonMeta(hexHash) {
   };
 }
 
-function computeAchievements(profile, timesStats, addr, grantedAt) {
+async function fetchMonapartyStats(addr) {
+  if (!addr) return null;
+  try {
+    const rawCache = window.sessionStorage ? sessionStorage.getItem(MONAPARTY_CACHE_KEY) : null;
+    if (rawCache) {
+      const cached = JSON.parse(rawCache);
+      if (
+        cached &&
+        cached.address === addr &&
+        Date.now() - Number(cached.savedAt || 0) < MONAPARTY_CACHE_TTL_MS &&
+        cached.stats
+      ) {
+        return cached.stats;
+      }
+    }
+  } catch (_err) {}
+
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+  try {
+    const sig = controller ? controller.signal : undefined;
+    const encoded = encodeURIComponent(addr);
+    const [balRes, issRes] = await Promise.all([
+      fetch(`${MONAPARTY_API_BASE}/addresses/${encoded}/balances?limit=1`, { cache: "no-store", signal: sig }),
+      fetch(`${MONAPARTY_API_BASE}/addresses/${encoded}/issuances?limit=1`, { cache: "no-store", signal: sig }),
+    ]);
+    if (!balRes.ok || !issRes.ok) return null;
+    const [balData, issData] = await Promise.all([balRes.json(), issRes.json()]);
+    const stats = {
+      heldCount: Number.isFinite(Number(balData && balData.result_count)) ? Number(balData.result_count) : 0,
+      issuedCount: Number.isFinite(Number(issData && issData.result_count)) ? Number(issData.result_count) : 0,
+    };
+    try {
+      if (window.sessionStorage) {
+        sessionStorage.setItem(MONAPARTY_CACHE_KEY, JSON.stringify({ address: addr, savedAt: Date.now(), stats }));
+      }
+    } catch (_err) {}
+    return stats;
+  } catch (_err) {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function computeTieredAchievements(profile, timesStats, mpStats, addr, grantedAt) {
   let monameshiArc1 = false;
   try {
     monameshiArc1 = Boolean(addr && window.localStorage && localStorage.getItem(`mms_monameshi_arc1_${addr}`));
   } catch (_err) {}
+  const mmsDays = profile.mmsDays.length;
   const timesDays = timesStats && Number.isFinite(timesStats.loginDays) ? timesStats.loginDays : 0;
-  const stage2Reached = Boolean(grantedAt && Date.now() - grantedAt >= 1000 * 1000);
+  const totalDays = mmsDays + timesDays;
+  const artN = profile.articlesRead.length;
+  const matN = profile.matomeRead.length;
+  const featN = profile.featuredRead.length;
+  const elapsedSec = grantedAt ? Math.floor((Date.now() - grantedAt) / 1000) : 0;
+  const held = mpStats && Number.isFinite(mpStats.heldCount) ? mpStats.heldCount : null;
+  const issued = mpStats && Number.isFinite(mpStats.issuedCount) ? mpStats.issuedCount : null;
+  const tips = profile.tipCount;
+  const tipMona = profile.tipTotalMona;
+
+  const visitSlot =
+    totalDays >= 30
+      ? { tier: 3, label: "累計30日", desc: `来訪継続 [金] 現在 ${totalDays} 日（達成）` }
+      : totalDays >= 7
+        ? { tier: 2, label: "累計7日", desc: `来訪継続 [銀] 現在 ${totalDays} 日（金: 30日）` }
+        : totalDays >= 1
+          ? { tier: 1, label: "初連携", desc: `来訪継続 [銅] 現在 ${totalDays} 日（銀: 7日 / 金: 30日）` }
+          : { tier: 0, label: "来訪継続", desc: "銅: 1日 / 銀: 7日 / 金: 30日" };
+
+  const crossSlot =
+    mmsDays >= 3 && timesDays >= 3
+      ? { tier: 3, label: "両拠点常連", desc: `両拠点巡回 [金] 編纂局 ${mmsDays}日 / タイムズ ${timesDays}日` }
+      : profile.mmsVisits >= 1 && timesDays >= 1
+        ? { tier: 2, label: "両拠点巡回", desc: `両拠点巡回 [銀] 編纂局 ${mmsDays}日 / タイムズ ${timesDays}日（金: 各3日）` }
+        : profile.mmsVisits >= 1
+          ? { tier: 1, label: "編纂局訪問", desc: `両拠点巡回 [銅] 編纂局 ${mmsDays}日（銀: 両拠点訪問）` }
+          : { tier: 0, label: "両拠点巡回", desc: "銅: 編纂局訪問 / 銀: 両拠点 / 金: 各3日" };
+
+  const artSlot =
+    artN >= 50
+      ? { tier: 3, label: "史料博士", desc: `史料探索 [金] 現在 ${artN} 記事（達成）` }
+      : artN >= 15
+        ? { tier: 2, label: "史料精読", desc: `史料探索 [銀] 現在 ${artN} 記事（金: 50記事）` }
+        : artN >= 3
+          ? { tier: 1, label: "史料探索", desc: `史料探索 [銅] 現在 ${artN} 記事（銀: 15記事 / 金: 50記事）` }
+          : { tier: 0, label: "史料探索", desc: `現在 ${artN} 記事（銅: 3 / 銀: 15 / 金: 50）` };
+
+  const matomeSlot =
+    matN >= 8
+      ? { tier: 3, label: "まとめ制覇", desc: `まとめスレ [金] ${matN} / 8 記事（達成）` }
+      : matN >= 4
+        ? { tier: 2, label: "まとめ踏破", desc: `まとめスレ [銀] ${matN} / 8 記事（金: 8記事）` }
+        : matN >= 1
+          ? { tier: 1, label: "まとめ発掘", desc: `まとめスレ [銅] ${matN} / 8 記事（銀: 4 / 金: 8）` }
+          : { tier: 0, label: "まとめスレ", desc: "銅: 1 / 銀: 4 / 金: 8記事" };
+
+  const featSlot =
+    featN >= 5
+      ? { tier: 3, label: "代表読破", desc: `代表史料 [金] ${featN} / 5 記事（達成）` }
+      : featN >= 3
+        ? { tier: 2, label: "代表精読", desc: `代表史料 [銀] ${featN} / 5 記事（金: 5記事）` }
+        : featN >= 1
+          ? { tier: 1, label: "代表閲覧", desc: `代表史料 [銅] ${featN} / 5 記事（銀: 3 / 金: 5）` }
+          : { tier: 0, label: "代表史料", desc: "銅: 1 / 銀: 3 / 金: 5記事" };
+
+  const secretSlot =
+    elapsedSec >= 10000000
+      ? { tier: 3, label: "全機密開示", desc: "機密史料 [金] 連携から1,000万秒（約116日）経過・全段階解除" }
+      : elapsedSec >= 100000
+        ? { tier: 2, label: "機密上級", desc: `機密史料 [銀] Stage 3 到達（金: 約116日 / 1,000万秒）` }
+        : elapsedSec >= 10
+          ? { tier: 1, label: "機密初級", desc: "機密史料 [銅] Stage 1 到達（銀: 10万秒 / 金: 1,000万秒）" }
+          : { tier: 0, label: "機密開示", desc: "銅: 10秒 / 銀: 10万秒 / 金: 1,000万秒（約116日）" };
+
+  const cardSlot =
+    held !== null && held >= 128
+      ? { tier: 3, label: "カード128種", desc: `モナカード保有 [金] 現在 ${held} 種（達成）` }
+      : held !== null && held >= 32
+        ? { tier: 2, label: "カード32種", desc: `モナカード保有 [銀] 現在 ${held} 種（金: 128種）` }
+        : held !== null && held >= 1
+          ? { tier: 1, label: "カード所持", desc: `モナカード保有 [銅] 現在 ${held} 種（銀: 32種 / 金: 128種）` }
+          : { tier: 0, label: "カード32種", desc: held === null ? "Monaparty 保有数を照会中または未取得" : "銅: 1種 / 銀: 32種 / 金: 128種" };
+
+  const issueSlot =
+    issued !== null && issued >= 20
+      ? { tier: 3, label: "発行職人", desc: `カード発行 [金] 現在 ${issued} 件（達成）` }
+      : issued !== null && issued >= 5
+        ? { tier: 2, label: "発行常連", desc: `カード発行 [銀] 現在 ${issued} 件（金: 20件）` }
+        : issued !== null && issued >= 1
+          ? { tier: 1, label: "カード発行者", desc: `カード発行 [銅] 現在 ${issued} 件（銀: 5件 / 金: 20件）` }
+          : { tier: 0, label: "カード発行", desc: issued === null ? "Monaparty 発行履歴を照会中または未取得" : "銅: 1件 / 銀: 5件 / 金: 20件" };
+
+  const tipSlot =
+    tipMona >= 39
+      ? { tier: 3, label: "大口支援", desc: `投げ銭支援 [金] 累計 ${tipMona} MONA（達成）` }
+      : tips >= 3 || tipMona >= 5
+        ? { tier: 2, label: "支援常連", desc: `投げ銭支援 [銀] ${tips} 回 / ${tipMona} MONA（金: 39 MONA）` }
+        : tips >= 1
+          ? { tier: 1, label: "初支援", desc: `投げ銭支援 [銅] ${tips} 回 / ${tipMona} MONA（銀: 3回または5 MONA）` }
+          : { tier: 0, label: "支援者", desc: "銅: 1回 / 銀: 3回・5 MONA / 金: 39 MONA" };
+
+  const monameshiSlot = monameshiArc1
+    ? { tier: 2, label: "第1編読了", desc: "もなめし年代記 [銀] 第1編の読了署名を完了（金: 今後の全編読了で解放予定）" }
+    : { tier: 0, label: "年代記読了", desc: "銀: 第1編の読了署名完了（/monameshi/）" };
+
+  const jan1Slot = profile.jan1Visited
+    ? { tier: 3, label: "1月1日参列", desc: "生誕記念日 [金] モナコイン生誕記念日（1月1日）に参列" }
+    : { tier: 0, label: "1月1日参列", desc: "金: 1月1日（モナコイン生誕記念日）にアクセス" };
+
   return [
-    { id: "first_link", label: "初連携", desc: "ウォレット連携を完了", earned: true },
-    { id: "reader_3", label: "史料探索", desc: "記録ブログを3記事以上閲覧", earned: profile.articlesRead.length >= 3 },
-    {
-      id: "cross_site",
-      label: "両拠点巡回",
-      desc: "史料編纂局とモナタイムズ（1日以上）の双方を訪問",
-      earned: profile.mmsVisits >= 1 && timesDays >= 1,
-    },
-    { id: "monameshi_arc1", label: "年代記読了", desc: "もなめし年代記・第1編の読了署名を完了", earned: monameshiArc1 },
-    { id: "supporter", label: "支援者", desc: "記事へモナコイン投げ銭を送信", earned: profile.tipCount >= 1 },
-    {
-      id: "veteran",
-      label: "長期在籍",
-      desc: "累計3日以上来訪 または 機密史料 Stage 2 以上",
-      earned: profile.mmsDays.length + timesDays >= 3 || stage2Reached,
-    },
+    { id: "visit", ...visitSlot },
+    { id: "cross", ...crossSlot },
+    { id: "articles", ...artSlot },
+    { id: "matome", ...matomeSlot },
+    { id: "featured", ...featSlot },
+    { id: "secret", ...secretSlot },
+    { id: "card", ...cardSlot },
+    { id: "issue", ...issueSlot },
+    { id: "tip", ...tipSlot },
+    { id: "monameshi", ...monameshiSlot },
+    { id: "jan1", ...jan1Slot },
   ];
 }
 
@@ -464,7 +632,7 @@ function ensureAgentModal() {
             サイト内の過去組織名・旧ロゴ・年代・追伸・ブロック高などの黒塗り（検閲）箇所を解除し、あなた専用の<strong>「にすた史料編纂局 IDカード」</strong>を発行できるモードです。
           </p>
           <p style="margin: 0 0 12px; font-size: 0.84rem; padding: 10px 12px; background-color: var(--color-surface); border-left: 2px solid var(--color-primary);">
-            ※ この黒塗りは<strong>「史料編纂局」の世界観を楽しむための演出（ジョーク）</strong>です。Mpurse / Monakeys を連携しても、<strong>秘密鍵の取得や無断送金は一切行いません</strong>。活動記録はブラウザ内に保存され、IDカード表示時のみ公開アドレスを使ってモナタイムズの累計来訪日数を読み取り専用照会します。
+            ※ この黒塗りは<strong>「史料編纂局」の世界観を楽しむための演出（ジョーク）</strong>です。Mpurse / Monakeys を連携しても、<strong>秘密鍵の取得や無断送金は一切行いません</strong>。活動記録はブラウザ内に保存され、IDカード表示時のみ公開アドレスでモナタイムズ API（累計来訪日数）および Monaparty API（<code>mb.monachaya.party</code>／保有・発行数）を読み取り専用照会します。
           </p>
           <p style="margin: 0 0 12px; font-size: 0.84rem; padding: 10px 12px; border: 1px solid var(--rule-light); background-color: var(--color-bg);">
             <strong style="color: var(--color-primary);">機密史料アーカイブ（限定記録）</strong><br>
@@ -512,16 +680,16 @@ function ensureAgentModal() {
               <span class="id-card__stat-val" data-id-stat-times>照会中…</span>
             </div>
             <div class="id-card__stat">
-              <span class="id-card__stat-label">記録ブログ閲覧</span>
+              <span class="id-card__stat-label">記録ブログ / まとめ</span>
               <span class="id-card__stat-val" data-id-stat-articles>—</span>
             </div>
             <div class="id-card__stat">
-              <span class="id-card__stat-label">投げ銭 / 年代記</span>
-              <span class="id-card__stat-val" data-id-stat-extra>—</span>
+              <span class="id-card__stat-label">モナカード保有 / 発行</span>
+              <span class="id-card__stat-val" data-id-stat-monacard>照会中…</span>
             </div>
           </div>
           <div class="id-card__achievements">
-            <p class="id-card__ach-label" data-id-ach-label>実績 0 / 6</p>
+            <p class="id-card__ach-label" data-id-ach-label>実績（銅→銀→金） 0 / 11</p>
             <div class="id-card__ach-grid" data-id-ach-grid></div>
           </div>
           <div class="id-card__foot">
@@ -579,6 +747,7 @@ function initMpurseRedaction() {
   const navAgentBtns = document.querySelectorAll("[data-agent-open]");
 
   let lastTimesStats = null;
+  let lastMpStats = null;
 
   const renderIdCard = async (addr, fetchRemote = false) => {
     if (!addr || !idCardView) return;
@@ -588,6 +757,7 @@ function initMpurseRedaction() {
     const grantedAt = readClearanceGrantedAt();
     const shortAddr = `${addr.slice(0, 6)}…${addr.slice(-4)}`;
 
+    const elCard = idCardView.querySelector(".id-card");
     const elNo = idCardView.querySelector("[data-id-no]");
     const elPhoto = idCardView.querySelector("[data-id-photo]");
     const elAddr = idCardView.querySelector("[data-id-addr]");
@@ -598,7 +768,7 @@ function initMpurseRedaction() {
     const elMms = idCardView.querySelector("[data-id-stat-mms]");
     const elTimes = idCardView.querySelector("[data-id-stat-times]");
     const elArticles = idCardView.querySelector("[data-id-stat-articles]");
-    const elExtra = idCardView.querySelector("[data-id-stat-extra]");
+    const elMonacard = idCardView.querySelector("[data-id-stat-monacard]");
     const elAchLabel = idCardView.querySelector("[data-id-ach-label]");
     const elAchGrid = idCardView.querySelector("[data-id-ach-grid]");
 
@@ -612,31 +782,43 @@ function initMpurseRedaction() {
     if (elIssued) elIssued.textContent = formatIssuedDate(profile.firstSeen || grantedAt);
     if (elHash) elHash.textContent = `SHA-256: ${hex.slice(0, 16)}`;
     if (elMms) elMms.textContent = `${profile.mmsVisits} 回（${profile.mmsDays.length} 日）`;
-    if (elArticles) elArticles.textContent = `${profile.articlesRead.length} 記事`;
+    if (elArticles) elArticles.textContent = `${profile.articlesRead.length} 記事（まとめ ${profile.matomeRead.length}/8）`;
 
-    let arc1Done = false;
-    try {
-      arc1Done = Boolean(window.localStorage && localStorage.getItem(`mms_monameshi_arc1_${addr}`));
-    } catch (_err) {}
-    if (elExtra) elExtra.textContent = `${profile.tipCount} 回 / ${arc1Done ? "第1編済" : "未署名"}`;
-
-    const applyTimesAndAch = (timesStats) => {
+    const applyRemoteAndAch = (timesStats, mpStats) => {
       if (elTimes) {
         if (timesStats && Number.isFinite(timesStats.loginDays)) {
           elTimes.textContent = `${timesStats.loginDays} 日`;
-        } else {
+        } else if (!fetchRemote) {
           elTimes.textContent = "—";
         }
       }
-      const achs = computeAchievements(profile, timesStats, addr, grantedAt);
-      const earnedCount = achs.filter((a) => a.earned).length;
-      if (elClearance) elClearance.textContent = `LV.${earnedCount} / 黒塗り解除済`;
-      if (elAchLabel) elAchLabel.textContent = `実績 ${earnedCount} / ${achs.length}`;
+      if (elMonacard) {
+        if (mpStats && Number.isFinite(mpStats.heldCount)) {
+          elMonacard.textContent = `${mpStats.heldCount.toLocaleString("ja-JP")}種 / ${mpStats.issuedCount.toLocaleString("ja-JP")}件`;
+        } else if (!fetchRemote) {
+          elMonacard.textContent = "—";
+        }
+      }
+
+      const achs = computeTieredAchievements(profile, timesStats, mpStats, addr, grantedAt);
+      const earnedCount = achs.filter((a) => a.tier > 0).length;
+      const totalPts = achs.reduce((sum, a) => sum + a.tier, 0);
+      const cardRank = totalPts >= 16 ? "gold" : totalPts >= 8 ? "silver" : totalPts >= 1 ? "bronze" : "";
+      const rankLabel = cardRank ? cardRank.toUpperCase() : "STANDARD";
+
+      if (elCard) {
+        elCard.classList.remove("id-card--bronze", "id-card--silver", "id-card--gold");
+        if (cardRank) elCard.classList.add(`id-card--${cardRank}`);
+      }
+      if (elClearance) elClearance.textContent = `RANK: ${rankLabel} (PT:${totalPts})`;
+      if (elAchLabel) elAchLabel.textContent = `実績（銅→銀→金） ${earnedCount} / ${achs.length}`;
       if (elAchGrid) {
+        const tierCls = ["", " id-ach--bronze", " id-ach--silver", " id-ach--gold"];
+        const tierMark = ["—", "銅", "銀", "金"];
         elAchGrid.innerHTML = achs
           .map(
             (a) =>
-              `<span class="id-ach${a.earned ? " id-ach--earned" : ""}" title="${a.desc}">${a.label}</span>`
+              `<span class="id-ach${tierCls[a.tier] || ""}" title="${a.desc}"><span class="id-ach__tier">${tierMark[a.tier] || "—"}</span>${a.label}</span>`
           )
           .join("");
       }
@@ -644,14 +826,21 @@ function initMpurseRedaction() {
 
     if (fetchRemote) {
       if (elTimes && !lastTimesStats) elTimes.textContent = "照会中…";
-      applyTimesAndAch(lastTimesStats);
-      const fresh = await fetchMonatimesStats(addr);
+      if (elMonacard && !lastMpStats) elMonacard.textContent = "照会中…";
+      applyRemoteAndAch(lastTimesStats, lastMpStats);
+      const [freshTimes, freshMp] = await Promise.all([
+        fetchMonatimesStats(addr),
+        fetchMonapartyStats(addr),
+      ]);
       if (readWalletState() === addr) {
-        lastTimesStats = fresh;
-        applyTimesAndAch(fresh);
+        lastTimesStats = freshTimes;
+        lastMpStats = freshMp;
+        if (elTimes && !freshTimes) elTimes.textContent = "—";
+        if (elMonacard && !freshMp) elMonacard.textContent = "—";
+        applyRemoteAndAch(freshTimes, freshMp);
       }
     } else {
-      applyTimesAndAch(lastTimesStats);
+      applyRemoteAndAch(lastTimesStats, lastMpStats);
     }
   };
 
@@ -696,6 +885,7 @@ function initMpurseRedaction() {
       renderIdCard(addr, false);
     } else {
       lastTimesStats = null;
+      lastMpStats = null;
       document.body.classList.remove("is-mpurse-verified");
       if (guestView) guestView.style.display = "block";
       if (idCardView) idCardView.style.display = "none";

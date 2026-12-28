@@ -1754,6 +1754,18 @@ body.is-mpurse-verified .nav-agent-btn {
   margin-bottom: 16px;
 }
 
+.id-card--bronze {
+  border-color: #8c5a32;
+}
+
+.id-card--silver {
+  border-color: #6e757e;
+}
+
+.id-card--gold {
+  border-color: #a6842e;
+}
+
 .id-card__band {
   display: flex;
   justify-content: space-between;
@@ -1765,6 +1777,18 @@ body.is-mpurse-verified .nav-agent-btn {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
+}
+
+.id-card--bronze .id-card__band {
+  border-bottom: 2px solid #8c5a32;
+}
+
+.id-card--silver .id-card__band {
+  border-bottom: 2px solid #9aa2ac;
+}
+
+.id-card--gold .id-card__band {
+  border-bottom: 2px solid #c5a044;
 }
 
 .id-card__main {
@@ -1861,6 +1885,8 @@ body.is-mpurse-verified .nav-agent-btn {
 }
 
 .id-ach {
+  display: inline-flex;
+  align-items: center;
   padding: 3px 8px;
   border: 1px dashed var(--rule-light);
   background-color: var(--color-bg);
@@ -1868,6 +1894,31 @@ body.is-mpurse-verified .nav-agent-btn {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.04em;
+}
+
+.id-ach__tier {
+  font-size: 0.62rem;
+  margin-right: 4px;
+  opacity: 0.85;
+}
+
+.id-ach--bronze {
+  border: 1.5px solid #8c5a32;
+  background-color: #f6efe9;
+  color: #5c371a;
+}
+
+.id-ach--silver {
+  border: 1.5px solid #6e757e;
+  background-color: #eef0f3;
+  color: #2b2e33;
+}
+
+.id-ach--gold {
+  border: 1.5px solid #a6842e;
+  background-color: #faf4e1;
+  color: #59430f;
+  font-weight: 500;
 }
 
 .id-ach--earned {
