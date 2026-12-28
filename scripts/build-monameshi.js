@@ -150,6 +150,8 @@ ${sec.bodyHtml}
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
+  <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>

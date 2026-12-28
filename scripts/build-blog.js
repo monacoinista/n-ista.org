@@ -284,6 +284,8 @@ function buildPostPage(post, prevPost, nextPost) {
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Styles -->
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
+  <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
   <link rel="stylesheet" href="${relPrefix}css/style.css">
 </head>
 <body>
@@ -441,6 +443,8 @@ function buildIndexPage(posts) {
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Styles -->
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
+  <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
