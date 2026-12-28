@@ -818,6 +818,7 @@
               ? `<span class="archive-badge archive-badge--done">検閲済み</span>`
               : `<span class="archive-badge">未刻印</span>`;
             const linkLabel = isDone ? "確認 (?stamp=1)" : "記事を読む (?stamp=1)";
+            const cleanSlug = String(item.slug || "").replace(/\.html$/i, "");
             return `<div class="archive-item">
               <div class="archive-item__info">
                 <div class="archive-item__meta">
@@ -827,7 +828,7 @@
                 </div>
                 <p class="archive-item__title">${escapeHtml(item.title)}</p>
               </div>
-              <a href="../blog/${escapeHtml(item.slug)}?stamp=1" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">${linkLabel}</a>
+              <a href="../blog/${escapeHtml(cleanSlug)}?stamp=1" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">${linkLabel}</a>
             </div>`;
           })
           .join("");

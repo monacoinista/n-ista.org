@@ -180,6 +180,34 @@ function showToast(message) {
 const WALLET_STORAGE_KEY = "mms_mpurse_addr";
 const WALLET_COOKIE_NAME = "mms_wallet";
 const CLEARANCE_STORAGE_KEY = "mms_clearance_granted_at";
+const MONAKEYS_SHIM_SRC = "https://monakeys.org/shim/0.2.0/pseudo-mpurse.js";
+const MONAKEYS_SHIM_SRI = "sha384-JWwJOXY4HsigrM7SejfCTcuSE8fh6VBSt3mNSU86oGXUkaLzBSB7gGBTYY+88+oG";
+let monakeysShimPromise = null;
+
+function ensureMonakeysShim() {
+  if (window.mpurse || window.pseudoMpurse || window.monakeys) {
+    return Promise.resolve();
+  }
+  if (monakeysShimPromise) return monakeysShimPromise;
+  monakeysShimPromise = new Promise((resolve) => {
+    const existing = document.querySelector(`script[src="${MONAKEYS_SHIM_SRC}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => resolve(), { once: true });
+      setTimeout(resolve, 2500);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = MONAKEYS_SHIM_SRC;
+    script.integrity = MONAKEYS_SHIM_SRI;
+    script.crossOrigin = "anonymous";
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => resolve();
+    document.head.appendChild(script);
+  });
+  return monakeysShimPromise;
+}
 
 function readClearanceGrantedAt() {
   try {
@@ -704,35 +732,6 @@ function initMpurseRedaction() {
     if (MmsId) renderIdCard(activeAddr, false);
   });
 
-  const MONAKEYS_SHIM_SRC = "https://monakeys.org/shim/0.2.0/pseudo-mpurse.js";
-  const MONAKEYS_SHIM_SRI = "sha384-JWwJOXY4HsigrM7SejfCTcuSE8fh6VBSt3mNSU86oGXUkaLzBSB7gGBTYY+88+oG";
-  let monakeysShimPromise = null;
-
-  const ensureMonakeysShim = () => {
-    if (window.mpurse || window.pseudoMpurse || window.monakeys) {
-      return Promise.resolve();
-    }
-    if (monakeysShimPromise) return monakeysShimPromise;
-    monakeysShimPromise = new Promise((resolve) => {
-      const existing = document.querySelector(`script[src="${MONAKEYS_SHIM_SRC}"]`);
-      if (existing) {
-        existing.addEventListener("load", () => resolve(), { once: true });
-        existing.addEventListener("error", () => resolve(), { once: true });
-        setTimeout(resolve, 2500);
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = MONAKEYS_SHIM_SRC;
-      script.integrity = MONAKEYS_SHIM_SRI;
-      script.crossOrigin = "anonymous";
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => resolve();
-      document.head.appendChild(script);
-    });
-    return monakeysShimPromise;
-  };
-
   // Preload shim quietly when user opens the wallet modal
   document.querySelectorAll("[data-agent-open]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1052,21 +1051,25 @@ function initStampMode() {
   });
 
   btnStamp.addEventListener("click", async () => {
+    btnStamp.disabled = true;
+    statusEl.textContent = "Mpurse / Monakeys を確認中...";
+    await ensureMonakeysShim();
+    const provider = window.mpurse || window.pseudoMpurse;
     if (
-      !window.mpurse ||
-      typeof window.mpurse.getAddress !== "function" ||
-      typeof window.mpurse.sendAsset !== "function"
+      !provider ||
+      typeof provider.getAddress !== "function" ||
+      typeof provider.sendAsset !== "function"
     ) {
-      statusEl.textContent = "Mpurse 拡張機能が検出されませんでした。導入・有効化したブラウザで実行してください。";
+      btnStamp.disabled = false;
+      statusEl.textContent = "Mpurse / Monakeys が検出されませんでした。右上の「IDカード」から連携するか、拡張機能を有効化してください。";
       return;
     }
-    btnStamp.disabled = true;
     try {
-      statusEl.textContent = "Mpurse で承認待ち...";
-      const selfAddr = await window.mpurse.getAddress();
-      const txHash = await window.mpurse.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
+      statusEl.textContent = "Mpurse / Monakeys で承認待ち...";
+      const selfAddr = await provider.getAddress();
+      const txHash = await provider.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
       if (!txHash || typeof txHash !== "string") {
-        statusEl.textContent = "TXID を取得できませんでした。Mpurse の履歴を確認してください。";
+        statusEl.textContent = "TXID を取得できませんでした。ウォレットの履歴を確認してください。";
         return;
       }
       lastTxid = txHash;
@@ -1296,13 +1299,16 @@ function initArticleTips() {
       return;
     }
 
+    elSend.disabled = true;
+    elStatus.textContent = "Mpurse / Monakeys を確認中...";
+    await ensureMonakeysShim();
     const provider = window.mpurse || window.pseudoMpurse;
     if (!provider || typeof provider.sendAsset !== "function") {
+      elSend.disabled = false;
       elStatus.textContent = "Mpurse / Monakeys が読み込まれていません。右上の「ウォレット連携」を実行してください。";
       return;
     }
 
-    elSend.disabled = true;
     try {
       elStatus.textContent = "ウォレットで承認待ち...";
       const txHash = await provider.sendAsset(TIP_RECEIVE_ADDRESS, "MONA", amount, "plain", tipMemo);
