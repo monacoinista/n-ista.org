@@ -2269,37 +2269,87 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
 
 .tip-controls {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tip-presets {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tip-presets__label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+
+.tip-preset-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--rule-light);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.tip-preset-btn:hover {
+  border-color: var(--rule-strong);
+  color: var(--color-primary);
+}
+
+.tip-preset-btn.is-active {
+  border-color: var(--rule-strong);
+  background-color: var(--color-bg);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.tip-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tip-amount-wrap {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.tip-preset-btn {
-  padding: 6px 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 0;
-  background-color: var(--color-bg);
-  color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-
-.tip-preset-btn.is-active,
-.tip-preset-btn:hover {
-  background-color: var(--color-primary);
-  color: var(--color-bg);
+.tip-amount-label {
+  font-size: 0.8rem;
+  color: var(--color-secondary);
+  white-space: nowrap;
 }
 
 .tip-amount-input {
-  width: 104px;
-  padding: 6px 8px;
+  width: 112px;
+  padding: 7px 10px;
   border: 1px solid var(--rule-strong);
   border-radius: 0;
   background-color: var(--color-bg);
   color: var(--color-primary);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
+}
+
+.tip-amount-unit {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-secondary);
+}
+
+.tip-send-btn {
+  white-space: nowrap;
 }
 
 .tip-status {

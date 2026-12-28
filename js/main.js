@@ -1096,6 +1096,7 @@ const TIP_RECEIVE_ADDRESS = "MCSRdPZ8ts73rBqB6HcoNiB2DrCT4TmiX7";
 const MMS_GAS_API_URL = "https://script.google.com/macros/s/AKfycbz3mA7vy5xVjY6789870DnpZhR0-IfaOujjy19RN7fzN3JYSYLB_65zSuY9Gy68P-iHOg/exec";
 const TIP_TX_CACHE_KEY = "mms_tip_tx_cache_v1";
 const TIP_TX_CACHE_TTL_MS = 120 * 1000;
+const TIP_MIN_TIMESTAMP_MS = Date.parse("2026-12-29T00:00:00+09:00");
 
 function formatTipDate(tsMs) {
   if (!tsMs) return "";
@@ -1159,13 +1160,21 @@ function initArticleTips() {
       この記事が参考になった・面白かったと感じた方は、ウォレット連携（Mpurse / Monakeys）からモナコインで投げ銭できます。送金メモ（<code>${tipMemo}</code>）で記事に紐づけられ、送っていただいた方のアドレスから生成したモノクロアイコンとともに記録を表示します。
     </p>
     <div class="tip-controls">
-      <button type="button" class="tip-preset-btn" data-tip-preset="3.939">3.939</button>
-      <button type="button" class="tip-preset-btn is-active" data-tip-preset="1.4114">1.4114</button>
-      <button type="button" class="tip-preset-btn" data-tip-preset="0.8888">0.8888</button>
-      <button type="button" class="tip-preset-btn" data-tip-preset="0.114114">0.114114</button>
-      <input type="number" class="tip-amount-input" data-tip-amount min="0.0001" step="0.0001" value="1.4114" aria-label="投げ銭数量（MONA）">
-      <span class="mono" style="font-size:0.78rem;color:var(--color-secondary);">MONA</span>
-      <button type="button" class="btn btn--primary btn--sm" data-tip-send>モナコインで投げ銭</button>
+      <div class="tip-presets" role="group" aria-label="投げ銭プリセット数量">
+        <span class="tip-presets__label">クイック入力</span>
+        <button type="button" class="tip-preset-btn" data-tip-preset="3.939">3.939</button>
+        <button type="button" class="tip-preset-btn is-active" data-tip-preset="1.4114">1.4114</button>
+        <button type="button" class="tip-preset-btn" data-tip-preset="0.8888">0.8888</button>
+        <button type="button" class="tip-preset-btn" data-tip-preset="0.114114">0.114114</button>
+      </div>
+      <div class="tip-action-row">
+        <label class="tip-amount-wrap">
+          <span class="tip-amount-label">送金額</span>
+          <input type="number" class="tip-amount-input" data-tip-amount min="0.0001" step="0.0001" value="1.4114" aria-label="投げ銭数量（MONA）">
+          <span class="tip-amount-unit">MONA</span>
+        </label>
+        <button type="button" class="btn btn--primary btn--sm tip-send-btn" data-tip-send>モナコインで投げ銭</button>
+      </div>
     </div>
     <p class="tip-status" data-tip-status role="status" aria-live="polite"></p>
     <div class="tip-senders" data-tip-senders style="display:none;">
@@ -1198,6 +1207,8 @@ function initArticleTips() {
   const renderIncomingTips = async (txs, localPending = []) => {
     const incomingAll = (txs || []).filter((t) => {
       if (!t || t.direction !== "in") return false;
+      const ts = Number(t.timestamp || 0);
+      if (!Number.isFinite(ts) || ts < TIP_MIN_TIMESTAMP_MS) return false;
       const amt = Number(t.amount || 0);
       if (!Number.isFinite(amt) || amt <= 0) return false;
       const cp = String(t.counterparty || "");
@@ -1221,8 +1232,8 @@ function initArticleTips() {
     }
 
     elSendersLabel.textContent = isArticleScoped
-      ? `この記事への投げ銭（${rows.length}件）`
-      : `受取アドレスへの最近の着金（${rows.length}件 / 全体）`;
+      ? `この記事への投げ銭（${rows.length}件 / 2026.12.29以降）`
+      : `受取アドレスへの最近の着金（${rows.length}件 / 2026.12.29以降・全体）`;
 
     const MmsId = window.MmsId || null;
     const rendered = await Promise.all(
