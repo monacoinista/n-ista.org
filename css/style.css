@@ -1560,6 +1560,47 @@ code {
   opacity: 0.24;
 }
 
+/* Floating quick-stamp bar shown during ?stamp=1 mode */
+.stamp-float-bar {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.stamp-float-bar.is-hidden {
+  display: none;
+}
+
+.stamp-float-bar__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.stamp-float-bar__jump,
+.stamp-float-bar__btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .stamp-float-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    justify-content: space-between;
+  }
+}
+
 .policy-seal {
   margin-top: 28px;
   display: flex;

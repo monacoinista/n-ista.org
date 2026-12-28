@@ -848,6 +848,45 @@ function initStampMode() {
   panel.style.cssText =
     "margin-top:12px;padding:12px 14px;border:1px solid var(--rule-strong);background:var(--color-bg);font-size:0.82rem;";
 
+  // Floating sticky stamp bar (shown when .seal-box is scrolled out of view)
+  const floatBar = document.createElement("div");
+  floatBar.className = "stamp-float-bar";
+  floatBar.setAttribute("role", "region");
+  floatBar.setAttribute("aria-label", "検閲モード クイック刻印");
+
+  const floatLabel = document.createElement("span");
+  floatLabel.className = "stamp-float-bar__label";
+  floatLabel.textContent = existingTxid ? "検閲済み" : "未刻印";
+
+  const floatJumpBtn = document.createElement("button");
+  floatJumpBtn.type = "button";
+  floatJumpBtn.className = "btn btn--outline btn--sm stamp-float-bar__jump";
+  floatJumpBtn.textContent = "印欄へ";
+  floatJumpBtn.addEventListener("click", () => {
+    sealBox.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  const floatStampBtn = document.createElement("button");
+  floatStampBtn.type = "button";
+  floatStampBtn.className = "btn btn--primary btn--sm stamp-float-bar__btn";
+  floatStampBtn.textContent = existingTxid ? "再刻印する" : "検閲済みに刻印";
+
+  floatBar.appendChild(floatLabel);
+  floatBar.appendChild(floatJumpBtn);
+  floatBar.appendChild(floatStampBtn);
+  document.body.appendChild(floatBar);
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries.some((e) => e.isIntersecting);
+        floatBar.classList.toggle("is-hidden", isVisible);
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(sealBox);
+  }
+
   const headerRow = document.createElement("div");
   headerRow.style.cssText =
     "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;";
@@ -929,11 +968,23 @@ function initStampMode() {
     }
   };
 
+  const setStampBusy = (busy, labelText) => {
+    btnStamp.disabled = busy;
+    floatStampBtn.disabled = busy;
+    if (labelText) floatStampBtn.textContent = labelText;
+  };
+
+  floatStampBtn.addEventListener("click", () => {
+    btnStamp.click();
+  });
+
   const updateSealBoxUi = (txHash, blockHeight) => {
     const stampImgWrap = sealBox.querySelector(".seal-stamp");
     if (stampImgWrap) stampImgWrap.classList.remove("seal-stamp--pending");
     const titleEl = sealInfo.querySelector(".seal-info__title");
     if (titleEl) titleEl.textContent = "検閲記録 / 検閲済み";
+    floatLabel.textContent = "検閲済み";
+    floatStampBtn.textContent = "再刻印する";
     const rows = sealInfo.querySelectorAll(".seal-info__row");
     if (rows.length >= 2) {
       const txRowEl = rows[1];
@@ -1012,7 +1063,7 @@ function initStampMode() {
 
   const attemptSaveGh = async (txHash, blockHeight) => {
     btnRetryGh.disabled = true;
-    btnStamp.disabled = true;
+    setStampBusy(true, "保存中...");
     statusEl.textContent = "GitHub (data/stamps.json) へ保存中...";
     try {
       await saveStampToGithub(slug, txHash, memo, blockHeight);
@@ -1027,7 +1078,7 @@ function initStampMode() {
       btnRetryGh.style.display = "inline-flex";
     } finally {
       btnRetryGh.disabled = false;
-      btnStamp.disabled = false;
+      setStampBusy(false);
     }
   };
 
@@ -1051,7 +1102,7 @@ function initStampMode() {
   });
 
   btnStamp.addEventListener("click", async () => {
-    btnStamp.disabled = true;
+    setStampBusy(true, "確認中...");
     statusEl.textContent = "Mpurse / Monakeys を確認中...";
     await ensureMonakeysShim();
     const provider = window.mpurse || window.pseudoMpurse;
@@ -1060,16 +1111,19 @@ function initStampMode() {
       typeof provider.getAddress !== "function" ||
       typeof provider.sendAsset !== "function"
     ) {
-      btnStamp.disabled = false;
+      setStampBusy(false, lastTxid || existingTxid ? "再刻印する" : "検閲済みに刻印");
       statusEl.textContent = "Mpurse / Monakeys が検出されませんでした。右上の「IDカード」から連携するか、拡張機能を有効化してください。";
+      sealBox.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     try {
+      setStampBusy(true, "承認待ち...");
       statusEl.textContent = "Mpurse / Monakeys で承認待ち...";
       const selfAddr = await provider.getAddress();
       const txHash = await provider.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
       if (!txHash || typeof txHash !== "string") {
         statusEl.textContent = "TXID を取得できませんでした。ウォレットの履歴を確認してください。";
+        sealBox.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
       lastTxid = txHash;
@@ -1082,12 +1136,14 @@ function initStampMode() {
       } else {
         const blockNote = lastBlock ? ` / BLOCK #${lastBlock}` : "";
         statusEl.textContent = `刻印完了: TXID = ${txHash}${blockNote}（コピーして管理画面または data/stamps.json に記録してください）`;
+        sealBox.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     } catch (err) {
       const msg = err && err.message ? err.message : String(err);
       statusEl.textContent = `刻印を中断または失敗しました: ${msg}`;
+      sealBox.scrollIntoView({ behavior: "smooth", block: "center" });
     } finally {
-      btnStamp.disabled = false;
+      setStampBusy(false, lastTxid || existingTxid ? "再刻印する" : "検閲済みに刻印");
     }
   });
 }
