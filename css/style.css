@@ -2441,11 +2441,18 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
 }
 
 .tip-senders__label {
-  margin: 0 0 10px;
+  margin: 0 0 4px;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   color: var(--color-accent);
+}
+
+.tip-senders__note {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  color: var(--color-secondary);
+  line-height: 1.5;
 }
 
 .tip-senders__list {

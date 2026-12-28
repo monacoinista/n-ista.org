@@ -1155,7 +1155,7 @@ const TIP_RECEIVE_ADDRESS = "MCSRdPZ8ts73rBqB6HcoNiB2DrCT4TmiX7";
 const MMS_GAS_API_URL = "https://script.google.com/macros/s/AKfycbz3mA7vy5xVjY6789870DnpZhR0-IfaOujjy19RN7fzN3JYSYLB_65zSuY9Gy68P-iHOg/exec";
 const TIP_TX_CACHE_KEY = "mms_tip_tx_cache_v1";
 const TIP_TX_CACHE_TTL_MS = 120 * 1000;
-const TIP_MIN_TIMESTAMP_MS = Date.parse("2026-12-29T00:00:00+09:00");
+const TIP_MIN_TIMESTAMP_MS = Date.parse("2027-01-01T00:00:00+09:00");
 
 function formatTipDate(tsMs) {
   if (!tsMs) return "";
@@ -1237,7 +1237,8 @@ function initArticleTips() {
     </div>
     <p class="tip-status" data-tip-status role="status" aria-live="polite"></p>
     <div class="tip-senders" data-tip-senders style="display:none;">
-      <p class="tip-senders__label" data-tip-senders-label>最近の投げ銭</p>
+      <p class="tip-senders__label" data-tip-senders-label>謝辞</p>
+      <p class="tip-senders__note">ご支援ありがとうございます。以下は投げ銭の記録です。</p>
       <ul class="tip-senders__list" data-tip-list></ul>
     </div>
   `;
@@ -1291,8 +1292,8 @@ function initArticleTips() {
     }
 
     elSendersLabel.textContent = isArticleScoped
-      ? `この記事への投げ銭（${rows.length}件 / 2026.12.29以降）`
-      : `受取アドレスへの最近の着金（${rows.length}件 / 2026.12.29以降・全体）`;
+      ? `謝辞（この記事への投げ銭 ${rows.length}件）`
+      : "謝辞";
 
     const MmsId = window.MmsId || null;
     const rendered = await Promise.all(
