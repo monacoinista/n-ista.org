@@ -456,8 +456,11 @@ function ensureAgentModal() {
   if (modal) return modal;
 
   const brandHref = document.querySelector(".site-brand")?.getAttribute("href") || "";
-  const classifiedHref = brandHref ? brandHref.replace(/index\.html$/, "classified/index.html") : "/classified/";
-  const monameshiHref = brandHref ? brandHref.replace(/index\.html$/, "monameshi/index.html") : "/monameshi/";
+  const rootPrefix = brandHref ? brandHref.replace(/index\.html$/, "") : "/";
+  const classifiedHref = `${rootPrefix}classified/index.html`;
+  const monameshiHref = `${rootPrefix}monameshi/index.html`;
+  const monakeysGuideHref = `${rootPrefix}blog/2026/12/monapartywebmonakeys.html`;
+  const mpurseGuideHref = `${rootPrefix}blog/2019/06/mpursegoogle-chromefirefox.html`;
   const MmsId = window.MmsId || null;
   const guestIconSvg = MmsId ? MmsId.generateIdenticonSvg(MmsId.DEFAULT_GUEST_HASH, "agent-modal__guest-icon") : "";
 
@@ -481,22 +484,35 @@ function ensureAgentModal() {
           <p style="margin: 0 0 10px;">
             サイト内の過去組織名・旧ロゴ・年代・追伸・ブロック高などの黒塗り（検閲）箇所を解除し、あなた専用の<strong>「にすた史料編纂局 IDカード」</strong>を発行できるモードです。
           </p>
-          <p style="margin: 0 0 12px; font-size: 0.84rem; padding: 10px 12px; background-color: var(--color-surface); border-left: 2px solid var(--color-primary);">
-            ※ この黒塗りは<strong>「史料編纂局」の世界観を楽しむための演出（ジョーク）</strong>です。Mpurse / Monakeys を連携しても、<strong>秘密鍵の取得や無断送金は一切行いません</strong>。活動記録はブラウザ内に保存され、IDカード表示時のみ公開アドレスでモナタイムズ API（累計来訪日数）および Monaparty API（<code>mb.monachaya.party</code>／保有・発行数）を読み取り専用照会します。
+          <div class="wallet-guide">
+            <p class="wallet-guide__title">初めての方へ：Webウォレット「Monakeys」でログイン（推奨）</p>
+            <p class="wallet-guide__lead">
+              PC・スマホどちらでも、いつものブラウザのまま<strong>拡張機能不要・無料・残高 0 MONA</strong>で作成してログインできます。
+            </p>
+            <ol class="wallet-guide__steps">
+              <li>
+                <a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer"><strong>Monakeys（monakeys.org）</strong></a> を開いてウォレットを作成する
+                <span class="wallet-guide__sub">（<a href="${monakeysGuideHref}">スクリーンショット付きの始め方・解説記事</a>）</span>
+              </li>
+              <li>この画面に戻り、下の<strong>「Monakeys / Mpurse で解除」</strong>ボタンを押す</li>
+              <li>接続を承認すると黒塗りが解除され、IDカードが発行されます（<code>portal.n-ista.org</code> ともセッション自動連携）</li>
+            </ol>
+            <p class="wallet-guide__alt">
+              ※ PC 拡張機能 <strong>Mpurse</strong> をお使いの方もそのまま連携できます（<a href="${mpurseGuideHref}">Mpurse 開設方法</a>）。
+            </p>
+          </div>
+          <p style="margin: 0 0 10px; font-size: 0.82rem; padding: 9px 12px; background-color: var(--color-surface); border-left: 2px solid var(--color-primary);">
+            ※ 黒塗りは<strong>「史料編纂局」の世界観を楽しむ演出</strong>です。連携しても<strong>秘密鍵の取得や無断送金は一切行いません</strong>（セッションCookie <code>mms_wallet</code> 使用・ブラウザを閉じるとリセット）。
           </p>
-          <p style="margin: 0 0 12px; font-size: 0.84rem; padding: 10px 12px; border: 1px solid var(--rule-light); background-color: var(--color-bg);">
-            <strong style="color: var(--color-primary);">機密史料アーカイブ（限定記録）</strong><br>
-            連携を起点に、組織名称変遷の調査記録・過去の対外事案調書・追伸を 5 段階（10秒〜1,000万秒）で自動開示する隠しページ <a href="${classifiedHref}" style="text-decoration: underline; font-weight: 500;">機密史料（/classified/）</a> も閲覧できます。
+          <p style="margin: 0 0 12px; font-size: 0.82rem; padding: 9px 12px; border: 1px solid var(--rule-light); background-color: var(--color-bg);">
+            <strong style="color: var(--color-primary);">機密史料アーカイブ（限定記録）</strong>：
+            連携を起点に 5 段階（10秒〜1,000万秒）で自動開示する <a href="${classifiedHref}" style="text-decoration: underline; font-weight: 500;">機密史料（/classified/）</a> も閲覧できます。
           </p>
-          <p style="margin: 0; font-weight: 700; color: var(--color-primary);">移行方法：</p>
-          <ul>
-            <li>ブラウザ拡張機能 <strong>Mpurse</strong> または Webウォレット <strong>Monakeys</strong> を利用して、下の認証ボタンを押してください。</li>
-            <li>接続が承認されると、現在のブラウザセッション中（閉じるとリセット）に黒塗りが解除され、<code>n-ista.org</code> と <code>portal.n-ista.org</code> 間で連携状態が引き継がれます（セッションCookie <code>mms_wallet</code> 使用）。</li>
-          </ul>
         </div>
         <p class="agent-modal__status">状態: <span data-mpurse-status>黒塗り中（未認証）</span> <span data-mpurse-addr></span></p>
         <div class="agent-modal__actions">
-          <button type="button" class="btn btn--primary btn--sm" data-mpurse-login>Mpurse / Monakeys で解除</button>
+          <button type="button" class="btn btn--primary btn--sm" data-mpurse-login>Monakeys / Mpurse で解除</button>
+          <a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Monakeys を開く</a>
           <button type="button" class="btn btn--outline btn--sm" data-agent-close>閉じる</button>
         </div>
       </div>
@@ -1210,13 +1226,17 @@ function initArticleTips() {
 
   const configured = Boolean(TIP_RECEIVE_ADDRESS && /^M[a-km-zA-HJ-NP-Z1-9]{25,34}$|^mona1[0-9a-z]{20,60}$/.test(TIP_RECEIVE_ADDRESS));
 
+  const brandHref = document.querySelector(".site-brand")?.getAttribute("href") || "";
+  const rootPrefix = brandHref ? brandHref.replace(/index\.html$/, "") : "/";
+  const monakeysGuideHref = `${rootPrefix}blog/2026/12/monapartywebmonakeys.html`;
+
   box.innerHTML = `
     <div class="tip-box__head">
       <h2 class="tip-box__title">投げ銭（MONA）</h2>
       <span class="tip-box__total">累計受取: <strong data-tip-total>— MONA</strong></span>
     </div>
     <p class="tip-box__desc">
-      この記事が参考になった・面白かったと感じた方は、ウォレット連携（Mpurse / Monakeys）からモナコインで投げ銭できます。送金メモ（<code>${tipMemo}</code>）で記事に紐づけられ、送っていただいた方のアドレスから生成したモノクロアイコンとともに記録を表示します。
+      この記事が参考になった・面白かったと感じた方は、ウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）からモナコインで投げ銭できます（<a href="${monakeysGuideHref}" style="text-decoration:underline;">Monakeys の始め方</a>）。送金メモ（<code>${tipMemo}</code>）で記事に紐づけられ、送っていただいた方のアドレスから生成したアイコンとともに謝辞欄へ記録を表示します。
     </p>
     <div class="tip-controls">
       <div class="tip-presets" role="group" aria-label="投げ銭プリセット数量">

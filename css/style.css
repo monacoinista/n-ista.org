@@ -1863,6 +1863,57 @@ body.is-mpurse-verified .nav-agent-btn {
   padding-left: 1.3em;
 }
 
+.wallet-guide {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-strong);
+  background-color: var(--color-surface);
+}
+
+.wallet-guide__title {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.wallet-guide__lead {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--color-secondary);
+  line-height: 1.6;
+}
+
+.wallet-guide__steps {
+  margin: 0 0 8px;
+  padding-left: 1.35em;
+  font-size: 0.83rem;
+  line-height: 1.65;
+  color: var(--color-primary);
+}
+
+.wallet-guide__steps li {
+  margin-bottom: 3px;
+}
+
+.wallet-guide__steps a,
+.wallet-guide__alt a {
+  text-decoration: underline;
+  color: var(--color-primary);
+}
+
+.wallet-guide__sub {
+  color: var(--color-secondary);
+  font-size: 0.8rem;
+}
+
+.wallet-guide__alt {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--color-secondary);
+  line-height: 1.5;
+}
+
 .agent-modal__status {
   font-family: var(--font-mono);
   font-size: 0.76rem;

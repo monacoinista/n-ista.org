@@ -201,7 +201,7 @@ ${sec.bodyHtml}
         <div class="section-heading">
           <span class="section-heading__index">01 / Stories</span>
           <h2 class="section-heading__title">本編・公開アーカイブ</h2>
-          <p class="section-heading__lead">最新話の本編はウォレット連携（Mpurse / Monakeys）にて先行公開しています。</p>
+          <p class="section-heading__lead">最新話の本編はウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）にて先行公開しています（<a href="../blog/2026/12/monapartywebmonakeys.html" style="text-decoration:underline;">Monakeys の始め方</a>）。</p>
         </div>
         <div class="monameshi-reader" id="monameshi-story-root">
           <p class="mono" style="font-size:0.82rem;color:var(--color-secondary);margin:0;">読み込み中...</p>
