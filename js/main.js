@@ -596,6 +596,42 @@ function computeTieredAchievements(profile, timesStats, mpStats, addr, grantedAt
   ];
 }
 
+const DIRECTOR_ADDRESSES = new Set([
+  "MHkDkfafPVGFEzNgzuqMAEBWGB8W4rokar",
+  "MCSRdPZ8ts73rBqB6HcoNiB2DrCT4TmiX7",
+]);
+
+function computeDynamicClass(achs, addr) {
+  if (addr && DIRECTOR_ADDRESSES.has(String(addr).trim())) {
+    return "史料編纂局長";
+  }
+  const priority = ["jan1", "issue", "card", "tip", "matome", "articles", "cross", "visit"];
+  const titles = {
+    jan1: ["", "", "", "生誕日特別主任"],
+    issue: ["", "ジュニア発行員", "シニア発行員", "発行主任"],
+    card: ["", "ジュニア蒐集員", "シニア蒐集員", "蒐集主任"],
+    tip: ["", "ジュニア支援員", "シニア支援員", "支援主任"],
+    matome: ["", "ジュニア発掘員", "シニア発掘員", "発掘主任"],
+    articles: ["", "ジュニア閲覧員", "シニア閲覧員", "閲覧主任"],
+    cross: ["", "ジュニア巡回員", "シニア巡回員", "巡回主任"],
+    visit: ["", "ジュニア調査員", "シニア調査員", "調査主任"],
+  };
+  const byId = new Map((achs || []).map((a) => [a.id, a]));
+  let bestTier = 0;
+  let bestTitle = "仮登録閲覧員";
+  for (const id of priority) {
+    const a = byId.get(id);
+    if (!a || !a.tier) continue;
+    const label = (titles[id] && titles[id][a.tier]) || "";
+    if (!label) continue;
+    if (a.tier > bestTier) {
+      bestTier = a.tier;
+      bestTitle = label;
+    }
+  }
+  return bestTitle;
+}
+
 function formatIssuedDate(ms) {
   const d = new Date(ms || Date.now());
   if (Number.isNaN(d.getTime())) return "—";
@@ -778,7 +814,6 @@ function initMpurseRedaction() {
       elAddr.textContent = shortAddr;
       elAddr.title = addr;
     }
-    if (elRole) elRole.textContent = meta.roleClass;
     if (elIssued) elIssued.textContent = formatIssuedDate(profile.firstSeen || grantedAt);
     if (elHash) elHash.textContent = `SHA-256: ${hex.slice(0, 16)}`;
     if (elMms) elMms.textContent = `${profile.mmsVisits} 回（${profile.mmsDays.length} 日）`;
@@ -806,6 +841,7 @@ function initMpurseRedaction() {
       const cardRank = totalPts >= 16 ? "gold" : totalPts >= 8 ? "silver" : totalPts >= 1 ? "bronze" : "";
       const rankLabel = cardRank ? cardRank.toUpperCase() : "STANDARD";
 
+      if (elRole) elRole.textContent = computeDynamicClass(achs, addr);
       if (elCard) {
         elCard.classList.remove("id-card--bronze", "id-card--silver", "id-card--gold");
         if (cardRank) elCard.classList.add(`id-card--${cardRank}`);
