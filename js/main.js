@@ -304,12 +304,20 @@ function saveAgentProfile(addr, profile) {
     }
   } catch (_err) {}
   try {
+    const grantedAt = readClearanceGrantedAt();
+    let monameshiArc1 = false;
+    try {
+      monameshiArc1 = Boolean(window.localStorage && localStorage.getItem(`mms_monameshi_arc1_${addr}`));
+    } catch (_err) {}
     const compact = JSON.stringify({
       m: profile.mmsVisits,
       d: profile.mmsDays.length,
       b: profile.articlesRead.length,
       mt: profile.matomeRead.length,
       tip: profile.tipCount,
+      f: profile.featuredRead.length,
+      ga: grantedAt ? Math.floor(grantedAt / 1000) : 0,
+      mn: monameshiArc1 ? 1 : 0,
     });
     let cookie = `${STATS_COOKIE_NAME}=${encodeURIComponent(compact)}; max-age=31536000; path=/; SameSite=Lax`;
     if (isNistaDomain()) cookie += "; domain=.n-ista.org";
@@ -413,39 +421,6 @@ async function fetchMonatimesStats(addr) {
   } finally {
     if (timer) clearTimeout(timer);
   }
-}
-
-function buildArchiveExtraSlots(profile, addr, grantedAt) {
-  let monameshiArc1 = false;
-  try {
-    monameshiArc1 = Boolean(addr && window.localStorage && localStorage.getItem(`mms_monameshi_arc1_${addr}`));
-  } catch (_err) {}
-  const featN = profile.featuredRead.length;
-  const elapsedSec = grantedAt ? Math.floor((Date.now() - grantedAt) / 1000) : 0;
-
-  const featuredSlot =
-    featN >= 5
-      ? { id: "featured", label: "代表史料", tier: 3, name: "代表読破", tooltip: `代表史料：${featN} / 5 記事（最高ランク達成）`, insertBefore: "card" }
-      : featN >= 3
-        ? { id: "featured", label: "代表史料", tier: 2, name: "代表精読", tooltip: `代表史料：${featN} / 5 記事／次：金「代表読破」（5記事）`, insertBefore: "card" }
-        : featN >= 1
-          ? { id: "featured", label: "代表史料", tier: 1, name: "代表閲覧", tooltip: `代表史料：${featN} / 5 記事／次：銀「代表精読」（3記事）`, insertBefore: "card" }
-          : { id: "featured", label: "代表史料", tier: 0, name: "代表史料", tooltip: "代表史料：0 / 5 記事／次：銅「代表閲覧」（1記事）", insertBefore: "card" };
-
-  const secretSlot =
-    elapsedSec >= 10000000
-      ? { id: "secret", label: "機密開示", tier: 3, name: "全機密開示", tooltip: "機密史料：連携から1,000万秒（約116日）経過・全段階解除", insertBefore: "card" }
-      : elapsedSec >= 100000
-        ? { id: "secret", label: "機密開示", tier: 2, name: "機密上級", tooltip: "機密史料：Stage 3 到達／次：金「全機密開示」（約116日 / 1,000万秒）", insertBefore: "card" }
-        : elapsedSec >= 10
-          ? { id: "secret", label: "機密開示", tier: 1, name: "機密初級", tooltip: "機密史料：Stage 1 到達／次：銀「機密上級」（10万秒）", insertBefore: "card" }
-          : { id: "secret", label: "機密開示", tier: 0, name: "機密開示", tooltip: "機密史料：未到達／銅: 10秒 / 銀: 10万秒 / 金: 1,000万秒（約116日）", insertBefore: "card" };
-
-  const monameshiSlot = monameshiArc1
-    ? { id: "monameshi", label: "もなめし年代記", tier: 2, name: "第1編読了", tooltip: "もなめし年代記：第1編の読了署名を完了（金: 今後の全編読了で解放予定）", insertBefore: "jan1" }
-    : { id: "monameshi", label: "もなめし年代記", tier: 0, name: "年代記読了", tooltip: "もなめし年代記：未署名／銀：第1編の読了署名完了（/monameshi/）", insertBefore: "jan1" };
-
-  return [featuredSlot, secretSlot, monameshiSlot];
 }
 
 function ensureAgentModal() {
@@ -572,19 +547,26 @@ function initMpurseRedaction() {
     const issuedCount = mpCounts && typeof mpCounts.issuedCount === "number" ? mpCounts.issuedCount : null;
     const jan1Attended = Boolean(profile.jan1Visited || MmsId.checkAndRecordJan1Attendance(hex));
 
+    let monameshiArc1 = false;
+    try {
+      monameshiArc1 = Boolean(addr && window.localStorage && localStorage.getItem(`mms_monameshi_arc1_${addr}`));
+    } catch (_err) {}
     const ctx = {
       addr,
       portalDays,
       archiveDays: profile.mmsDays.length,
       blogCount: profile.articlesRead.length,
       matomeCount: profile.matomeRead.length,
+      featuredCount: profile.featuredRead.length,
+      clearanceGrantedAt: grantedAt || 0,
+      monameshiArc1,
       tipCount: profile.tipCount,
       heldCount,
       issuedCount,
+      eventEligible: Boolean(timesStats && timesStats.eventEligible),
       jan1Attended,
     };
-    const extraSlots = buildArchiveExtraSlots(profile, addr, grantedAt);
-    const ach = MmsId.evaluateAllAchievements(ctx, extraSlots);
+    const ach = MmsId.evaluateAllAchievements(ctx);
 
     const portalVal =
       portalDays > 0
@@ -605,7 +587,6 @@ function initMpurseRedaction() {
       addr,
       hex,
       ctx,
-      extraSlots,
       achievements: ach,
       statsCells: [
         { label: "史料編纂局 (n-ista.org)", value: `${profile.mmsVisits} 回（${profile.mmsDays.length} 日）` },
@@ -613,8 +594,6 @@ function initMpurseRedaction() {
         { label: "記録ブログ / まとめ", value: `${profile.articlesRead.length} 記事（まとめ ${profile.matomeRead.length}/8）` },
         { label: "モナカード保有 / 発行", value: cardVal },
       ],
-      footerRightHtml:
-        '<span>STATUS: VERIFIED（<a href="https://portal.n-ista.org/" target="_blank" rel="noopener noreferrer">モナタイムズ</a> 連携中）</span>',
     });
 
     navAgentBtns.forEach((b) => {
@@ -717,6 +696,13 @@ function initMpurseRedaction() {
   // Restore from shared *.n-ista.org session cookie or sessionStorage
   const saved = readWalletState();
   if (saved) applyState(saved);
+
+  window.addEventListener("mms:monameshi-updated", () => {
+    const activeAddr = readWalletState();
+    if (!activeAddr) return;
+    saveAgentProfile(activeAddr, readAgentProfile(activeAddr));
+    if (MmsId) renderIdCard(activeAddr, false);
+  });
 
   const MONAKEYS_SHIM_SRC = "https://monakeys.org/shim/0.2.0/pseudo-mpurse.js";
   const MONAKEYS_SHIM_SRI = "sha384-JWwJOXY4HsigrM7SejfCTcuSE8fh6VBSt3mNSU86oGXUkaLzBSB7gGBTYY+88+oG";

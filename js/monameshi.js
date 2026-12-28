@@ -207,6 +207,7 @@
         }
         if (sig) {
           try { localStorage.setItem(storageKeyFor(addr), String(sig).slice(0, 128)); } catch (_err) {}
+          window.dispatchEvent(new CustomEvent("mms:monameshi-updated"));
           applyArc1State(true, "状態：第1編 読了署名を確認しました（第1編関連資料を解放中）");
         } else {
           statusEl.textContent = "署名がキャンセルされました。";
@@ -223,6 +224,7 @@
       const addr = getSavedAddr();
       if (addr) {
         try { localStorage.removeItem(storageKeyFor(addr)); } catch (_err) {}
+        window.dispatchEvent(new CustomEvent("mms:monameshi-updated"));
       }
       applyArc1State(false, "状態：再検閲（全項目を黒塗り）に戻しました");
     });
