@@ -300,6 +300,7 @@ function readAgentProfile(addr) {
     matomeRead: [],
     featuredRead: [],
     jan1Visited: false,
+    jan1Years: [],
     tipCount: 0,
     tipTotalMona: 0,
     firstSeen: null,
@@ -316,6 +317,7 @@ function readAgentProfile(addr) {
       matomeRead: Array.isArray(parsed.matomeRead) ? parsed.matomeRead : [],
       featuredRead: Array.isArray(parsed.featuredRead) ? parsed.featuredRead : [],
       jan1Visited: Boolean(parsed.jan1Visited),
+      jan1Years: Array.isArray(parsed.jan1Years) ? parsed.jan1Years.map(String) : [],
       tipCount: Number(parsed.tipCount) || 0,
       tipTotalMona: Number(parsed.tipTotalMona) || 0,
       firstSeen: Number(parsed.firstSeen) || null,
@@ -347,6 +349,11 @@ function saveAgentProfile(addr, profile) {
       f: profile.featuredRead.length,
       ga: grantedAt ? Math.floor(grantedAt / 1000) : 0,
       mn: monameshiArc1 ? 1 : 0,
+      j1: Array.isArray(profile.jan1Years) && profile.jan1Years.length
+        ? profile.jan1Years.length
+        : profile.jan1Visited
+          ? 1
+          : 0,
     });
     let cookie = `${STATS_COOKIE_NAME}=${encodeURIComponent(compact)}; max-age=31536000; path=/; SameSite=Lax`;
     if (isNistaDomain()) cookie += "; domain=.n-ista.org";
@@ -376,8 +383,17 @@ function recordMmsActivity(addr) {
   if (!profile.mmsDays.includes(today)) {
     profile.mmsDays.push(today);
   }
+  if (!Array.isArray(profile.jan1Years)) profile.jan1Years = [];
+  for (const d of profile.mmsDays) {
+    if (typeof d === "string" && d.endsWith("-01-01")) {
+      const y = d.slice(0, 4);
+      if (y && !profile.jan1Years.includes(y)) profile.jan1Years.push(y);
+    }
+  }
   if (today.endsWith("-01-01")) {
     profile.jan1Visited = true;
+    const y = today.slice(0, 4);
+    if (y && !profile.jan1Years.includes(y)) profile.jan1Years.push(y);
   }
   const sealBox = document.querySelector(".seal-box[data-post-slug]");
   const slug = sealBox ? (sealBox.getAttribute("data-post-slug") || "").trim() : "";
@@ -590,7 +606,11 @@ function initMpurseRedaction() {
     const portalDays = Math.max(portalCookieDays, timesDays);
     const heldCount = mpCounts && typeof mpCounts.heldCount === "number" ? mpCounts.heldCount : null;
     const issuedCount = mpCounts && typeof mpCounts.issuedCount === "number" ? mpCounts.issuedCount : null;
-    const jan1Attended = Boolean(profile.jan1Visited || MmsId.checkAndRecordJan1Attendance(hex));
+    const jan1Attended = Boolean(profile.jan1Visited || (profile.jan1Years && profile.jan1Years.length > 0) || MmsId.checkAndRecordJan1Attendance(hex));
+    const jan1Count = Math.max(
+      Array.isArray(profile.jan1Years) ? profile.jan1Years.length : 0,
+      jan1Attended ? 1 : 0
+    );
 
     let monameshiArc1 = false;
     try {
@@ -610,6 +630,7 @@ function initMpurseRedaction() {
       issuedCount,
       eventEligible: Boolean(timesStats && timesStats.eventEligible),
       jan1Attended,
+      jan1Count,
     };
     const ach = MmsId.evaluateAllAchievements(ctx);
 
@@ -1351,26 +1372,63 @@ function initArticleTips() {
       }
     }
 
-    const supporters = Array.from(supporterMap.values())
-      .sort((a, b) => b.latestTs - a.latestTs)
+    const allSupporters = Array.from(supporterMap.values());
+    const totalSupporterCount = allSupporters.length;
+    const currentAddr = String(readWalletState() || "").trim();
+    const supporters = allSupporters
+      .slice()
+      .sort((a, b) => {
+        const aSelf = Boolean(currentAddr && a.sender === currentAddr);
+        const bSelf = Boolean(currentAddr && b.sender === currentAddr);
+        if (aSelf !== bSelf) return aSelf ? -1 : 1;
+        if (b.total !== a.total) return b.total - a.total;
+        return b.latestTs - a.latestTs;
+      })
       .slice(0, 12);
 
     elSendersLabel.textContent = "謝辞";
+
+    const getTipCountBadge = (count) => {
+      if (count >= 30) return { rank: 4, tier: "gold", tierLabel: "金", name: "永世の灯守", tip: "継続支援の通り名（金）" };
+      if (count >= 10) return { rank: 3, tier: "silver", tierLabel: "銀", name: "常夜の伴走者", tip: "継続支援の通り名（銀）" };
+      if (count >= 3) return { rank: 2, tier: "bronze", tierLabel: "銅", name: "灯火の守", tip: "継続支援の通り名（銅）" };
+      return { rank: 1, tier: "white", tierLabel: "白", name: "一灯の客", tip: "継続支援の通り名（白）" };
+    };
+
+    const getTipAmountBadge = (total) => {
+      const higherCount = allSupporters.filter((x) => x.total > total).length;
+      const pct = totalSupporterCount > 0 ? higherCount / totalSupporterCount : 1;
+      if (pct < 0.1 && total >= 39.39) {
+        return { rank: 4, tier: "gold", tierLabel: "金", name: "史料局の黒幕", tip: "送金額 上位10%（39.39 MONA以上）" };
+      }
+      if (pct < 0.25 && total >= 10) {
+        return { rank: 3, tier: "silver", tierLabel: "銀", name: "書庫の後見人", tip: "送金額 上位25%（10 MONA以上）" };
+      }
+      if (pct < 0.5 && total >= 3.939) {
+        return { rank: 2, tier: "bronze", tierLabel: "銅", name: "粋な賛助者", tip: "送金額 上位50%（3.939 MONA以上）" };
+      }
+      return { rank: 1, tier: "white", tierLabel: "白", name: "名もなき寄進", tip: "寄進の通り名（送金あり）" };
+    };
 
     const MmsId = window.MmsId || null;
     const supporterEntries = await Promise.all(
       supporters.map(async (s) => {
         const sender = s.sender;
+        const isSelf = Boolean(currentAddr && sender === currentAddr);
         const hash = MmsId ? await MmsId.sha256HexShort(sender || s.latestTxid || "mona") : "";
         const iconSvg = MmsId ? MmsId.generateIdenticonSvg(hash, "tip-sender__icon") : "";
         const senderLabel = MmsId ? MmsId.shortAddr(sender) : sender;
         const amtStr = s.total.toLocaleString("ja-JP", { maximumFractionDigits: 4 });
-        const dateStr = formatTipDate(s.latestTs) || "送金済み";
-        const metaSub = s.count > 1 ? `${dateStr} · ${s.count}回` : dateStr;
+        const countBadge = getTipCountBadge(s.count);
+        const amountBadge = getTipAmountBadge(s.total);
+        const topTier = amountBadge.rank >= countBadge.rank ? amountBadge.tier : countBadge.tier;
         const safeTx = s.latestTxid.replace(/[^a-zA-Z0-9]/g, "");
-        return { s, hash, iconSvg, senderLabel, amtStr, dateStr, metaSub, safeTx };
+        return { s, isSelf, hash, iconSvg, senderLabel, amtStr, countBadge, amountBadge, topTier, safeTx };
       })
     );
+
+    const renderBadgePill = (b, extraClass = "") =>
+      `<span class="id-badge ${extraClass} is-${b.tier}" title="${b.tip}"><span class="id-badge-tier">${b.tierLabel}</span><span>${b.name}</span></span>`;
 
     const openSupporterModal = (entry) => {
       let modal = document.getElementById("supporter-id-modal");
@@ -1404,10 +1462,12 @@ function initArticleTips() {
         entry.s.sender && entry.s.sender !== "unknown"
           ? `<a href="https://insight.electrum-mona.org/insight/address/${encodeURIComponent(entry.s.sender)}" target="_blank" rel="noopener noreferrer">アドレス履歴</a>`
           : "";
+      const badgesHtml = `<span class="tip-sender__badges">${renderBadgePill(entry.countBadge)}${renderBadgePill(entry.amountBadge)}</span>`;
+      const selfSuffix = entry.isSelf ? ' <span class="tip-sender__self-tag">あなた</span>' : "";
 
       modal.innerHTML = `
         <div class="agent-modal__dialog supporter-modal__dialog">
-          <div class="id-card rank-standard">
+          <div class="id-card rank-${entry.topTier}">
             <div class="id-card-header">
               <span class="id-card-header-title">にすた史料編纂局 / SUPPORTER ID</span>
               <span class="id-card-header-no">${idNo}</span>
@@ -1417,15 +1477,15 @@ function initArticleTips() {
               <div class="id-card-meta">
                 <div class="id-card-meta-row">
                   <span class="id-card-label">ADDRESS</span>
-                  <span class="id-card-value is-mono" title="${safeAddrAttr}">${entry.senderLabel}</span>
+                  <span class="id-card-value is-mono" title="${safeAddrAttr}">${entry.senderLabel}${selfSuffix}</span>
                 </div>
                 <div class="id-card-meta-row">
                   <span class="id-card-label">SUPPORT</span>
-                  <span class="id-card-value is-mono">+${entry.amtStr} MONA（${entry.s.count}回）</span>
+                  <span class="id-card-value is-mono">+${entry.amtStr} MONA</span>
                 </div>
                 <div class="id-card-meta-row">
-                  <span class="id-card-label">LATEST</span>
-                  <span class="id-card-value is-mono">${entry.dateStr}</span>
+                  <span class="id-card-label">TITLES</span>
+                  <span class="id-card-value">${badgesHtml}</span>
                 </div>
               </div>
             </div>
@@ -1471,15 +1531,19 @@ function initArticleTips() {
     elList.innerHTML = "";
     supporterEntries.forEach((entry) => {
       const li = document.createElement("li");
-      li.className = "tip-sender tip-sender--clickable";
+      li.className = `tip-sender tip-sender--clickable${entry.isSelf ? " tip-sender--self" : ""}`;
       li.setAttribute("role", "button");
       li.setAttribute("tabindex", "0");
       li.setAttribute("aria-label", `${entry.senderLabel} の支援者ミニIDカードを表示`);
+      const selfBadge = entry.isSelf ? '<span class="tip-sender__self-tag">あなた</span>' : "";
       li.innerHTML = `
         ${entry.iconSvg}
         <div class="tip-sender__meta">
-          <span class="tip-sender__addr" title="${entry.s.sender.replace(/"/g, "&quot;")}">${entry.senderLabel}</span>
-          <span>${entry.metaSub}</span>
+          <span class="tip-sender__addr-row">
+            <span class="tip-sender__addr" title="${entry.s.sender.replace(/"/g, "&quot;")}">${entry.senderLabel}</span>
+            ${selfBadge}
+          </span>
+          <span class="tip-sender__badges">${renderBadgePill(entry.countBadge, "tip-sender__badge")}${renderBadgePill(entry.amountBadge, "tip-sender__badge")}</span>
         </div>
         <span class="tip-sender__amount">+${entry.amtStr} MONA</span>
       `;

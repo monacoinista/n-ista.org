@@ -2631,12 +2631,62 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   color: var(--color-secondary);
 }
 
+.tip-sender__addr-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+
 .tip-sender__addr {
   display: block;
   color: var(--color-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.tip-sender__self-tag {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0 5px;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+}
+
+.tip-sender__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.tip-sender__badge {
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.id-badge.is-white {
+  border: 1.5px solid #c9c6be;
+  background: #ffffff;
+  color: #2b2e33;
+}
+
+.id-card.rank-white {
+  border: 1.5px solid #c9c6be;
+}
+
+.tip-sender--self {
+  border-color: var(--rule-strong);
 }
 
 .tip-sender__amount {
