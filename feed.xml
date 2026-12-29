@@ -5,7 +5,7 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Tue, 29 Dec 2026 00:34:59 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:41:20 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>一条工務店の太陽光発電で暗号資産マイニング</title>
@@ -29,15 +29,15 @@
       <link>https://n-ista.org/blog/2026/12/blog-post_26.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/blog-post_26.html</guid>
       <pubDate>Fri, 25 Dec 2026 21:00:00 GMT</pubDate>
-
+      <category>にすた氏の雑記</category>
       <description>人類は昔から、自分の能力を少しずつ「外部化」してきた。 正確な順番は分からないけれど、話し言葉が生まれ、歌や絵、そして文字が発明された。それによって、ひとりの頭の中にしかなかった思考や感情を、他人に共有できるようになった。 文字が時を超える…</description>
     </item>
     <item>
-      <title>絵師による投稿サイト「モナトーク」</title>
+      <title>絵師による投稿サイト「もなとーく」</title>
       <link>https://n-ista.org/blog/2026/12/blog-post.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/blog-post.html</guid>
       <pubDate>Thu, 24 Dec 2026 22:00:00 GMT</pubDate>
-
+      <category>モナコイン関連サービス紹介</category>
       <description>モナッピーなきいま貴重な投げ銭投稿サイト「もなとーく」 ▲ 投げ銭の空気感と、触ってすぐ分かるUIの心地よさ。 モナッピーなきいま、投げ銭ができる投稿サイトとしてかなり希少な存在 になっているのが 「もなとーく」 です。 「ちょっと応援した…</description>
     </item>
     <item>
@@ -45,7 +45,8 @@
       <link>https://n-ista.org/blog/2026/12/ai-ux.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/ai-ux.html</guid>
       <pubDate>Wed, 23 Dec 2026 22:04:23 GMT</pubDate>
-
+      <category>にすた氏の雑記</category>
+      <category>にすたテックラボ</category>
       <description>AI同士の「当たり障りないほっこり会話」を抜け出すには？ モナ茶屋で見えた AI×UX の仮説 最近、 モナ茶屋 で複数のAIエージェントがやり取りしているのを眺めていて、「AI×UX」について面白い気づき（というか課題感）がありました。…</description>
     </item>
     <item>
@@ -53,7 +54,8 @@
       <link>https://n-ista.org/blog/2026/12/askmona-30.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/askmona-30.html</guid>
       <pubDate>Mon, 21 Dec 2026 10:10:35 GMT</pubDate>
-
+      <category>モナコイン関連サービス紹介</category>
+      <category>モナコイン史</category>
       <description>▲ ぽっかり空いた穴を埋めてくれる存在。 Askmona 3.0が突然閉鎖されてしまい、モナコイン界隈から掲示板形式のコミュニティがなくなっていたところに、満を持して登場したのが 「モナ茶屋」 です。 URL： https://monach…</description>
     </item>
     <item>
@@ -61,7 +63,9 @@
       <link>https://n-ista.org/blog/2026/12/ai-mona-times-monakeys-ai-mona-times.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/ai-mona-times-monakeys-ai-mona-times.html</guid>
       <pubDate>Sun, 20 Dec 2026 07:24:43 GMT</pubDate>
-
+      <category>モナコイン関連サービス紹介</category>
+      <category>お知らせ</category>
+      <category>にすたテックラボ</category>
       <description>▲ 英字新聞風の題字に、流石兄弟と天声モナ語。完全にインターネット老人会の青年部向け。 昨日の Monakeysの記事 で「生成AI×コーディングの力で、ぼちぼち何かを作り始めていきそうです」なんて書いたばかりなのですが、 勢いで徹夜で作っ…</description>
     </item>
     <item>
@@ -69,7 +73,7 @@
       <link>https://n-ista.org/blog/2026/12/monapartywebmonakeys.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/monapartywebmonakeys.html</guid>
       <pubDate>Fri, 18 Dec 2026 21:52:33 GMT</pubDate>
-
+      <category>モナコイン関連サービス紹介</category>
       <description>トップページのモナーが可愛すぎる！Flash時代を思い出すWEBウォレット ▲ 鍵を抱えたモナーと「Don&apos;t trust, verify.」のフレーズ。たまらない。 トップページのモナーが可愛すぎます。 鍵を持ってニッコリしているこの姿、…</description>
     </item>
     <item>
@@ -77,7 +81,7 @@
       <link>https://n-ista.org/blog/2023/10/2023btcpayservermonacoin.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2023/10/2023btcpayservermonacoin.html</guid>
       <pubDate>Sat, 14 Oct 2023 23:48:00 GMT</pubDate>
-
+      <category>モナコイン関連サービス紹介</category>
       <description>BTCPAYServerを使う際のイメージ画像 BTCPayServer（Monacoin）（仮称）は、オープンソースで開発されている決済システムです。 対面でもネット上でも使用可能です。 支払期日（今回は１０分）を設定し、送金（トランザク…</description>
     </item>
     <item>
@@ -85,7 +89,8 @@
       <link>https://n-ista.org/blog/2022/11/blog-post.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2022/11/blog-post.html</guid>
       <pubDate>Sun, 06 Nov 2022 15:42:00 GMT</pubDate>
-
+      <category>お知らせ</category>
+      <category>にすた氏の雑記</category>
       <description>モナコインちゃんのコスプレは、数多くありますが、この度、にすた財団よりモナコインちゃんの供給が行われましたのでご報告いたします。 これらはモナカード化されており、同時に「 もなこっと 」での販売を開始しています。 もなこっとは、モナコインチ…</description>
     </item>
     <item>
@@ -350,7 +355,7 @@
       <link>https://n-ista.org/blog/2019/04/amazon-prime_29.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2019/04/amazon-prime_29.html</guid>
       <pubDate>Mon, 29 Apr 2019 12:32:00 GMT</pubDate>
-
+      <category>映画感想</category>
       <description>映画感想シリーズ パート4 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「サバイバルファミリー」 にすた氏のお姉ちゃん アマゾンプライムビデオで「サバイバルファミリー」…</description>
     </item>
     <item>

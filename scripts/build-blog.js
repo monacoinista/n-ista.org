@@ -206,9 +206,10 @@ function buildPostPage(post, prevPost, nextPost) {
   try {
     ogImage = new URL(rawOgImage).href;
   } catch {}
+  const postCats = (post.categories || []).length ? post.categories : ["にすた氏の雑記"];
   const tagsHtml = [
     post.featured ? '<span class="tag">代表記事</span>' : "",
-    ...(post.categories || []).slice(0, 4).map((c) => `<span class="tag">${escapeHtml(c)}</span>`),
+    ...postCats.map((c) => `<span class="tag">${escapeHtml(c)}</span>`),
   ]
     .filter(Boolean)
     .join("\n              ");
@@ -406,7 +407,13 @@ function buildIndexPage(posts) {
     const dateDot = formatDateDot(post.date);
     const cats = [...(post.categories || [])];
     const filterKey = post.featured ? `featured|${cats.join("|")}` : cats.join("|");
-    const primaryTag = post.featured ? "代表記事" : cats[0] || "記録";
+    const displayTags = [
+      ...(post.featured ? ["代表記事"] : []),
+      ...(cats.length ? cats : ["にすた氏の雑記"]),
+    ];
+    const tagsHtml = displayTags
+      .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+      .join("\n                ");
     const thumbRaw = extractThumbnail(post.contentHtml);
     const thumbSrc = thumbRaw ? thumbRaw.replace(/__ASSETS_PREFIX__/g, "../") : null;
     const postHref = `../blog/${post.slug}`;
@@ -423,7 +430,7 @@ function buildIndexPage(posts) {
             <div>
               <div class="post-row__meta" style="margin-bottom: 6px; padding-top: 0;">
                 <time datetime="${escapeHtml(post.date)}">${escapeHtml(dateDot)}</time>
-                <span class="tag">${escapeHtml(primaryTag)}</span>
+                ${tagsHtml}
               </div>
               <h2 class="post-row__title">
                 <a href="${escapeHtml(postHref)}">${escapeHtml(post.title)}</a>
@@ -613,6 +620,7 @@ function updateHomeFeatured(posts) {
               <div class="post-row__meta" style="margin-bottom: 6px; padding-top: 0;">
                 <time datetime="${escapeHtml(post.date)}">${escapeHtml(dateDot)}</time>
                 <span class="tag">代表記事</span>
+                ${((post.categories || []).length ? post.categories : ["にすた氏の雑記"]).map((c) => `<span class="tag">${escapeHtml(c)}</span>`).join("\n                ")}
               </div>
               <h3 class="post-row__title">
                 <a href="${escapeHtml(href)}">${escapeHtml(post.title)}</a>
@@ -716,7 +724,7 @@ function loadMarkdownPosts() {
       .replace(/[^a-zA-Z0-9_-]/g, "-")
       .toLowerCase();
     const slug = `${yyyy}/${mm}/${slugPart}.html`;
-    const categories = (meta.category || "記録").split(",").map((c) => c.trim()).filter(Boolean);
+    const categories = (meta.category || "にすた氏の雑記").split(/[,、]/).map((c) => c.trim()).filter(Boolean);
     const contentHtml = markdownToHtml(bodyMd);
     const plain = stripTags(contentHtml);
     const excerpt = plain.length > 120 ? plain.slice(0, 120).trim() + "…" : plain;

@@ -408,7 +408,7 @@
               </div>
               <div class="field">
                 <label for="post-category">カテゴリ（カンマ区切り）</label>
-                <input type="text" id="post-category" value="告知" placeholder="告知, モナコイン史">
+                <input type="text" id="post-category" value="にすた氏の雑記" placeholder="にすた氏の雑記, モナコイン関連サービス紹介">
               </div>
             </div>
 
@@ -474,7 +474,7 @@
               <header style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--rule-strong);">
                 <div class="article-meta" style="margin-bottom: 8px;">
                   <span id="preview-date">----.--.--</span>
-                  <span id="preview-category" class="tag">告知</span>
+                  <span id="preview-categories" style="display:inline-flex;flex-wrap:wrap;gap:6px;"><span class="tag">にすた氏の雑記</span></span>
                 </div>
                 <h2 id="preview-title" style="font-size: 1.45rem; margin: 0;">タイトル未入力</h2>
               </header>
@@ -561,7 +561,7 @@
 
       const pTitle = document.getElementById("preview-title");
       const pDate = document.getElementById("preview-date");
-      const pCat = document.getElementById("preview-category");
+      const pCats = document.getElementById("preview-categories");
       const pBody = document.getElementById("preview-body");
 
       const ghRepo = document.getElementById("gh-repo");
@@ -673,7 +673,7 @@
         const title = (elTitle.value || "").trim() || "無題";
         const date = elDate.value || "2027-01-01";
         const time = elTime.value || "00:00";
-        const cat = (elCat.value || "記録").trim();
+        const cat = (elCat.value || "にすた氏の雑記").trim();
         const featured = elFeatured.checked ? "true" : "false";
         const txid = (elTxid.value || "").trim();
         const block = (elBlock.value || "").trim();
@@ -701,7 +701,9 @@
         const pubMs = Date.parse(`${dVal}T${tVal}:00+09:00`);
         const isFuture = !Number.isNaN(pubMs) && pubMs > Date.now();
         pDate.textContent = `${dVal.replace(/-/g, ".")} ${tVal}${isFuture ? " (予約投稿)" : ""}`;
-        pCat.textContent = ((elCat.value || "記録").split(",")[0] || "記録").trim();
+        const rawCats = (elCat.value || "").split(/[,、]/).map((c) => c.trim()).filter(Boolean);
+        const displayCats = rawCats.length ? rawCats : ["にすた氏の雑記"];
+        pCats.innerHTML = displayCats.map((c) => `<span class="tag">${escapeHtml(c)}</span>`).join("");
         pBody.innerHTML = mdToHtml(elBody.value) || "<p>左の入力欄に本文を書くと、ここにプレビューが表示されます。</p>";
         pBody.querySelectorAll("img").forEach((img) => {
           const src = img.getAttribute("src");
