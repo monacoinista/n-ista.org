@@ -856,9 +856,8 @@ code {
    -------------------------------------------------------------------------- */
 .blog-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
   margin-bottom: 28px;
   padding-bottom: 16px;
@@ -894,6 +893,58 @@ code {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-bg);
+}
+
+.filter-archive {
+  margin-top: 2px;
+}
+
+.filter-archive__summary {
+  display: inline-block;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--color-secondary);
+  opacity: 0.85;
+  padding: 2px 0;
+  transition: color var(--transition), opacity var(--transition);
+}
+
+.filter-archive__summary:hover {
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+.filter-pills--archived {
+  margin-top: 10px;
+  gap: 6px;
+}
+
+.filter-pill--archived {
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  border-color: var(--rule-faint);
+  color: var(--color-secondary);
+  opacity: 0.82;
+}
+
+.filter-pill--archived:hover,
+.filter-pill--archived.is-active {
+  opacity: 1;
+}
+
+.article-notice {
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--rule-strong);
+  border-top: 1px solid var(--rule-faint);
+  border-right: 1px solid var(--rule-faint);
+  border-bottom: 1px solid var(--rule-faint);
+  background-color: var(--color-surface);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--color-secondary);
 }
 
 .blog-list {

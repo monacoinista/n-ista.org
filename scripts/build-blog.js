@@ -316,6 +316,8 @@ ${buildHeader(relPrefix, true)}
             <h1 class="article-title">${escapeHtml(post.title)}</h1>
           </header>
 
+          <p class="article-notice">※ 本記事の内容は執筆日（${escapeHtml(dateDot)}）時点の情報です。現在では状況や仕様が変わり、正確でなくなっている可能性があります。</p>
+
           <div class="article-body blogger-body">
             ${bodyHtml}
           </div>
@@ -357,25 +359,48 @@ function buildIndexPage(posts) {
     .sort((a, b) => a.featuredOrder - b.featuredOrder);
   const nonFeaturedPosts = posts.filter((p) => !p.featured);
 
-  // Top categories for filter pills
-  const catCount = new Map();
+  // Cover all categories: keep active/core tags upfront, collapse older/archived tags
+  const ALWAYS_PRIMARY_CATS = new Set(["モナコイン史"]);
+  const ARCHIVED_CATS = new Set(["インフラエンジニアLmonaブログ", "イベント"]);
+  const catStats = new Map();
   for (const p of posts) {
+    const d = String(p.date || "");
     for (const c of p.categories || []) {
-      catCount.set(c, (catCount.get(c) || 0) + 1);
+      const entry = catStats.get(c) || { count: 0, latest: "" };
+      entry.count += 1;
+      if (d > entry.latest) entry.latest = d;
+      catStats.set(c, entry);
     }
   }
-  const topCats = [...catCount.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
-    .map(([name]) => name);
+  const latestYear = Number(String(posts[0]?.date || "2026").slice(0, 4)) || 2026;
+  const cutoffDate = `${latestYear - 2}-01-01`;
+  const sortedCats = [...catStats.entries()].sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], "ja"));
+  const primaryCats = [];
+  const archivedCats = [];
+  for (const [name, info] of sortedCats) {
+    if (!ARCHIVED_CATS.has(name) && (info.latest >= cutoffDate || ALWAYS_PRIMARY_CATS.has(name))) {
+      primaryCats.push(name);
+    } else {
+      archivedCats.push(name);
+    }
+  }
 
   const filterPills = [
     `<button type="button" class="filter-pill is-active" data-filter="all">すべて (${posts.length})</button>`,
     `<button type="button" class="filter-pill" data-filter="featured">代表記事 (${featuredPosts.length})</button>`,
-    ...topCats.map(
-      (c) => `<button type="button" class="filter-pill" data-filter="${escapeHtml(c)}">${escapeHtml(c)} (${catCount.get(c)})</button>`
+    ...primaryCats.map(
+      (c) => `<button type="button" class="filter-pill" data-filter="${escapeHtml(c)}">${escapeHtml(c)} (${catStats.get(c).count})</button>`
     ),
   ].join("\n            ");
+
+  const archivedFilterHtml = archivedCats.length
+    ? `\n          <details class="filter-archive">\n            <summary class="filter-archive__summary">過去の分類・その他のタグ (${archivedCats.length})</summary>\n            <div class="filter-pills filter-pills--archived" role="group" aria-label="過去の分類絞り込み">\n              ${archivedCats
+        .map(
+          (c) =>
+            `<button type="button" class="filter-pill filter-pill--archived" data-filter="${escapeHtml(c)}">${escapeHtml(c)} (${catStats.get(c).count})</button>`
+        )
+        .join("\n              ")}\n            </div>\n          </details>`
+    : "";
 
   function renderRow(post) {
     const dateDot = formatDateDot(post.date);
@@ -460,7 +485,7 @@ ${buildHeader("../", true)}
         </nav>
         <h1 class="page-hero__title">記録ブログ</h1>
         <p class="page-hero__desc">
-          旧 <code>blog.n-ista.org</code> より全 ${posts.length} 件の公開記事を移行・収録しています。常に最新記事が先頭に並びます。
+          旧 <code>blog.n-ista.org</code> の移行記事を含む全 ${posts.length} 件の公開記事を収録しています（常に最新記事が先頭に並びます）。各記事の内容はいずれも執筆日時点の情報であり、サービスの終了や仕様変更などにより、現在では正確でなくなっている可能性があります。
         </p>
       </div>
     </section>
@@ -477,7 +502,7 @@ ${buildHeader("../", true)}
         <div class="blog-toolbar">
           <div class="filter-pills" role="group" aria-label="分類絞り込み">
             ${filterPills}
-          </div>
+          </div>${archivedFilterHtml}
         </div>
 
         <!-- Archival List -->
