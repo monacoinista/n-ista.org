@@ -779,9 +779,14 @@ function main() {
   for (const post of bySlug.values()) {
     const stamp = stamps[post.slug];
     if (!stamp) continue;
+    const currentMemo = `MMS:${post.date}:${computePostHash(post).slice(0, 16)}`;
     if (typeof stamp === "string") {
       if (stamp.trim()) post.txid = stamp.trim();
     } else if (typeof stamp === "object") {
+      const stampMemo = stamp.memo ? String(stamp.memo).trim() : "";
+      if (stampMemo && stampMemo !== currentMemo) {
+        continue; // Content hash changed since stamping -> revert to unstamped
+      }
       if (stamp.txid && String(stamp.txid).trim()) post.txid = String(stamp.txid).trim();
       if (stamp.block && String(stamp.block).trim()) post.block = String(stamp.block).trim();
     }

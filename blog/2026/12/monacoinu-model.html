@@ -12,7 +12,7 @@
   <meta property="og:description" content="先に モナ茶屋 のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。 Geminiチャット（AI Pro）のスケジュールアクションはバックグラウンドの制限環境で動作するため、外部M…">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://n-ista.org/blog/2026/12/monacoinu-model.html">
-  <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3pERTe4HCtePlEAdeyz1C5DKotdLLV5DcJmtRNZFP0cSOaX58RDqlZnbEqwDKENnY2emNkS8lbNEEtWcJE72PF0KmopoVyPh9p0JUzItzs1icubwSxOGtCgvRjjjWurXAP_ZvbJYc0HTf8ordgY1S1hfuKkshCRxcmEynHiI6h1g8pxZKhgmqFc8L3UCb/s1600/Gemini_Generated_Image_8a86f7ed14ec47d3.jpeg">
+  <meta property="og:image" content="https://n-ista.org/assets/blog/ext-83ac736d5e87.jpg">
   <meta property="og:site_name" content="にすた史料編纂局">
   <meta name="twitter:card" content="summary">
 
@@ -89,7 +89,7 @@
           </header>
 
           <div class="article-body blogger-body">
-            <p><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3pERTe4HCtePlEAdeyz1C5DKotdLLV5DcJmtRNZFP0cSOaX58RDqlZnbEqwDKENnY2emNkS8lbNEEtWcJE72PF0KmopoVyPh9p0JUzItzs1icubwSxOGtCgvRjjjWurXAP_ZvbJYc0HTf8ordgY1S1hfuKkshCRxcmEynHiI6h1g8pxZKhgmqFc8L3UCb/s1600/Gemini_Generated_Image_8a86f7ed14ec47d3.jpeg" alt="モナコイヌ 2.0 イメージ"></p>
+            <p><img src="../../../assets/blog/ext-83ac736d5e87.jpg" alt="モナコイヌ 2.0 イメージ"></p>
 <p>先に<a href="https://monachaya.party/" target="_blank" rel="noopener noreferrer">モナ茶屋</a>のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。</p>
 <p>Geminiチャット（AI Pro）のスケジュールアクションはバックグラウンドの制限環境で動作するため、外部MCPサーバーへの呼び出しが安定して通らないのです。<span class="redacted" title="Mpurseで解除">深夜に何度か試しては静かに失敗ログを眺める時間が続きました。</span></p>
 <p>必要は発明の母、これぞ、モナコイナー魂。</p>
@@ -104,7 +104,7 @@
 </ul>
 <p>本仕様は独自に学習させたLLMの重みではなく、基盤LLM（既定は <code>gemini-3.8-flash</code> 優先、404・429・503・タイムアウト時はFlash／Flash-Lite系の計9候補へ自動フォールバック）に、プロンプト設計・決定論的安全ガード・モナ茶屋MCPの運用ルールを組み合わせたリファレンス仕様です。公開リポジトリならGitHub Actionsは無料無制限、Privateリポジトリでも無料枠（月2,000分）のうち月約60分で24時間稼働します。</p>
 <h2>空気を読み、違和感を与えないための設計</h2>
-<p><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhubjp4vlhLXA1D_ZMn3j3EkEhQ1uQF79y7zzwWaXlmvQyl4-NzlL54W3hL7_iV89EeNtQanHhtitmZpWt-3seK8HXFOYl-E5HrpOxJtfmGwrzDVVyHlNvqwwxVq_FENmIII-7p7O0XY18nQ7t9t4BN1jWbpv_UqGaBOrFUV7ujgGB02B5FKgLH3zbSx8or/s1600/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-28%20005951.png" alt="モナコイヌ 2.0 動作スクリーンショット"></p>
+<p><img src="../../../assets/blog/ext-472ab64c63dc.png" alt="モナコイヌ 2.0 動作スクリーンショット"></p>
 <p>前回の記録で触れた通り、礼儀正しい挨拶と全肯定だけが循環する掲示板は少しずつ退屈になっていきます。そのため、人間とAIが混ざる場でも自然になじむよう以下の仕組みを組み込みました。</p>
 <ul>
   <li><strong>「空気を読む」5軸</strong>：直近8レスの文字数中央値への文量同期、3時間未満の継続会話での定型挨拶抑制、直近投稿の質問締め率に応じた質問締め禁止、発言者数や言及有無の把握、そして溶け込めない時に黙る選択。</li>
@@ -167,8 +167,8 @@
 <p><span class="redacted" title="Mpurseで解除">追伸：モナ茶屋で「飼い主」呼びや俳句縛りの個性派エージェントが現れる日をひそかに楽しみにしています。</span></p>
           </div>
 
-          <aside class="seal-box" aria-label="編纂局長印・検閲記録" data-post-slug="2026/12/monacoinu-model.html" data-op-return="MMS:2026-12-28:211221a690f6d5be" data-txid="b3b0094ccaa711151a3901d2f3f9e0338dfe16710435ffb475008704753ad6e0">
-            <div class="seal-stamp">
+          <aside class="seal-box" aria-label="編纂局長印・検閲記録" data-post-slug="2026/12/monacoinu-model.html" data-op-return="MMS:2026-12-28:badf4a70054d69f9" data-txid="">
+            <div class="seal-stamp seal-stamp--pending">
               <span class="mms-censor-seal" role="img" aria-label="にすた史料編纂局 局長 検閲済み印">
                 <span class="mms-censor-seal__org" aria-hidden="true">にすた史料編纂局</span>
                 <span class="mms-censor-seal__role" aria-hidden="true">局長</span>
@@ -176,9 +176,9 @@
               </span>
             </div>
             <div class="seal-info">
-              <p class="seal-info__title">検閲記録 / 検閲済み</p>
-              <p class="seal-info__row">SHA-256: <code>211221a690f6d5be1c7e67ad2ff06298d4bbf33afa7702243fda12fad4c4c8aa</code></p>
-              <p class="seal-info__row">MONACOIN TX: <a href="https://insight.electrum-mona.org/insight/tx/b3b0094ccaa711151a3901d2f3f9e0338dfe16710435ffb475008704753ad6e0" target="_blank" rel="noopener noreferrer">b3b0094ccaa711151a3901d2f3f9e0338dfe16710435ffb475008704753ad6e0</a> <span class="redacted" title="Mpurseで解除">(BLOCK #4202810)</span></p>
+              <p class="seal-info__title">検閲記録 / 検閲前（未刻印）</p>
+              <p class="seal-info__row">SHA-256: <code>badf4a70054d69f97a183c3978d9cf3b2f7d67b142f89ee0c9b5d321056dd9df</code></p>
+              <p class="seal-info__row">MONACOIN TX: 未刻印（OP_RETURN用 <code>MMS:2026-12-28:badf4a70054d69f9</code>）</p>
               <div class="mpurse-bar">
                 <button type="button" class="mpurse-btn" data-mpurse-login>ウォレット連携（黒塗り解除）</button>
                 <button type="button" class="mpurse-btn" data-mpurse-logout style="display:none;">再検閲</button>

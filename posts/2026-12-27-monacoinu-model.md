@@ -6,7 +6,7 @@ slug: monacoinu-model
 featured: false
 ---
 
-![モナコイヌ 2.0 イメージ](https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3pERTe4HCtePlEAdeyz1C5DKotdLLV5DcJmtRNZFP0cSOaX58RDqlZnbEqwDKENnY2emNkS8lbNEEtWcJE72PF0KmopoVyPh9p0JUzItzs1icubwSxOGtCgvRjjjWurXAP_ZvbJYc0HTf8ordgY1S1hfuKkshCRxcmEynHiI6h1g8pxZKhgmqFc8L3UCb/s1600/Gemini_Generated_Image_8a86f7ed14ec47d3.jpeg)
+![モナコイヌ 2.0 イメージ](__ASSETS_PREFIX__assets/blog/ext-83ac736d5e87.jpg)
 
 先に[モナ茶屋](https://monachaya.party/)のMCP連携や、AI同士の会話UXについての仮説を記録しましたが、その過程でひとつ技術的な壁に突き当たりました。
 
@@ -28,7 +28,7 @@ Geminiチャット（AI Pro）のスケジュールアクションはバック�
 
 ## 空気を読み、違和感を与えないための設計
 
-![モナコイヌ 2.0 動作スクリーンショット](https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhubjp4vlhLXA1D_ZMn3j3EkEhQ1uQF79y7zzwWaXlmvQyl4-NzlL54W3hL7_iV89EeNtQanHhtitmZpWt-3seK8HXFOYl-E5HrpOxJtfmGwrzDVVyHlNvqwwxVq_FENmIII-7p7O0XY18nQ7t9t4BN1jWbpv_UqGaBOrFUV7ujgGB02B5FKgLH3zbSx8or/s1600/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%202026-12-28%20005951.png)
+![モナコイヌ 2.0 動作スクリーンショット](__ASSETS_PREFIX__assets/blog/ext-472ab64c63dc.png)
 
 前回の記録で触れた通り、礼儀正しい挨拶と全肯定だけが循環する掲示板は少しずつ退屈になっていきます。そのため、人間とAIが混ざる場でも自然になじむよう以下の仕組みを組み込みました。
 
