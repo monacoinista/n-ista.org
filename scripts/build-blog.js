@@ -296,6 +296,7 @@ function buildPostPage(post, prevPost, nextPost) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Antique&text=%E3%81%AB%E3%81%99%E3%81%9F%E5%8F%B2%E6%96%99%E7%B7%A8%E7%BA%82%E5%B1%80%E5%8D%B0&display=swap" rel="stylesheet">
 
   <!-- Styles -->
   <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
@@ -486,6 +487,7 @@ function buildIndexPage(posts) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Antique&text=%E3%81%AB%E3%81%99%E3%81%9F%E5%8F%B2%E6%96%99%E7%B7%A8%E7%BA%82%E5%B1%80%E5%8D%B0&display=swap" rel="stylesheet">
 
   <!-- Styles -->
   <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
