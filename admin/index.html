@@ -120,6 +120,27 @@
       margin: 8px 0 0;
       line-height: 1.5;
     }
+    .img-upload-status {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      margin: 8px 0 0;
+      line-height: 1.5;
+      color: var(--color-primary);
+      word-break: break-all;
+    }
+    .img-upload-status:empty {
+      display: none;
+    }
+    .img-upload-status.is-error {
+      color: #9b1c1c;
+      font-weight: 500;
+    }
+    .img-upload-status a {
+      color: inherit;
+      text-decoration: underline;
+      margin-left: 6px;
+      cursor: pointer;
+    }
     .img-upload-list {
       display: flex;
       flex-direction: column;
@@ -402,7 +423,8 @@
                 <button type="button" id="btn-upload-img" class="btn btn--outline btn--sm">画像を選んでアップロード</button>
                 <input type="file" id="img-upload-input" accept="image/*" multiple hidden>
               </div>
-              <p class="img-upload-hint">画像をドラッグ＆ドロップでも追加できます。アップロード後に各画像のタグをクリックするとコピーできます。</p>
+              <p class="img-upload-hint">画像をドラッグ＆ドロップでも追加できます。ファイル名は自動で「日付-スラッグ-ハッシュ」形式へ統一され、JPG/PNG/WebP の EXIF（位置情報等）も自動削除されます。</p>
+              <p id="img-upload-status" class="img-upload-status" role="status" aria-live="polite"></p>
               <div id="uploaded-img-list" class="img-upload-list" aria-live="polite"></div>
             </div>
 
@@ -550,9 +572,11 @@
       const elImgInput = document.getElementById("img-upload-input");
       const btnUploadImg = document.getElementById("btn-upload-img");
       const elImgList = document.getElementById("uploaded-img-list");
+      const elImgStatus = document.getElementById("img-upload-status");
 
       const uploadedPreviewMap = new Map();
       const uploadedImages = [];
+      let imageSeqCounter = 0;
 
       // Default date = today, time = current hour
       const now = new Date();
@@ -729,55 +753,135 @@
       /* ------------------------------------------------------------------
          Image Upload to GitHub (assets/blog/) & Click-to-Copy Tags
          ------------------------------------------------------------------ */
-      function fileToBase64(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const result = String(reader.result || "");
-            const comma = result.indexOf(",");
-            if (comma === -1) {
-              reject(new Error("画像データの変換に失敗しました"));
-              return;
-            }
-            resolve(result.slice(comma + 1));
-          };
-          reader.onerror = () => reject(reader.error || new Error("ファイルの読み込みに失敗しました"));
-          reader.readAsDataURL(file);
-        });
+      function setImgStatus(msg, isError = false, showGhLink = false) {
+        setStatus(msg);
+        if (!elImgStatus) return;
+        elImgStatus.classList.toggle("is-error", Boolean(isError));
+        elImgStatus.textContent = msg;
+        if (showGhLink) {
+          const link = document.createElement("a");
+          link.href = "#gh-repo";
+          link.textContent = "GitHub設定へ移動";
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const target = !ghRepo.value.trim() || !ghRepo.value.includes("/") ? ghRepo : ghToken;
+            ghRepo.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => target.focus(), 200);
+          });
+          elImgStatus.appendChild(link);
+        }
       }
 
-      function buildImageFileName(file, index) {
-        const d = elDate.value || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-        const rawName = String(file.name || "");
+      function arrayBufferToBase64(buf) {
+        const bytes = new Uint8Array(buf);
+        const chunkSize = 0x8000;
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function normalizeImageMeta(file) {
+        const rawName = String((file && file.name) || "");
         const dotIdx = rawName.lastIndexOf(".");
         let ext = dotIdx !== -1 ? rawName.slice(dotIdx + 1).toLowerCase() : "";
-        if (!/^(jpg|jpeg|png|webp|gif)$/.test(ext)) {
-          const mimeMap = {
-            "image/jpeg": "jpg",
-            "image/png": "png",
-            "image/webp": "webp",
-            "image/gif": "gif",
-          };
-          ext = mimeMap[file.type] || "png";
+        const mimeMap = {
+          "image/jpeg": "jpg",
+          "image/jpg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+          "image/gif": "gif",
+        };
+        if (ext === "jpeg") ext = "jpg";
+        if (!/^(jpg|png|webp|gif)$/.test(ext)) {
+          ext = mimeMap[(file && file.type) || ""] || "png";
         }
-        const rawStem = dotIdx !== -1 ? rawName.slice(0, dotIdx) : rawName;
-        const stem = rawStem
+        const outMimeMap = {
+          jpg: "image/jpeg",
+          png: "image/png",
+          webp: "image/webp",
+          gif: "image/gif",
+        };
+        return { ext, outMime: outMimeMap[ext] || "image/png" };
+      }
+
+      async function stripImageMetadata(file, outMime) {
+        if (outMime === "image/gif" || !document.createElement) {
+          return { blob: file, stripped: false };
+        }
+        let bitmap = null;
+        let objectUrl = "";
+        try {
+          let source = null;
+          let width = 0;
+          let height = 0;
+          if (typeof createImageBitmap === "function") {
+            bitmap = await createImageBitmap(file);
+            source = bitmap;
+            width = bitmap.width;
+            height = bitmap.height;
+          } else {
+            objectUrl = URL.createObjectURL(file);
+            const img = await new Promise((resolve, reject) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.onerror = () => reject(new Error("画像の読み込みに失敗しました"));
+              el.src = objectUrl;
+            });
+            source = img;
+            width = img.naturalWidth || img.width;
+            height = img.naturalHeight || img.height;
+          }
+          if (!width || !height) return { blob: file, stripped: false };
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return { blob: file, stripped: false };
+          ctx.drawImage(source, 0, 0, width, height);
+          const quality = outMime === "image/png" ? undefined : 0.92;
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, outMime, quality));
+          if (!blob) return { blob: file, stripped: false };
+          return { blob, stripped: true };
+        } catch (_err) {
+          return { blob: file, stripped: false };
+        } finally {
+          if (bitmap && typeof bitmap.close === "function") {
+            try { bitmap.close(); } catch (_err) {}
+          }
+          if (objectUrl) {
+            try { URL.revokeObjectURL(objectUrl); } catch (_err) {}
+          }
+        }
+      }
+
+      async function sha256ShortHex(buf, len = 8) {
+        if (window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function") {
+          try {
+            const digest = await crypto.subtle.digest("SHA-256", buf);
+            return [...new Uint8Array(digest)]
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("")
+              .slice(0, len);
+          } catch (_err) {}
+        }
+        return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`.slice(0, len);
+      }
+
+      function buildUnifiedImageFileName(ext, hash8) {
+        const d = elDate.value || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const slugPart = (elSlug.value || "")
+          .trim()
           .toLowerCase()
           .replace(/[^a-z0-9_-]+/g, "-")
           .replace(/^-+|-+$/g, "")
-          .slice(0, 28) || "img";
-        const t = new Date();
-        const stamp = `${String(t.getHours()).padStart(2, "0")}${String(t.getMinutes()).padStart(2, "0")}${String(t.getSeconds()).padStart(2, "0")}${index}`;
-        return `${d}-${stamp}-${stem}.${ext}`;
+          .slice(0, 32) || "img";
+        return `${d}-${slugPart}-${hash8}.${ext}`;
       }
 
-      function buildAltText(file) {
-        const rawName = String(file.name || "");
-        const dotIdx = rawName.lastIndexOf(".");
-        const stem = (dotIdx !== -1 ? rawName.slice(0, dotIdx) : rawName)
-          .replace(/[\[\]\r\n]+/g, " ")
-          .trim();
-        return stem || "画像";
+      function buildAltText(seqNum) {
+        return `画像 ${seqNum}`;
       }
 
       function insertTextAtCursor(textarea, text) {
@@ -800,7 +904,7 @@
       async function copyImageTag(tag, feedbackBtn) {
         try {
           await navigator.clipboard.writeText(tag);
-          setStatus(`画像タグをコピーしました: ${tag}`);
+          setImgStatus(`画像タグをコピーしました: ${tag}`);
           if (feedbackBtn) {
             const orig = feedbackBtn.dataset.origLabel || feedbackBtn.textContent;
             feedbackBtn.dataset.origLabel = orig;
@@ -811,7 +915,7 @@
             }, 1500);
           }
         } catch {
-          setStatus("コピーに失敗しました");
+          setImgStatus("コピーに失敗しました", true);
         }
       }
 
@@ -854,8 +958,16 @@
           insertBtn.dataset.imgInsert = String(i);
           insertBtn.textContent = "本文に挿入";
 
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn btn--outline btn--sm";
+          deleteBtn.style.cssText = "padding: 2px 8px; font-size: 0.7rem;";
+          deleteBtn.dataset.imgDelete = String(i);
+          deleteBtn.textContent = "削除";
+
           actions.appendChild(copyBtn);
           actions.appendChild(insertBtn);
+          actions.appendChild(deleteBtn);
           meta.appendChild(tagBtn);
           meta.appendChild(actions);
           row.appendChild(thumb);
@@ -869,7 +981,7 @@
         const branch = ghBranch.value.trim() || "main";
         const token = ghToken.value.trim();
         if (!repo || !repo.includes("/") || !token) {
-          setStatus("下の「GitHub 直接投稿設定」でリポジトリと PAT を入力してください");
+          setImgStatus("下の「GitHub 直接投稿設定」でリポジトリと PAT を入力してください", true, true);
           elImgInput.value = "";
           return;
         }
@@ -877,7 +989,7 @@
           (f) => f && ((f.type && f.type.startsWith("image/")) || /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name || ""))
         );
         if (!files.length) {
-          setStatus("画像ファイル（PNG / JPG / WebP / GIF）を選択してください");
+          setImgStatus("画像ファイル（PNG / JPG / WebP / GIF）を選択してください", true);
           elImgInput.value = "";
           return;
         }
@@ -887,19 +999,30 @@
         btnUploadImg.disabled = true;
         btnUploadImg.textContent = "アップロード中...";
         let uploadedCount = 0;
+        let strippedAny = false;
 
         try {
           for (let i = 0; i < files.length; i++) {
             const file = files[i];
             if (file.size > MAX_BYTES) {
-              setStatus(`スキップ: ${file.name} は 10MB を超えています`);
+              setImgStatus(`スキップ: ${file.name} は 10MB を超えています`, true);
               continue;
             }
-            const fname = buildImageFileName(file, i);
-            const alt = buildAltText(file);
-            setStatus(`画像アップロード中 (${i + 1}/${files.length}): ${fname}`);
+            const { ext, outMime } = normalizeImageMeta(file);
+            setImgStatus(`画像処理中 (${i + 1}/${files.length}): リネーム・メタデータ確認中...`);
             try {
-              const b64 = await fileToBase64(file);
+              const { blob: sanitizedBlob, stripped } = await stripImageMetadata(file, outMime);
+              if (stripped) strippedAny = true;
+              const buf = await sanitizedBlob.arrayBuffer();
+              const hash8 = await sha256ShortHex(buf, 8);
+              const fname = buildUnifiedImageFileName(ext, hash8);
+              if (uploadedImages.some((x) => x.fname === fname)) {
+                setImgStatus(`すでにアップロード済みの画像です: ${fname}`, true);
+                continue;
+              }
+              const alt = buildAltText(imageSeqCounter + 1);
+              setImgStatus(`画像アップロード中 (${i + 1}/${files.length}): ${fname}`);
+              const b64 = arrayBufferToBase64(buf);
               const res = await fetch(`https://api.github.com/repos/${repo}/contents/assets/blog/${encodeURIComponent(fname)}`, {
                 method: "PUT",
                 headers: {
@@ -913,30 +1036,118 @@
                   branch,
                 }),
               });
-              if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                setStatus(`画像アップロードエラー (${res.status}): ${err.message || fname}`);
+              if (res.status === 422) {
+                setImgStatus(`同じ画像がすでに GitHub 上に存在します: ${fname}`, true);
                 continue;
               }
-              const localUrl = URL.createObjectURL(file);
+              if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                setImgStatus(`画像アップロードエラー (${res.status}): ${err.message || fname}`, true);
+                continue;
+              }
+              const putData = await res.json().catch(() => ({}));
+              const sha = (putData && putData.content && putData.content.sha) || "";
+              imageSeqCounter += 1;
+              const localUrl = URL.createObjectURL(sanitizedBlob);
               const publicUrl = `https://n-ista.org/assets/blog/${fname}`;
               const tag = `![${alt}](${publicUrl})`;
               uploadedPreviewMap.set(publicUrl, localUrl);
-              uploadedImages.push({ fname, alt, publicUrl, localUrl, tag });
+              uploadedImages.push({ fname, alt, publicUrl, localUrl, tag, sha });
               uploadedCount++;
               renderUploadedImages();
               updatePreview();
             } catch (err) {
-              setStatus(`画像アップロード通信エラー (${file.name}): ${err.message}`);
+              setImgStatus(`画像アップロード通信エラー (${file.name}): ${err.message}`, true);
             }
           }
           if (uploadedCount > 0) {
-            setStatus(`${uploadedCount}件の画像をアップロードしました。タグをクリックしてコピーできます。`);
+            const note = strippedAny ? "リネーム・EXIF削除済み" : "リネーム済み";
+            setImgStatus(`${uploadedCount}件の画像をアップロードしました（${note}）。タグをクリックしてコピーできます。`);
           }
         } finally {
           btnUploadImg.disabled = false;
           btnUploadImg.textContent = origLabel;
           elImgInput.value = "";
+        }
+      }
+
+      async function deleteUploadedImage(index, btn) {
+        const item = uploadedImages[index];
+        if (!item) return;
+        const repo = ghRepo.value.trim();
+        const branch = ghBranch.value.trim() || "main";
+        const token = ghToken.value.trim();
+        if (!repo || !repo.includes("/") || !token) {
+          setImgStatus("下の「GitHub 直接投稿設定」でリポジトリと PAT を入力してください", true, true);
+          return;
+        }
+        if (!window.confirm(`GitHub (assets/blog/${item.fname}) からこの画像を削除しますか？`)) {
+          return;
+        }
+
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json",
+        };
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/assets/blog/${encodeURIComponent(item.fname)}`;
+
+        btn.disabled = true;
+        btn.textContent = "削除中...";
+        setImgStatus(`画像を削除中: ${item.fname}`);
+        try {
+          let sha = item.sha || "";
+          let alreadyMissing = false;
+          if (!sha) {
+            const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+            if (getRes.status === 404) {
+              alreadyMissing = true;
+            } else if (!getRes.ok) {
+              const err = await getRes.json().catch(() => ({}));
+              setImgStatus(`画像情報取得エラー (${getRes.status}): ${err.message || item.fname}`, true);
+              return;
+            } else {
+              const meta = await getRes.json().catch(() => ({}));
+              sha = (meta && meta.sha) || "";
+              if (!sha) {
+                setImgStatus(`画像の SHA を取得できませんでした: ${item.fname}`, true);
+                return;
+              }
+            }
+          }
+
+          if (!alreadyMissing) {
+            const delRes = await fetch(apiUrl, {
+              method: "DELETE",
+              headers,
+              body: JSON.stringify({
+                message: `Delete blog image: ${item.fname}`,
+                sha,
+                branch,
+              }),
+            });
+            if (!delRes.ok && delRes.status !== 404) {
+              const err = await delRes.json().catch(() => ({}));
+              setImgStatus(`画像削除エラー (${delRes.status}): ${err.message || item.fname}`, true);
+              return;
+            }
+          }
+
+          const curIdx = uploadedImages.indexOf(item);
+          if (curIdx >= 0) uploadedImages.splice(curIdx, 1);
+          uploadedPreviewMap.delete(item.publicUrl);
+          try { URL.revokeObjectURL(item.localUrl); } catch (_err) {}
+          if (elBody.value.includes(item.tag)) {
+            elBody.value = elBody.value.split(item.tag).join("").replace(/\n{3,}/g, "\n\n");
+          }
+          renderUploadedImages();
+          updatePreview();
+          setImgStatus(`画像を削除しました: ${item.fname}`);
+        } catch (err) {
+          setImgStatus(`画像削除通信エラー (${item.fname}): ${err.message}`, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "削除";
         }
       }
 
@@ -980,8 +1191,13 @@
           const item = uploadedImages[Number(insertBtn.dataset.imgInsert)];
           if (item) {
             insertTextAtCursor(elBody, item.tag);
-            setStatus(`本文に画像タグを挿入しました: ${item.fname}`);
+            setImgStatus(`本文に画像タグを挿入しました: ${item.fname}`);
           }
+          return;
+        }
+        const deleteBtn = e.target.closest("[data-img-delete]");
+        if (deleteBtn) {
+          deleteUploadedImage(Number(deleteBtn.dataset.imgDelete), deleteBtn);
         }
       });
 
