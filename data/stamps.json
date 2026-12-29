@@ -64,5 +64,11 @@
     "memo": "MMS:2026-12-23:315a25eb32ed9385",
     "stampedAt": "2026-12-29T17:02:26.943Z",
     "block": "4202811"
+  },
+  "2026/12/monatimes-update-broadsheet.html": {
+    "txid": "1b2aab0691fd488451d862c767f9e448090944d6dbe34a43632aec87d0536ad5",
+    "memo": "MMS:2026-12-21:89669ec78b9d0ae5",
+    "stampedAt": "2026-12-29T17:02:39.818Z",
+    "block": "4202811"
   }
 }
