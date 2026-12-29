@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>史料不開示決定通知書 (404) | にすた史料編纂局</title>
+  <meta name="description" content="請求された史料は当編纂局において保有していないため不開示と決定しました（HTTP 404）。">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/assets/mms-logo.png">
+
+  <!-- Google Fonts: Shippori Mincho / Noto Sans JP / IBM Plex Mono / Zen Antique (9-char seal subset) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Antique&text=%E3%81%AB%E3%81%99%E3%81%9F%E5%8F%B2%E6%96%99%E7%B7%A8%E7%BA%82%E5%B1%80%E5%8D%B0&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
+  <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    .notice-404-section {
+      padding: 56px 0 84px;
+    }
+
+    .notice-404 {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 44px 48px 48px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--rule-strong);
+      box-shadow: inset 0 0 0 4px var(--color-bg), inset 0 0 0 5px var(--rule-light);
+      font-family: var(--font-serif);
+      color: var(--color-primary);
+    }
+
+    .notice-404__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .notice-404__recipient {
+      margin: 26px 0 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .notice-404__issuer-wrap {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .notice-404__meta {
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .notice-404__docno {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--color-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .notice-404__issuer {
+      margin: 4px 0 0;
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    /* CSS 3x3 Square Seal (Zen Antique / Ink Black) */
+    .mms-kakuin {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+      width: 60px;
+      height: 60px;
+      padding: 3px;
+      border: 2px solid var(--color-primary);
+      color: var(--color-primary);
+      font-family: "Zen Antique", var(--font-serif);
+      font-weight: 400;
+      font-size: 14.5px;
+      line-height: 1;
+      opacity: 0.9;
+      user-select: none;
+      flex-shrink: 0;
+      transform: rotate(-1.5deg);
+    }
+
+    .notice-404__header {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .notice-404__title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.35rem, 3vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      line-height: 1.4;
+      color: var(--color-primary);
+    }
+
+    .notice-404__code {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      color: var(--color-accent);
+    }
+
+    .notice-404__preamble {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.95;
+      color: var(--color-secondary);
+      text-indent: 1em;
+    }
+
+    .notice-404__ki {
+      margin: 22px 0 18px;
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.65em;
+      text-indent: 0.65em;
+      color: var(--color-primary);
+    }
+
+    .notice-404__list {
+      margin: 0;
+      padding: 0;
+    }
+
+    .notice-404__item + .notice-404__item {
+      margin-top: 22px;
+    }
+
+    .notice-404__list dt {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .notice-404__list dd {
+      margin: 8px 0 0;
+      padding-left: 1.25em;
+      font-size: 0.94rem;
+      line-height: 1.95;
+      color: var(--color-secondary);
+    }
+
+    .notice-404__path {
+      display: block;
+      padding: 10px 14px;
+      background-color: var(--color-bg);
+      border: 1px solid var(--rule-light);
+      border-left: 2px solid var(--color-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--color-primary);
+      word-break: break-all;
+    }
+
+    .notice-404__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-family: var(--font-sans);
+    }
+
+    .notice-404__note {
+      margin: 14px 0 0;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: var(--color-accent);
+    }
+
+    @media (max-width: 640px) {
+      .notice-404-section {
+        padding: 32px 0 60px;
+      }
+
+      .notice-404 {
+        padding: 28px 20px 32px;
+      }
+
+      .notice-404__top {
+        flex-direction: column-reverse;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .notice-404__recipient {
+        margin-top: 0;
+      }
+
+      .notice-404__title {
+        letter-spacing: 0.14em;
+      }
+
+      .notice-404__list dd {
+        padding-left: 0.6em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mms-kakuin {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="site-brand">
+        <img src="/assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <span class="site-brand__labels">
+          <span class="site-brand__ja">にすた史料編纂局</span>
+          <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+        <a href="/index.html" class="site-nav__link">概要</a>
+        <a href="/blog/index.html" class="site-nav__link">記録ブログ</a>
+        <a href="/monameshi/index.html" class="site-nav__link">連載小説</a>
+        <a href="https://portal.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">日刊情報紙</a>
+        <a href="/team/index.html" class="site-nav__link">局員・関係</a>
+        <a href="/policy/index.html" class="site-nav__link">方針・規程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="notice-404-section">
+      <div class="container">
+        <article class="notice-404" aria-labelledby="notice-404-heading">
+          <div class="notice-404__top">
+            <p class="notice-404__recipient">閲覧申請者　様</p>
+
+            <div class="notice-404__issuer-wrap">
+              <div class="notice-404__meta">
+                <p class="notice-404__docno">編纂第 404 号 ／ <span id="notice-date">令和9年1月1日</span></p>
+                <p class="notice-404__issuer">にすた史料編纂局長</p>
+              </div>
+              <span class="mms-kakuin" role="img" aria-label="にすた史料編纂局印">
+                <span aria-hidden="true">纂</span><span aria-hidden="true">史</span><span aria-hidden="true">に</span>
+                <span aria-hidden="true">局</span><span aria-hidden="true">料</span><span aria-hidden="true">す</span>
+                <span aria-hidden="true">印</span><span aria-hidden="true">編</span><span aria-hidden="true">た</span>
+              </span>
+            </div>
+          </div>
+
+          <header class="notice-404__header">
+            <h1 id="notice-404-heading" class="notice-404__title">史料不開示決定通知書</h1>
+            <p class="notice-404__code">HTTP 404 — RECORD NOT FOUND</p>
+          </header>
+
+          <p class="notice-404__preamble">
+            本日付けで請求のあった史料の閲覧について、当編纂局文書管理規程（HTTP 404）の規定に基づき、下記のとおり開示しないことと決定しましたので通知します。
+          </p>
+
+          <p class="notice-404__ki" aria-hidden="true">記</p>
+
+          <dl class="notice-404__list">
+            <div class="notice-404__item">
+              <dt>1. 不開示決定した史料の名称</dt>
+              <dd>
+                <code id="notice-path" class="notice-404__path">/</code>
+              </dd>
+            </div>
+
+            <div class="notice-404__item">
+              <dt>2. 不開示とした理由</dt>
+              <dd>
+                閲覧請求に係る史料について、作成若しくは取得をしておらず、又は令和9年1月1日付けの局舎改定に伴い移管・整理されたため、当該区画において保有していないため。
+                <span class="redacted" title="ウォレット連携で解除">なお、旧「秘密結社にすた」名義の段ボール箱に紛れ込んでいる可能性は否定できません。</span>
+              </dd>
+            </div>
+
+            <div class="notice-404__item">
+              <dt>3. 教示（他の史料の閲覧方法）</dt>
+              <dd>
+                <p style="margin: 0;">公開中の記録・連載・姉妹紙については、以下の正規窓口より閲覧できます。</p>
+                <div class="notice-404__actions">
+                  <a href="/index.html" class="btn btn--primary btn--sm">トップページ（概要）</a>
+                  <a href="/blog/index.html" class="btn btn--outline btn--sm">記録ブログ一覧</a>
+                  <a href="/monameshi/index.html" class="btn btn--outline btn--sm">もなめし年代記</a>
+                  <a href="https://portal.n-ista.org/" class="btn btn--outline btn--sm" target="_blank" rel="noopener noreferrer">モナタイムズ ↗</a>
+                </div>
+                <p class="notice-404__note">
+                  ※ 旧ブログ（blog.n-ista.org）からの記事は <code>/blog/YYYY/MM/〜.html</code> へ移管されています。URL に誤りがないかご確認のうえ、記録ブログ一覧よりお探しください。
+                </p>
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="/assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark brand-mark--footer" width="36" height="36">
+          <div>
+            <p class="footer-brand__title">にすた史料編纂局</p>
+            <p class="footer-brand__en">Monacoin-ista Memorial Seeker (MMS)</p>
+            <p class="footer-brand__desc">モナコイン周辺の記録・資料・系譜を整理し、後世へ引き継ぐための静的アーカイブ。</p>
+            <p class="footer-brand__motto" lang="en">A truly small coin is about to enter its age of enlightenment.</p>
+          </div>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <a href="/index.html">概要</a>
+          <a href="/blog/index.html">記録ブログ</a>
+          <a href="/team/index.html">局員・関係</a>
+          <a href="/policy/index.html">方針・規程</a>
+          <a href="/classified/index.html">機密史料</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2013–2026 にすた史料編纂局 / Monacoin-ista Memorial Seeker (MMS)</span>
+        <span>n-ista.org</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var dateEl = document.getElementById("notice-date");
+      if (dateEl) {
+        var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        var y = jst.getUTCFullYear();
+        var m = jst.getUTCMonth() + 1;
+        var d = jst.getUTCDate();
+        var reiwa = y - 2018;
+        if (reiwa >= 2) {
+          dateEl.textContent = "令和" + reiwa + "年" + m + "月" + d + "日";
+        } else if (reiwa === 1) {
+          dateEl.textContent = "令和元年" + m + "月" + d + "日";
+        } else {
+          dateEl.textContent = y + "年" + m + "月" + d + "日";
+        }
+      }
+
+      var pathEl = document.getElementById("notice-path");
+      if (pathEl) {
+        var raw = (window.location.pathname || "/") + (window.location.search || "");
+        try {
+          pathEl.textContent = decodeURIComponent(raw);
+        } catch (_err) {
+          pathEl.textContent = raw;
+        }
+      }
+    })();
+  </script>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>
