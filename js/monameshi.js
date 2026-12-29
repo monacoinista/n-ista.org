@@ -1,11 +1,13 @@
 /**
  * もなめし年代記 アーカイブ (/monameshi/) 動的リーダー & 本編取得スクリプト
- * - GAS_API_URL (?action=monameshi_story) から最新話ティーザー・本編・もなとーく公開アーカイブを取得
- * - ウォレット連携済み (mms_wallet Cookie / sessionStorage) の場合のみ最新話本編を表示
+ * - data/monameshi-public.json の公開済みエピソードはログイン不要でそのまま閲覧可能
+ * - GAS_API_URL (?action=monameshi_story) から最新話ティーザー・先読み本編・公開状態判定を取得
+ * - ウォレット連携済み (mms_wallet Cookie / sessionStorage) の場合、未公開の最新話を「先読み」として解放
  */
 (function () {
   const GAS_API_URL =
     "https://script.google.com/macros/s/AKfycbz3mA7vy5xVjY6789870DnpZhR0-IfaOujjy19RN7fzN3JYSYLB_65zSuY9Gy68P-iHOg/exec";
+  const PUBLIC_STORIES_URL = "../data/monameshi-public.json";
 
   const elRoot = document.getElementById("monameshi-story-root");
   if (!elRoot) return;
@@ -41,104 +43,207 @@
       .join("\n");
   }
 
-  function renderArchiveLinks(list) {
-    if (!Array.isArray(list) || !list.length) return "";
-    const items = list
-      .map(
-        (it) =>
-          `<li><a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">${escapeHtml(it.title)}</a> <span class="mono" style="font-size:0.74rem;color:var(--color-accent);">(${escapeHtml(it.ep || "もなとーく")})</span></li>`
-      )
-      .join("\n");
-    return `<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--rule-light);">
-      <p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:0 0 8px;">公開済みアーカイブ（ログイン不要・もなとーく）</p>
-      <ul style="margin:0;padding-left:1.3em;line-height:1.9;">${items}</ul>
-    </div>`;
+  function isEpisodeInArchive(item, archiveList, publicList) {
+    if (!item) return false;
+    if (item.isPublic) return true;
+    if (item.archiveUrl) return true;
+    const itemId = String(item.id || "").trim();
+    const itemEp = String(item.ep || "").trim();
+    const itemTitle = String(item.title || "").trim();
+    if (Array.isArray(publicList)) {
+      for (const p of publicList) {
+        if (!p) continue;
+        if (itemId && p.id === itemId) return true;
+        if (itemEp && p.ep === itemEp) return true;
+        if (itemTitle && p.title === itemTitle) return true;
+      }
+    }
+    if (Array.isArray(archiveList)) {
+      for (const a of archiveList) {
+        const at = String((a && a.title) || "");
+        if (itemEp && at.includes(itemEp)) return true;
+        if (itemTitle && at.includes(itemTitle)) return true;
+      }
+    }
+    return false;
+  }
+
+  function buildUnifiedEpisodes(publicStories, gasData) {
+    const archiveList = Array.isArray(gasData && gasData.archiveList) ? gasData.archiveList : [];
+    const episodes = [];
+    const findIndex = (cand) =>
+      episodes.findIndex(
+        (e) =>
+          (cand.id && e.id === cand.id) ||
+          (cand.ep && e.ep === cand.ep)
+      );
+
+    for (const p of Array.isArray(publicStories) ? publicStories : []) {
+      if (!p) continue;
+      episodes.push({
+        ...p,
+        isEarlyAccess: false,
+        locked: false,
+      });
+    }
+
+    const loggedIn = Boolean(gasData && gasData.ok && !gasData.loginRequired);
+    if (loggedIn) {
+      const stories = Array.isArray(gasData.stories)
+        ? gasData.stories
+        : gasData.story
+          ? [gasData.story]
+          : [];
+      for (const s of stories) {
+        if (!s) continue;
+        const isPub = isEpisodeInArchive(s, archiveList, publicStories);
+        const idx = findIndex(s);
+        if (idx >= 0) {
+          episodes[idx] = {
+            ...episodes[idx],
+            ...s,
+            body: s.body || s.text || s.content || episodes[idx].body || "",
+            archiveUrl: episodes[idx].archiveUrl || s.archiveUrl || "",
+            isEarlyAccess: false,
+            locked: false,
+          };
+        } else {
+          episodes.push({
+            ...s,
+            isEarlyAccess: !isPub,
+            locked: false,
+          });
+        }
+      }
+    } else if (gasData && gasData.teaser && gasData.teaser.title) {
+      const t = gasData.teaser;
+      const isPub = isEpisodeInArchive(t, archiveList, publicStories);
+      if (findIndex(t) < 0 && !isPub) {
+        episodes.push({
+          ...t,
+          isEarlyAccess: true,
+          locked: true,
+        });
+      }
+    }
+
+    let initialIdx = 0;
+    if (episodes.length) {
+      if (loggedIn) {
+        initialIdx = episodes.length - 1;
+      } else {
+        for (let i = episodes.length - 1; i >= 0; i--) {
+          if (!episodes[i].locked) {
+            initialIdx = i;
+            break;
+          }
+        }
+      }
+    }
+    return { episodes, initialIdx, archiveList, loggedIn };
   }
 
   async function loadStories() {
     const addr = getSavedAddr();
     elRoot.innerHTML = `<p class="mono" style="font-size:0.82rem;color:var(--color-secondary);margin:0;">アーカイブを読み込み中...</p>`;
-    try {
-      const res = await fetch(`${GAS_API_URL}?action=monameshi_story&address=${encodeURIComponent(addr)}`, {
+
+    const [publicStories, gasData] = await Promise.all([
+      fetch(PUBLIC_STORIES_URL, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => (Array.isArray(d) ? d : []))
+        .catch(() => []),
+      fetch(`${GAS_API_URL}?action=monameshi_story&address=${encodeURIComponent(addr)}`, {
         cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]);
 
-      if (data.loginRequired || !data.ok) {
-        const t = data.teaser || {};
-        const next = data.nextSchedule || t.nextSchedule || null;
-        elRoot.innerHTML = `
-          <div>
-            ${
-              t.title
-                ? `<p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:0 0 6px;">${escapeHtml(t.ep || "最新話")} / ${escapeHtml(t.publishDate || "")}</p>
-                   <h3 style="margin:0 0 12px;font-size:1.22rem;">${escapeHtml(t.title)}</h3>
-                   <p style="margin:0 0 14px;color:var(--color-secondary);">${escapeHtml(t.excerpt || "")}</p>`
-                : ""
-            }
-            <p class="archive-note" style="margin:12px 0;">
-              <strong>先行公開中</strong>最新話の本編全文はウォレット連携（Mpurse / Monakeys）後にこの場で閲覧できます。ログインなしで読む場合は下の「もなとーく」公開アーカイブをご利用ください。
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;">
-              <button type="button" class="btn btn--primary btn--sm" data-open-wallet-modal>ウォレット連携して本編を読む</button>
-              <a href="https://monatalk.com/article.php?id=49" class="btn btn--outline btn--sm" target="_blank" rel="noopener noreferrer">もなとーくで読む</a>
-            </div>
-            ${
-              next && next.title
-                ? `<p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:14px 0 0;">次回予定：${escapeHtml(next.ep || "")}「${escapeHtml(next.title)}」（${escapeHtml(next.publishDate || "")}）</p>`
-                : ""
-            }
-            ${renderArchiveLinks(data.archiveList)}
-          </div>
-        `;
-        const openBtn = elRoot.querySelector("[data-open-wallet-modal]");
-        if (openBtn) {
-          openBtn.addEventListener("click", () => {
-            const modal = document.getElementById("agent-mode-modal");
-            if (modal) modal.classList.add("is-open");
-          });
-        }
-        return;
-      }
+    const { episodes, initialIdx, archiveList } = buildUnifiedEpisodes(publicStories, gasData);
+    const next =
+      (gasData && gasData.nextSchedule) ||
+      (gasData && gasData.teaser && gasData.teaser.nextSchedule) ||
+      null;
 
-      // Logged-in state: show episode selector & full text
-      const stories = Array.isArray(data.stories)
-        ? data.stories
-        : data.story
-          ? [data.story]
-          : [];
-      if (!stories.length) {
-        elRoot.innerHTML = `<p style="margin:0;color:var(--color-secondary);">表示できる本編データがありませんでした。</p>${renderArchiveLinks(data.archiveList)}`;
-        return;
-      }
-
-      const showEpisode = (idx) => {
-        const s = stories[idx] || stories[0];
-        const buttonsHtml = stories
-          .map(
-            (item, i) =>
-              `<button type="button" class="tip-preset-btn${i === idx ? " is-active" : ""}" data-ep-idx="${i}">${escapeHtml(item.ep || `第${i + 1}話`)}</button>`
-          )
-          .join("");
-        elRoot.innerHTML = `
-          <div class="monameshi-ep-list">${buttonsHtml}</div>
-          <article>
-            <p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:0 0 6px;">${escapeHtml(s.ep || "")}${s.publishDate ? ` / ${escapeHtml(s.publishDate)}` : ""}${s.company ? ` / ${escapeHtml(s.company)}` : ""}</p>
-            <h3 style="margin:0 0 16px;font-size:1.3rem;">${escapeHtml(s.title || "")}</h3>
-            <div style="color:var(--color-secondary);line-height:1.95;">${renderStoryParagraphs(s.body || s.text || s.content || s.excerpt || "")}</div>
-          </article>
-          ${renderArchiveLinks(data.archiveList)}
-        `;
-        elRoot.querySelectorAll("[data-ep-idx]").forEach((btn) => {
-          btn.addEventListener("click", () => showEpisode(Number(btn.getAttribute("data-ep-idx"))));
-        });
-      };
-
-      showEpisode(0);
-    } catch (err) {
-      elRoot.innerHTML = `<p class="mono" style="font-size:0.82rem;color:var(--color-secondary);margin:0;">取得に失敗しました (${escapeHtml(err.message || err)})。<a href="https://monatalk.com/article.php?id=49" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">もなとーく</a>でご覧いただけます。</p>`;
+    if (!episodes.length) {
+      elRoot.innerHTML = `<p style="margin:0;color:var(--color-secondary);">表示できる本編データが取得できませんでした。しばらくしてから再読み込みしてください。</p>`;
+      return;
     }
+
+    const showEpisode = (idx) => {
+      const s = episodes[idx] || episodes[0];
+      const buttonsHtml = episodes
+        .map((item, i) => {
+          const badge = item.isEarlyAccess
+            ? `<span class="monameshi-badge monameshi-badge--early">先読み</span>`
+            : "";
+          return `<button type="button" class="monameshi-ep-btn${i === idx ? " is-active" : ""}" data-ep-idx="${i}"><span>${escapeHtml(item.ep || `第${i + 1}話`)}</span>${badge}</button>`;
+        })
+        .join("");
+
+      const statusBadge = s.isEarlyAccess
+        ? `<span class="monameshi-badge monameshi-badge--early">先読み</span><span>ウォレット連携・先行公開</span>`
+        : `<span class="monameshi-badge">公開済み</span>`;
+      const metaParts = [
+        statusBadge,
+        `<span>${escapeHtml(s.ep || "")}</span>`,
+        s.publishDate ? `<span>${escapeHtml(s.publishDate)}</span>` : "",
+        s.company ? `<span>${escapeHtml(s.company)}</span>` : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
+      const nextHtml =
+        next && next.title
+          ? `<p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:14px 0 0;">次回予定：${escapeHtml(next.ep || "")}「${escapeHtml(next.title)}」（${escapeHtml(next.publishDate || "")}）</p>`
+          : "";
+
+      let bodySection = "";
+      if (s.locked) {
+        bodySection = `
+          ${s.excerpt ? `<p style="margin:0 0 14px;color:var(--color-secondary);line-height:1.9;">${escapeHtml(s.excerpt)}</p>` : ""}
+          <p class="archive-note" style="margin:12px 0;">
+            <strong>先読み（先行公開中）</strong> このエピソードの全文はウォレット連携（Monakeys / Mpurse）後にこの場で閲覧できます。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;">
+            <button type="button" class="btn btn--primary btn--sm" data-open-wallet-modal>ウォレット連携して先読みを読む</button>
+            <a href="https://monakeys.org/" class="btn btn--outline btn--sm" target="_blank" rel="noopener noreferrer">Monakeys を開く</a>
+          </div>
+          ${nextHtml}
+        `;
+      } else {
+        const previewNote = s.nextPreview
+          ? `<p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:18px 0 0;">${escapeHtml(s.nextPreview)}</p>`
+          : "";
+        bodySection = `
+          <div style="color:var(--color-secondary);line-height:1.95;">${renderStoryParagraphs(s.body || s.text || s.content || s.excerpt || "")}</div>
+          ${previewNote}
+          ${nextHtml}
+        `;
+      }
+
+      elRoot.innerHTML = `
+        <div class="monameshi-ep-list">${buttonsHtml}</div>
+        <article>
+          <div class="monameshi-ep-meta">${metaParts}</div>
+          <h3 style="margin:0 0 16px;font-size:1.3rem;">${escapeHtml(s.title || "")}</h3>
+          ${bodySection}
+        </article>
+      `;
+
+      elRoot.querySelectorAll("[data-ep-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => showEpisode(Number(btn.getAttribute("data-ep-idx"))));
+      });
+      const openBtn = elRoot.querySelector("[data-open-wallet-modal]");
+      if (openBtn) {
+        openBtn.addEventListener("click", () => {
+          const modal = document.getElementById("agent-mode-modal");
+          if (modal) modal.classList.add("is-open");
+        });
+      }
+    };
+
+    showEpisode(initialIdx);
   }
 
   function initLoreUnlock() {
@@ -186,7 +291,7 @@
       if (!addr) {
         const modal = document.getElementById("agent-mode-modal");
         if (modal) modal.classList.add("is-open");
-        statusEl.textContent = "先にウォレット連携（Mpurse / Monakeys）を完了してください。";
+        statusEl.textContent = "先にウォレット連携（Monakeys / Mpurse）を完了してください。";
         return;
       }
       const provider = window.mpurse || window.pseudoMpurse;
@@ -230,6 +335,7 @@
     });
 
     refreshFromStorage();
+    window.addEventListener("mms:wallet-state-change", refreshFromStorage);
     document.querySelectorAll("[data-mpurse-login], [data-mpurse-logout]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setTimeout(refreshFromStorage, 800);
@@ -240,7 +346,10 @@
   document.addEventListener("DOMContentLoaded", () => {
     loadStories();
     initLoreUnlock();
-    // Reload when wallet login/logout completes
+    window.addEventListener("mms:wallet-state-change", () => {
+      loadStories();
+    });
+    // Reload fallback when wallet login/logout buttons are clicked
     document.querySelectorAll("[data-mpurse-login], [data-mpurse-logout]").forEach((btn) => {
       btn.addEventListener("click", () => {
         setTimeout(loadStories, 800);

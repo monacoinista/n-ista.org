@@ -2714,6 +2714,65 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   margin-bottom: 20px;
 }
 
+.monameshi-ep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 0;
+  background-color: var(--color-bg);
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.monameshi-ep-btn.is-active,
+.monameshi-ep-btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+}
+
+.monameshi-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--rule-strong);
+  color: var(--color-secondary);
+  background-color: var(--color-bg);
+  vertical-align: middle;
+}
+
+.monameshi-badge--early {
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.monameshi-ep-btn.is-active .monameshi-badge--early,
+.monameshi-ep-btn:hover .monameshi-badge--early {
+  background-color: var(--color-bg);
+  color: var(--color-primary);
+  border-color: var(--color-bg);
+}
+
+.monameshi-ep-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--color-accent);
+}
+
 .monameshi-spoiler {
   border: 1px solid var(--rule-strong);
   background-color: var(--color-surface);

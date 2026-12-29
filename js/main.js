@@ -1213,12 +1213,21 @@ async function fetchTipHistory(address) {
 
 function initArticleTips() {
   const sealBox = document.querySelector(".seal-box[data-post-slug]");
-  if (!sealBox) return;
+  const tipAnchor = sealBox || document.querySelector("[data-tip-anchor]");
+  if (!tipAnchor) return;
 
-  const slug = (sealBox.getAttribute("data-post-slug") || "").trim();
-  const opReturn = (sealBox.getAttribute("data-op-return") || "").trim();
-  const hashPart = (opReturn.split(":")[2] || slug).slice(0, 12);
+  let hashPart = "";
+  let subject = "この記事";
+  if (sealBox) {
+    const slug = (sealBox.getAttribute("data-post-slug") || "").trim();
+    const opReturn = (sealBox.getAttribute("data-op-return") || "").trim();
+    hashPart = (opReturn.split(":")[2] || slug).slice(0, 12);
+  } else {
+    hashPart = (tipAnchor.getAttribute("data-tip-id") || "monameshi").trim().slice(0, 12);
+    subject = (tipAnchor.getAttribute("data-tip-subject") || "このページ").trim();
+  }
   const tipMemo = `MMS:TIP:${hashPart}`;
+  const targetNoun = subject === "この記事" ? "記事" : "作品";
 
   const box = document.createElement("aside");
   box.className = "tip-box";
@@ -1236,7 +1245,7 @@ function initArticleTips() {
       <span class="tip-box__total">累計受取: <strong data-tip-total>— MONA</strong></span>
     </div>
     <p class="tip-box__desc">
-      この記事が参考になった・面白かったと感じた方は、ウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）からモナコインで投げ銭できます（<a href="${monakeysGuideHref}" style="text-decoration:underline;">Monakeys の始め方</a>）。送金メモ（<code>${tipMemo}</code>）で記事に紐づけられ、送っていただいた方のアドレスから生成したアイコンとともに謝辞欄へ記録を表示します。
+      ${subject}が参考になった・面白かったと感じた方は、ウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）からモナコインで投げ銭できます（<a href="${monakeysGuideHref}" style="text-decoration:underline;">Monakeys の始め方</a>）。送金メモ（<code>${tipMemo}</code>）で${targetNoun}に紐づけられ、送っていただいた方のアドレスから生成したアイコンとともに謝辞欄へ記録を表示します。
     </p>
     <div class="tip-controls">
       <div class="tip-presets" role="group" aria-label="投げ銭プリセット数量">
@@ -1263,7 +1272,7 @@ function initArticleTips() {
     </div>
   `;
 
-  sealBox.insertAdjacentElement("afterend", box);
+  tipAnchor.insertAdjacentElement("afterend", box);
 
   const elTotal = box.querySelector("[data-tip-total]");
   const elAmount = box.querySelector("[data-tip-amount]");
