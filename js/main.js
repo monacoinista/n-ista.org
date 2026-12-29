@@ -1597,7 +1597,7 @@ function initSolarMinerBar() {
       ? data.state
       : "standby";
     const weatherLabel = data.weather && data.weather.label ? data.weather.label : "";
-    const mhs = data.worker && Number.isFinite(Number(data.worker.hashrateMhs))
+    const mhs = data.worker && data.worker.hashrateMhs !== null && data.worker.hashrateMhs !== undefined && Number.isFinite(Number(data.worker.hashrateMhs))
       ? Number(data.worker.hashrateMhs)
       : null;
 
@@ -1644,10 +1644,44 @@ function initSolarMinerBar() {
     if (data.updatedAt) {
       tips.push(`更新: ${String(data.updatedAt).replace("T", " ").replace("+09:00", " JST")}`);
     }
+    if (data.fallbackNote) {
+      tips.push(String(data.fallbackNote));
+    }
     if (tips.length) bar.setAttribute("title", tips.join(" / "));
   }
 
-  async function fetchLiveFallback() {
+  const STALE_MS = 45 * 60 * 1000;
+
+  function isStatusStale(data) {
+    if (!data || !data.updatedAt) return true;
+    const updatedMs = Date.parse(String(data.updatedAt));
+    if (Number.isNaN(updatedMs)) return true;
+    return Date.now() - updatedMs > STALE_MS;
+  }
+
+  function formatJstTimestamp(ts) {
+    return String(ts).replace("T", " ").replace("+09:00", " JST");
+  }
+
+  function renderTimeOnlyFallback(staleData) {
+    const jst = new Date(Date.now() + 9 * 3600 * 1000);
+    const minutes = jst.getUTCHours() * 60 + jst.getUTCMinutes();
+    const inWindow = minutes >= 360 && minutes <= 930;
+    const fallbackNote = staleData && staleData.updatedAt
+      ? `時刻判定（最終実測: ${formatJstTimestamp(staleData.updatedAt)}）`
+      : "時刻判定";
+    render({
+      state: inWindow ? "standby" : "night",
+      mode: "time-fallback",
+      worker: { active: false, hashrateMhs: null },
+      weather: { label: "", radiationWm2: null, isDay: inWindow },
+      pool: staleData && staleData.pool ? staleData.pool : null,
+      updatedAt: null,
+      fallbackNote,
+    });
+  }
+
+  async function fetchLiveFallback(staleData) {
     const url = "https://api.open-meteo.com/v1/forecast?latitude=35.4437&longitude=139.6380&current=is_day,shortwave_radiation,weather_code&daily=weather_code,sunshine_duration&forecast_days=1&timezone=Asia%2FTokyo";
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1665,13 +1699,17 @@ function initSolarMinerBar() {
     if (!inWindow) state = "night";
     else if (minutes < 540) state = dailyCode <= 2 && sunHours >= 5 && wcode <= 2 ? "online" : "standby";
     else state = isDay && (wcode <= 2 || rad >= 350) && rad >= 200 ? "online" : "standby";
+    const fallbackNote = staleData && staleData.updatedAt
+      ? `リアルタイム天気判定（最終実測: ${formatJstTimestamp(staleData.updatedAt)}）`
+      : "リアルタイム天気判定";
     render({
       state,
       mode: "weather-fallback",
       worker: { active: state === "online", hashrateMhs: null },
       weather: { label: weatherLabelFromCode(wcode), radiationWm2: rad, isDay },
-      pool: null,
+      pool: staleData && staleData.pool ? staleData.pool : null,
       updatedAt: null,
+      fallbackNote,
     });
   }
 
@@ -1680,8 +1718,11 @@ function initSolarMinerBar() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     })
-    .then(render)
-    .catch(() => fetchLiveFallback().catch(() => {
-      statusEl.textContent = "状況を取得できませんでした";
-    }));
+    .then((data) => {
+      if (isStatusStale(data)) {
+        return fetchLiveFallback(data).catch(() => renderTimeOnlyFallback(data));
+      }
+      render(data);
+    })
+    .catch(() => fetchLiveFallback(null).catch(() => renderTimeOnlyFallback(null)));
 }
