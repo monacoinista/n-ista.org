@@ -385,12 +385,12 @@ function recordMmsActivity(addr) {
   }
   if (!Array.isArray(profile.jan1Years)) profile.jan1Years = [];
   for (const d of profile.mmsDays) {
-    if (typeof d === "string" && d.endsWith("-01-01")) {
+    if (typeof d === "string" && /-01-0[123]$/.test(d)) {
       const y = d.slice(0, 4);
       if (y && !profile.jan1Years.includes(y)) profile.jan1Years.push(y);
     }
   }
-  if (today.endsWith("-01-01")) {
+  if (/-01-0[123]$/.test(today)) {
     profile.jan1Visited = true;
     const y = today.slice(0, 4);
     if (y && !profile.jan1Years.includes(y)) profile.jan1Years.push(y);
