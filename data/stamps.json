@@ -40,5 +40,11 @@
     "memo": "MMS:2026-12-28:98c5a5e01c3f67ff",
     "stampedAt": "2026-12-29T16:59:00.710Z",
     "block": "4202809"
+  },
+  "2026/12/monacoinu-model.html": {
+    "txid": "b3b0094ccaa711151a3901d2f3f9e0338dfe16710435ffb475008704753ad6e0",
+    "memo": "MMS:2026-12-28:211221a690f6d5be",
+    "stampedAt": "2026-12-29T16:59:46.840Z",
+    "block": "4202810"
   }
 }
