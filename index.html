@@ -85,31 +85,43 @@
       </div>
     </section>
 
-    <!-- Solar Mining Telemetry Bar -->
-    <aside class="solar-bar" id="solar-miner-bar" data-state="standby" aria-label="編纂局 太陽光採掘室の稼働状況">
-      <div class="container solar-bar__inner">
-        <div class="solar-bar__main">
-          <span class="solar-lamp" aria-hidden="true">
-            <span class="solar-lamp__ring"></span>
-            <span class="solar-lamp__core"></span>
-          </span>
-          <span class="solar-bars" aria-hidden="true">
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-            <span class="solar-bar-seg"></span>
-          </span>
-          <span class="solar-bar__label">
-            <strong>編纂局 太陽光採掘室</strong>｜<span id="solar-status-text">状況を確認中...</span>
-          </span>
-        </div>
-        <div class="solar-bar__meta">
-          <span id="solar-rad-text" class="solar-bar__rad"></span>
-          <a href="blog/2026/12/post-0910.html" class="solar-bar__link">記事を見る &rarr;</a>
+    <!-- Solar Mining Instrument Panel -->
+    <aside class="solar-band" aria-label="にすた史料編纂局 太陽光採掘室の稼働状況">
+      <div class="container">
+        <div class="solar-panel" id="solar-miner-bar" data-state="standby">
+          <div class="solar-panel__left">
+            <div class="solar-panel__head">
+              <span class="solar-lamp" aria-hidden="true">
+                <span class="solar-lamp__ring"></span>
+                <span class="solar-lamp__core"></span>
+              </span>
+              <span id="solar-badge-text" class="solar-badge">確認中</span>
+              <strong class="solar-panel__title">にすた史料編纂局 太陽光採掘室</strong>
+            </div>
+            <div class="solar-panel__sub">
+              <span id="solar-status-text">状況を確認中...</span>
+              <span id="solar-rad-text" class="solar-panel__rad"></span>
+            </div>
+          </div>
+
+          <div class="solar-panel__right">
+            <span id="solar-hashrate-text" class="solar-hashrate">-- MH/s</span>
+            <span class="solar-bars" aria-hidden="true">
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+              <span class="solar-bar-seg"></span>
+            </span>
+            <a href="blog/2026/12/post-0910.html" class="btn btn--outline btn--sm solar-panel__link">記録を読む &rarr;</a>
+          </div>
         </div>
       </div>
     </aside>

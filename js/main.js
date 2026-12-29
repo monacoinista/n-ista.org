@@ -1573,7 +1573,9 @@ function initArticleTips() {
    -------------------------------------------------------------------------- */
 function initSolarMinerBar() {
   const bar = document.getElementById("solar-miner-bar");
+  const badgeEl = document.getElementById("solar-badge-text");
   const statusEl = document.getElementById("solar-status-text");
+  const hashEl = document.getElementById("solar-hashrate-text");
   const radEl = document.getElementById("solar-rad-text");
   if (!bar || !statusEl) return;
 
@@ -1595,30 +1597,38 @@ function initSolarMinerBar() {
       ? data.state
       : "standby";
     const weatherLabel = data.weather && data.weather.label ? data.weather.label : "";
-    const weatherPart = weatherLabel ? `（${weatherLabel}）` : "";
     const mhs = data.worker && Number.isFinite(Number(data.worker.hashrateMhs))
       ? Number(data.worker.hashrateMhs)
       : null;
 
-    let text = "";
+    let badge = "待機中";
+    let statusText = "";
+    let hashText = "0.0 MH/s";
+
     if (state === "online") {
-      text = mhs !== null && mhs > 0
-        ? `稼働中 ${mhs.toFixed(1)} MH/s${weatherPart}`
-        : `稼働中${weatherPart}`;
+      badge = "稼働中";
+      statusText = weatherLabel ? `${weatherLabel}` : "太陽光発電中";
+      hashText = mhs !== null && mhs > 0 ? `${mhs.toFixed(1)} MH/s` : "日照稼働";
     } else if (state === "night") {
-      text = `夜間休止・翌 06:00 判定${weatherPart}`;
+      badge = "夜間休止";
+      statusText = weatherLabel ? `翌 06:00 判定（${weatherLabel}）` : "翌 06:00 判定";
+      hashText = "0.0 MH/s";
     } else {
-      text = `待機中・省電力スリープ${weatherPart}`;
+      badge = "待機中";
+      statusText = weatherLabel ? `省電力スリープ（${weatherLabel}）` : "省電力スリープ";
+      hashText = "0.0 MH/s";
     }
 
     bar.setAttribute("data-state", state);
-    statusEl.textContent = text;
+    if (badgeEl) badgeEl.textContent = badge;
+    statusEl.textContent = statusText;
+    if (hashEl) hashEl.textContent = hashText;
 
     if (radEl) {
       const rad = data.weather && data.weather.radiationWm2 !== null && data.weather.radiationWm2 !== undefined
         ? Number(data.weather.radiationWm2)
         : NaN;
-      radEl.textContent = Number.isFinite(rad) ? `${Math.round(rad)} W/m²` : "";
+      radEl.textContent = Number.isFinite(rad) ? `・ 日射 ${Math.round(rad)} W/m²` : "";
     }
 
     const tips = [];
