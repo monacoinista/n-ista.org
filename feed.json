@@ -7,6 +7,16 @@
   "language": "ja",
   "items": [
     {
+      "id": "https://n-ista.org/blog/2026/12/post-0910.html",
+      "url": "https://n-ista.org/blog/2026/12/post-0910.html",
+      "title": "一条工務店の太陽光発電で暗号資産マイニング",
+      "summary": "トップ画像の真ん中に描かれている「ブリ」は、マイニングをするたびに感謝の気持ちでいっぱいになる我が師です。ファイナルファンタジー時代から自作PC、そしてマイニングまで、何年間お世話になっているかもう正確には思い出せません。おそらく2013年…",
+      "date_published": "2026-12-29T09:00:00+09:00",
+      "tags": [
+        "にすた氏の雑記"
+      ]
+    },
+    {
       "id": "https://n-ista.org/blog/2026/12/monacoinu-model.html",
       "url": "https://n-ista.org/blog/2026/12/monacoinu-model.html",
       "title": "モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.2.0）」を公開しました",
@@ -478,16 +488,6 @@
       "date_published": "2019-04-07T11:42:00Z",
       "tags": [
         "モナコイン史"
-      ]
-    },
-    {
-      "id": "https://n-ista.org/blog/2018/12/btcpayservermonacoin.html",
-      "url": "https://n-ista.org/blog/2018/12/btcpayservermonacoin.html",
-      "title": "BTCPayServer（Monacoin）の初期設定から請求まで",
-      "summary": "BTCPayServerの初期設定方法を説明します。 BTCPayServerは、オープンソースで開発されている決済システムです。 本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セ…",
-      "date_published": "2019-04-05T14:54:00Z",
-      "tags": [
-        "モナコイン関連サービス紹介"
       ]
     }
   ]

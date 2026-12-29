@@ -5,8 +5,16 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Mon, 28 Dec 2026 21:41:10 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:11:01 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>一条工務店の太陽光発電で暗号資産マイニング</title>
+      <link>https://n-ista.org/blog/2026/12/post-0910.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2026/12/post-0910.html</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <category>にすた氏の雑記</category>
+      <description>トップ画像の真ん中に描かれている「ブリ」は、マイニングをするたびに感謝の気持ちでいっぱいになる我が師です。ファイナルファンタジー時代から自作PC、そしてマイニングまで、何年間お世話になっているかもう正確には思い出せません。おそらく2013年…</description>
+    </item>
     <item>
       <title>モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.2.0）」を公開しました</title>
       <link>https://n-ista.org/blog/2026/12/monacoinu-model.html</link>
@@ -400,14 +408,6 @@
       <pubDate>Sun, 07 Apr 2019 11:42:00 GMT</pubDate>
       <category>モナコイン史</category>
       <description>モナコイナーの新たな技術に対するワクワクや、暗号通貨ｵﾜﾀ＼(^o^)／ という空気感が漫画を通じてグサグサ心に突き刺さる同人誌、モナコミの紹介です。 絵師たちが感じるモナコインについて、絵で表現するという、一次資料として、モナコイン史を語…</description>
-    </item>
-    <item>
-      <title>BTCPayServer（Monacoin）の初期設定から請求まで</title>
-      <link>https://n-ista.org/blog/2018/12/btcpayservermonacoin.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2018/12/btcpayservermonacoin.html</guid>
-      <pubDate>Fri, 05 Apr 2019 14:54:00 GMT</pubDate>
-      <category>モナコイン関連サービス紹介</category>
-      <description>BTCPayServerの初期設定方法を説明します。 BTCPayServerは、オープンソースで開発されている決済システムです。 本人、又は第三者の立ち上げたサーバに登録をする必要がありますが、サーバには秘密鍵を登録する必要がないので、セ…</description>
     </item>
   </channel>
 </rss>
