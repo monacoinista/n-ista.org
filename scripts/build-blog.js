@@ -192,12 +192,23 @@ function extractThumbnail(html) {
   return null;
 }
 
+const NOTICE_DEFAULT_THUMB = "__ASSETS_PREFIX__assets/thumb-notice.jpg";
+
+function resolvePostThumbnail(post) {
+  const bodyThumb = extractThumbnail(post.contentHtml);
+  if (bodyThumb) return bodyThumb;
+  if ((post.categories || []).includes("お知らせ")) {
+    return NOTICE_DEFAULT_THUMB;
+  }
+  return null;
+}
+
 function buildPostPage(post, prevPost, nextPost) {
   const relPrefix = relativePrefixFromSlug(post.slug);
   const pageUrl = `${SITE_URL}/blog/${post.slug}`;
   const dateDot = formatDateDot(post.date);
   const desc = post.excerpt || `${post.title} — にすた史料編纂局 記録ブログ`;
-  const thumbRaw = extractThumbnail(post.contentHtml);
+  const thumbRaw = resolvePostThumbnail(post);
   const rawOgImage = thumbRaw
     ? thumbRaw.startsWith("__ASSETS_PREFIX__")
       ? `${SITE_URL}/${thumbRaw.replace("__ASSETS_PREFIX__", "")}`
@@ -415,7 +426,7 @@ function buildIndexPage(posts) {
     const tagsHtml = displayTags
       .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
       .join("\n                ");
-    const thumbRaw = extractThumbnail(post.contentHtml);
+    const thumbRaw = resolvePostThumbnail(post);
     const thumbSrc = thumbRaw ? thumbRaw.replace(/__ASSETS_PREFIX__/g, "../") : null;
     const postHref = `../blog/${post.slug}`;
     const thumbHtml = thumbSrc
@@ -605,7 +616,7 @@ function updateHomeFeatured(posts) {
     .map((post) => {
       const dateDot = formatDateDot(post.date);
       const href = `blog/${post.slug}`;
-      const thumbRaw = extractThumbnail(post.contentHtml);
+      const thumbRaw = resolvePostThumbnail(post);
       const thumbSrc = thumbRaw ? thumbRaw.replace(/__ASSETS_PREFIX__/g, "") : null;
       const thumbHtml = thumbSrc
         ? `<a href="${escapeHtml(href)}" class="post-row__thumb" aria-label="${escapeHtml(post.title)}">

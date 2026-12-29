@@ -28,6 +28,23 @@ function inlineMd(line) {
     .replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
+function redactLabelled(html) {
+  const m = String(html || "").match(/^(<strong>[^<]+<\/strong>(?:（[^）]*）)?\s*[：:])([\s\S]+)$/);
+  if (m) {
+    return `${m[1]}<span class="lore-redact">${m[2].trim()}</span>`;
+  }
+  return `<span class="lore-redact">${html}</span>`;
+}
+
+function redactHeading(rawText) {
+  const html = inlineMd(rawText);
+  const idx = html.indexOf("：");
+  if (idx > 0 && idx < html.length - 1) {
+    return `${html.slice(0, idx + 1)}<span class="lore-redact">${html.slice(idx + 1).trim()}</span>`;
+  }
+  return html;
+}
+
 function mdToHtml(md) {
   const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
   const out = [];
@@ -55,7 +72,12 @@ function mdToHtml(md) {
         out.push("<table><thead><tr>" + cells.map((c) => `<th>${inlineMd(c)}</th>`).join("") + "</tr></thead><tbody>");
         inTable = true;
       } else {
-        out.push("<tr>" + cells.map((c) => `<td>${inlineMd(c)}</td>`).join("") + "</tr>");
+        const rendered = cells.map((c, idx) => {
+          const isCardCode = idx === cells.length - 1 && /^`[^`]+`(\s*\/\s*`[^`]+`)*$/.test(c);
+          const keepVisible = idx === 0 || (cells.length >= 4 && idx === 1) || isCardCode;
+          return `<td>${keepVisible ? inlineMd(c) : `<span class="lore-redact">${inlineMd(c)}</span>`}</td>`;
+        });
+        out.push("<tr>" + rendered.join("") + "</tr>");
       }
       continue;
     }
@@ -63,22 +85,26 @@ function mdToHtml(md) {
     if (inTable) { out.push("</tbody></table>"); inTable = false; }
 
     if (line.startsWith("# ")) { closeAll(); continue; }
-    if (line.startsWith("## ")) { closeAll(); out.push(`<h3>${inlineMd(line.slice(3))}</h3>`); }
-    else if (line.startsWith("### ")) { closeAll(); out.push(`<h3>${inlineMd(line.slice(4))}</h3>`); }
-    else if (line.startsWith("#### ")) { closeAll(); out.push(`<h4>${inlineMd(line.slice(5))}</h4>`); }
+    if (line.startsWith("## ")) { closeAll(); out.push(`<h3>${redactHeading(line.slice(3))}</h3>`); }
+    else if (line.startsWith("### ")) { closeAll(); out.push(`<h3>${redactHeading(line.slice(4))}</h3>`); }
+    else if (line.startsWith("#### ")) { closeAll(); out.push(`<h4>${redactHeading(line.slice(5))}</h4>`); }
     else if (line.startsWith("- ") || line.startsWith("* ")) {
       if (inQuote) { out.push("</blockquote>"); inQuote = false; }
       if (!inList) { out.push("<ul>"); inList = true; }
-      out.push(`  <li>${inlineMd(line.slice(2))}</li>`);
+      out.push(`  <li>${redactLabelled(inlineMd(line.slice(2)))}</li>`);
+    } else if (/^\d+\.\s+/.test(line)) {
+      if (inQuote) { out.push("</blockquote>"); inQuote = false; }
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`  <li>${redactLabelled(inlineMd(line.replace(/^\d+\.\s+/, "")))}</li>`);
     } else if (line.startsWith("> ")) {
       if (inList) { out.push("</ul>"); inList = false; }
       const q = line.slice(2).replace(/^\[!(WARNING|NOTE|IMPORTANT)\]\s*/i, "");
       if (!q) continue;
       if (!inQuote) { out.push("<blockquote>"); inQuote = true; }
-      out.push(`  <p>${inlineMd(q)}</p>`);
+      out.push(`  <p><span class="lore-redact">${inlineMd(q)}</span></p>`);
     } else {
       closeAll();
-      out.push(`<p>${inlineMd(line)}</p>`);
+      out.push(`<p><span class="lore-redact">${inlineMd(line)}</span></p>`);
     }
   }
   closeAll();
@@ -197,10 +223,63 @@ ${sec.bodyHtml}
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section--paper">
       <div class="container">
         <div class="section-heading">
-          <span class="section-heading__index">01 / Stories</span>
+          <span class="section-heading__index">01 / Visual Records</span>
+          <h2 class="section-heading__title">地図・編別ビジュアル</h2>
+          <p class="section-heading__lead">第一部『常夏群島物語』の舞台地図および第1〜5編のカバーアートです。各編のカバーをクリックすると、下の本編リーダーへ切り替わります。</p>
+        </div>
+
+        <figure class="monameshi-map">
+          <img src="../assets/monameshi/monameshi_island_map.jpg" alt="常夏群島マップ">
+          <figcaption>FIG. 01 — 常夏群島（本島・波見島）参考地図</figcaption>
+        </figure>
+
+        <div class="monameshi-gallery" role="group" aria-label="編別カバー選択">
+          <button type="button" class="monameshi-cover monameshi-cover--btn is-active" data-arc-select="1" aria-pressed="true">
+            <img src="../assets/monameshi/monameshi_cover_arc1.jpg" alt="第1編カバー">
+            <span class="monameshi-cover__cap">
+              <span>ARC 01</span>
+              <span class="monameshi-cover__state" data-arc-state="1">第1編・公開中</span>
+            </span>
+          </button>
+          <button type="button" class="monameshi-cover monameshi-cover--btn is-unreleased" data-arc-select="2" aria-pressed="false">
+            <img src="../assets/monameshi/monameshi_cover_arc2.jpg" alt="第2編カバー">
+            <span class="monameshi-cover__cap">
+              <span>ARC 02</span>
+              <span class="monameshi-cover__state" data-arc-state="2">第2編（未公開）</span>
+            </span>
+          </button>
+          <button type="button" class="monameshi-cover monameshi-cover--btn is-unreleased" data-arc-select="3" aria-pressed="false">
+            <img src="../assets/monameshi/monameshi_cover_arc3.jpg" alt="第3編カバー">
+            <span class="monameshi-cover__cap">
+              <span>ARC 03</span>
+              <span class="monameshi-cover__state" data-arc-state="3">第3編（未公開）</span>
+            </span>
+          </button>
+          <button type="button" class="monameshi-cover monameshi-cover--btn is-unreleased" data-arc-select="4" aria-pressed="false">
+            <img src="../assets/monameshi/monameshi_cover_arc4.jpg" alt="第4編カバー">
+            <span class="monameshi-cover__cap">
+              <span>ARC 04</span>
+              <span class="monameshi-cover__state" data-arc-state="4">第4編（未公開）</span>
+            </span>
+          </button>
+          <button type="button" class="monameshi-cover monameshi-cover--btn is-unreleased" data-arc-select="5" aria-pressed="false">
+            <img src="../assets/monameshi/monameshi_cover_arc5.jpg" alt="第5編カバー">
+            <span class="monameshi-cover__cap">
+              <span>ARC 05</span>
+              <span class="monameshi-cover__state" data-arc-state="5">第5編（未公開）</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="monameshi-stories">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-heading__index">02 / Stories</span>
           <h2 class="section-heading__title">本編・公開アーカイブ</h2>
           <p class="section-heading__lead">公開済みのエピソードはどなたでもそのままお読みいただけます。最新話の先読みはウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）にて先行公開しています（<a href="../blog/2026/12/monapartywebmonakeys.html" style="text-decoration:underline;">Monakeys の始め方</a>）。</p>
         </div>
@@ -214,48 +293,10 @@ ${sec.bodyHtml}
     <section class="section section--paper">
       <div class="container">
         <div class="section-heading">
-          <span class="section-heading__index">02 / Visual Records</span>
-          <h2 class="section-heading__title">地図・編別ビジュアル</h2>
-          <p class="section-heading__lead">第一部『常夏群島物語』の舞台地図および第1〜5編のカバーアートです。</p>
-        </div>
-
-        <figure class="monameshi-map">
-          <img src="../assets/monameshi/monameshi_island_map.jpg" alt="常夏群島マップ">
-          <figcaption>FIG. 01 — 常夏群島（本島・波見島）参考地図</figcaption>
-        </figure>
-
-        <div class="monameshi-gallery">
-          <figure class="monameshi-cover">
-            <img src="../assets/monameshi/monameshi_cover_arc1.jpg" alt="第1編カバー">
-            <figcaption>ARC 01</figcaption>
-          </figure>
-          <figure class="monameshi-cover">
-            <img src="../assets/monameshi/monameshi_cover_arc2.jpg" alt="第2編カバー">
-            <figcaption>ARC 02</figcaption>
-          </figure>
-          <figure class="monameshi-cover">
-            <img src="../assets/monameshi/monameshi_cover_arc3.jpg" alt="第3編カバー">
-            <figcaption>ARC 03</figcaption>
-          </figure>
-          <figure class="monameshi-cover">
-            <img src="../assets/monameshi/monameshi_cover_arc4.jpg" alt="第4編カバー">
-            <figcaption>ARC 04</figcaption>
-          </figure>
-          <figure class="monameshi-cover">
-            <img src="../assets/monameshi/monameshi_cover_arc5.jpg" alt="第5編カバー">
-            <figcaption>ARC 05</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-heading">
           <span class="section-heading__index">03 / Lore Bible</span>
-          <h2 class="section-heading__title">正史年表・世界観バイブル（原則黒塗り）</h2>
+          <h2 class="section-heading__title">正史年表・世界観バイブル（ネタバレ黒塗り）</h2>
           <p class="section-heading__lead">
-            未読の方の楽しみを守るため、設定資料は原則すべて黒塗り（検閲中）にしています。第1編を読了された方は、ウォレット署名で第1編関連の資料を解放できます（送金・手数料・サーバー保存は一切ありません）。
+            見出し・項目名・年代枠のみを残し、物語のネタバレにあたる記述を黒塗り検閲しています。第1編を読了された方は、ウォレット署名で第1編関連の資料を開示できます（送金・手数料・サーバー保存は一切ありません）。
           </p>
         </div>
 
@@ -271,6 +312,13 @@ ${sec.bodyHtml}
         </div>
 
 ${sectionsHtml}
+
+        <div class="policy-seal">
+          <p class="policy-meta" style="margin: 0;">
+            ARCHIVE / MONAMESHI<br>にすた史料編纂局
+          </p>
+          <img src="../assets/seal-director.jpg" alt="にすた史料編纂局 編纂局長之印" width="128" height="128">
+        </div>
       </div>
     </section>
   </main>

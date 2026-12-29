@@ -89,11 +89,18 @@
 
     const loggedIn = Boolean(gasData && gasData.ok && !gasData.loginRequired);
     if (loggedIn) {
-      const stories = Array.isArray(gasData.stories)
-        ? gasData.stories
-        : gasData.story
-          ? [gasData.story]
+      const stories = Array.isArray(gasData.publishedStories)
+        ? [...gasData.publishedStories]
+        : Array.isArray(gasData.stories)
+          ? [...gasData.stories]
           : [];
+      const latestItem = gasData.latest || gasData.story || null;
+      if (
+        latestItem &&
+        !stories.some((x) => x && ((latestItem.id && x.id === latestItem.id) || (latestItem.ep && x.ep === latestItem.ep)))
+      ) {
+        stories.push(latestItem);
+      }
       for (const s of stories) {
         if (!s) continue;
         const isPub = isEpisodeInArchive(s, archiveList, publicStories);
@@ -143,36 +150,117 @@
     return { episodes, initialIdx, archiveList, loggedIn };
   }
 
-  async function loadStories() {
-    const addr = getSavedAddr();
-    elRoot.innerHTML = `<p class="mono" style="font-size:0.82rem;color:var(--color-secondary);margin:0;">アーカイブを読み込み中...</p>`;
+  function resolveEpisodeImage(s) {
+    if (!s) return null;
+    if (s.id === "ep00" || /第0話|プロローグ/.test(`${s.ep || ""} ${s.title || ""}`)) {
+      return {
+        src: "../assets/monameshi/monameshi_cover_ep00.jpg",
+        alt: `第0話 ${String(s.title || "プロローグ＆案内編")}`,
+      };
+    }
+    const arcNum = getEpisodeArcNumber(s);
+    return {
+      src: `../assets/monameshi/monameshi_cover_arc${arcNum}.jpg`,
+      alt: `第${arcNum}編 ${String(s.title || s.ep || "挿絵")}`,
+    };
+  }
 
-    const [publicStories, gasData] = await Promise.all([
-      fetch(PUBLIC_STORIES_URL, { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : []))
-        .then((d) => (Array.isArray(d) ? d : []))
-        .catch(() => []),
-      fetch(`${GAS_API_URL}?action=monameshi_story&address=${encodeURIComponent(addr)}`, {
-        cache: "no-store",
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
-    ]);
+  function getEpisodeArcNumber(item) {
+    if (!item) return 1;
+    const epStr = String(item.ep || "");
+    const m = epStr.match(/第([1-5])編/);
+    if (m) return Number(m[1]);
+    if (item.id === "ep00" || /第0話|プロローグ/.test(`${epStr} ${item.title || ""}`)) {
+      return 1;
+    }
+    return 1;
+  }
 
-    const { episodes, initialIdx, archiveList } = buildUnifiedEpisodes(publicStories, gasData);
-    const next =
-      (gasData && gasData.nextSchedule) ||
-      (gasData && gasData.teaser && gasData.teaser.nextSchedule) ||
-      null;
+  let selectedArc = 1;
+  let currentEpisodes = [];
+  let currentNext = null;
+  let currentLoggedIn = false;
 
-    if (!episodes.length) {
-      elRoot.innerHTML = `<p style="margin:0;color:var(--color-secondary);">表示できる本編データが取得できませんでした。しばらくしてから再読み込みしてください。</p>`;
+  function updateArcCoverStates(episodes) {
+    document.querySelectorAll("[data-arc-select]").forEach((btn) => {
+      const arcNum = Number(btn.getAttribute("data-arc-select"));
+      const isActive = arcNum === selectedArc;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      const stateEl = btn.querySelector("[data-arc-state]");
+      const arcEps = (episodes || []).filter((e) => getEpisodeArcNumber(e) === arcNum);
+      btn.classList.toggle("is-unreleased", arcEps.length === 0);
+      if (stateEl) {
+        if (arcEps.length > 0) {
+          const hasEarly = arcEps.some((e) => e.isEarlyAccess);
+          stateEl.textContent = hasEarly
+            ? `第${arcNum}編（${arcEps.length}話・先読みあり）`
+            : `第${arcNum}編（${arcEps.length}話）`;
+        } else {
+          stateEl.textContent = `第${arcNum}編（未公開）`;
+        }
+      }
+    });
+  }
+
+  function renderArc(arcNum, shouldScroll = false) {
+    selectedArc = arcNum || 1;
+    updateArcCoverStates(currentEpisodes);
+
+    const arcEpisodes = currentEpisodes.filter((e) => getEpisodeArcNumber(e) === selectedArc);
+    const scrollTarget = document.getElementById("monameshi-stories") || elRoot;
+
+    if (!arcEpisodes.length) {
+      elRoot.innerHTML = `
+        <div class="monameshi-ep-list">
+          <button type="button" class="monameshi-ep-btn is-active"><span>第${selectedArc}編・第1話</span><span class="monameshi-badge">未公開</span></button>
+        </div>
+        <article>
+          <div class="monameshi-ep-meta">
+            <span class="monameshi-badge">未公開・検閲中</span>
+            <span>第${selectedArc}編</span>
+          </div>
+          <h3 style="margin:0 0 16px;font-size:1.3rem;">第${selectedArc}編「<span class="monameshi-redact-inline">████████████</span>」</h3>
+          <figure class="monameshi-story-figure monameshi-story-figure--unreleased">
+            <img src="../assets/monameshi/monameshi_cover_arc${selectedArc}.jpg" alt="第${selectedArc}編カバー（未公開）" loading="lazy">
+            <figcaption class="monameshi-story-figure__cap">ARC 0${selectedArc} — 未公開アーカイブ（検閲中）</figcaption>
+          </figure>
+          <div class="monameshi-redact-block" aria-label="未公開のため黒塗り中">
+            <p><span class="monameshi-redact-inline">████████████████████████████████████████████</span> <span class="monameshi-redact-inline">██████████████████████████</span></p>
+            <p><span class="monameshi-redact-inline">████████████████████████████████████</span> <span class="monameshi-redact-inline">██████████████████████████████████████</span> <span class="monameshi-redact-inline">██████████████</span></p>
+            <p><span class="monameshi-redact-inline">████████████████████████████████████████</span> <span class="monameshi-redact-inline">██████████████████████</span></p>
+          </div>
+          <p class="archive-note" style="margin:16px 0;">
+            ※ 第${selectedArc}編の本編は未公開のため、現在は全文が黒塗り（検閲状態）です。公開開始と同時に順次開示されます。
+          </p>
+          <button type="button" class="btn btn--outline btn--sm" data-back-arc1>第1編へ戻る</button>
+        </article>
+      `;
+      const backBtn = elRoot.querySelector("[data-back-arc1]");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => renderArc(1, false));
+      }
+      if (shouldScroll) {
+        scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       return;
     }
 
+    let initialIdx = 0;
+    if (currentLoggedIn) {
+      initialIdx = arcEpisodes.length - 1;
+    } else {
+      for (let i = arcEpisodes.length - 1; i >= 0; i--) {
+        if (!arcEpisodes[i].locked) {
+          initialIdx = i;
+          break;
+        }
+      }
+    }
+
     const showEpisode = (idx) => {
-      const s = episodes[idx] || episodes[0];
-      const buttonsHtml = episodes
+      const s = arcEpisodes[idx] || arcEpisodes[0];
+      const buttonsHtml = arcEpisodes
         .map((item, i) => {
           const badge = item.isEarlyAccess
             ? `<span class="monameshi-badge monameshi-badge--early">先読み</span>`
@@ -194,8 +282,8 @@
         .join("");
 
       const nextHtml =
-        next && next.title
-          ? `<p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:14px 0 0;">次回予定：${escapeHtml(next.ep || "")}「${escapeHtml(next.title)}」（${escapeHtml(next.publishDate || "")}）</p>`
+        currentNext && currentNext.title
+          ? `<p class="mono" style="font-size:0.76rem;color:var(--color-accent);margin:14px 0 0;">次回予定：${escapeHtml(currentNext.ep || "")}「${escapeHtml(currentNext.title)}」（${escapeHtml(currentNext.publishDate || "")}）</p>`
           : "";
 
       let bodySection = "";
@@ -222,18 +310,68 @@
         `;
       }
 
+      const imgInfo = resolveEpisodeImage(s);
+      let figureHtml = "";
+      if (imgInfo && imgInfo.src) {
+        const capHtml =
+          s.cardName && s.cardUrl
+            ? `<figcaption class="monameshi-story-figure__cap">関連モナカード：<a href="${escapeHtml(s.cardUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.cardName)}</a></figcaption>`
+            : s.cardName
+              ? `<figcaption class="monameshi-story-figure__cap">関連モナカード：${escapeHtml(s.cardName)}</figcaption>`
+              : "";
+        figureHtml = `
+          <figure class="monameshi-story-figure">
+            <img src="${escapeHtml(imgInfo.src)}" alt="${escapeHtml(imgInfo.alt)}" loading="lazy">
+            ${capHtml}
+          </figure>
+        `;
+      }
+
+      const prevEp = idx > 0 ? arcEpisodes[idx - 1] : null;
+      const nextEp = idx < arcEpisodes.length - 1 ? arcEpisodes[idx + 1] : null;
+      const hasNextArc =
+        selectedArc < 5 && currentEpisodes.some((e) => getEpisodeArcNumber(e) === selectedArc + 1);
+      const prevBtnHtml = prevEp
+        ? `<button type="button" class="btn btn--outline btn--sm" data-ep-nav="${idx - 1}">&larr; 前の話（${escapeHtml(prevEp.ep || `第${idx}話`)}）</button>`
+        : "";
+      const nextBtnHtml = nextEp
+        ? `<button type="button" class="btn btn--primary btn--sm monameshi-ep-pager__next" data-ep-nav="${idx + 1}"><span>次の話へ（${escapeHtml(nextEp.ep || `第${idx + 2}話`)}） &rarr;</span>${nextEp.isEarlyAccess ? '<span class="monameshi-badge monameshi-badge--early">先読み</span>' : ""}</button>`
+        : hasNextArc
+          ? `<button type="button" class="btn btn--outline btn--sm monameshi-ep-pager__next" data-next-arc="${selectedArc + 1}">第${selectedArc + 1}編へ &rarr;</button>`
+          : currentNext && currentNext.ep
+            ? `<span class="mono monameshi-ep-pager__upcoming">次回：${escapeHtml(currentNext.ep)}${currentNext.publishDate ? `（${escapeHtml(currentNext.publishDate)} 公開予定）` : ""}</span>`
+            : "";
+      const pagerHtml =
+        prevBtnHtml || nextBtnHtml
+          ? `<nav class="monameshi-ep-pager" aria-label="エピソード移動">${prevBtnHtml}${nextBtnHtml}</nav>`
+          : "";
+
       elRoot.innerHTML = `
         <div class="monameshi-ep-list">${buttonsHtml}</div>
         <article>
           <div class="monameshi-ep-meta">${metaParts}</div>
           <h3 style="margin:0 0 16px;font-size:1.3rem;">${escapeHtml(s.title || "")}</h3>
+          ${figureHtml}
           ${bodySection}
+          ${pagerHtml}
         </article>
       `;
 
       elRoot.querySelectorAll("[data-ep-idx]").forEach((btn) => {
         btn.addEventListener("click", () => showEpisode(Number(btn.getAttribute("data-ep-idx"))));
       });
+      elRoot.querySelectorAll("[data-ep-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          showEpisode(Number(btn.getAttribute("data-ep-nav")));
+          scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      const nextArcBtn = elRoot.querySelector("[data-next-arc]");
+      if (nextArcBtn) {
+        nextArcBtn.addEventListener("click", () => {
+          renderArc(Number(nextArcBtn.getAttribute("data-next-arc")), true);
+        });
+      }
       const openBtn = elRoot.querySelector("[data-open-wallet-modal]");
       if (openBtn) {
         openBtn.addEventListener("click", () => {
@@ -244,6 +382,43 @@
     };
 
     showEpisode(initialIdx);
+    if (shouldScroll) {
+      scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  async function loadStories() {
+    const addr = getSavedAddr();
+    elRoot.innerHTML = `<p class="mono" style="font-size:0.82rem;color:var(--color-secondary);margin:0;">アーカイブを読み込み中...</p>`;
+
+    const [publicStories, gasData] = await Promise.all([
+      fetch(PUBLIC_STORIES_URL, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => (Array.isArray(d) ? d : []))
+        .catch(() => []),
+      fetch(`${GAS_API_URL}?action=monameshi_story&address=${encodeURIComponent(addr)}&_t=${Date.now()}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch((err) => {
+          console.warn("[monameshi] GAS fetch failed:", err);
+          return null;
+        }),
+    ]);
+
+    const { episodes, loggedIn } = buildUnifiedEpisodes(publicStories, gasData);
+    currentEpisodes = episodes;
+    currentLoggedIn = loggedIn;
+    currentNext =
+      (gasData && gasData.nextSchedule) ||
+      (gasData && gasData.teaser && gasData.teaser.nextSchedule) ||
+      null;
+
+    if (!episodes.length) {
+      updateArcCoverStates([]);
+      elRoot.innerHTML = `<p style="margin:0;color:var(--color-secondary);">表示できる本編データが取得できませんでした。しばらくしてから再読み込みしてください。</p>`;
+      return;
+    }
+
+    renderArc(selectedArc, false);
   }
 
   function initLoreUnlock() {
@@ -344,6 +519,14 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-arc-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const arcNum = Number(btn.getAttribute("data-arc-select"));
+        if (arcNum >= 1 && arcNum <= 5) {
+          renderArc(arcNum, true);
+        }
+      });
+    });
     loadStories();
     initLoreUnlock();
     window.addEventListener("mms:wallet-state-change", () => {
