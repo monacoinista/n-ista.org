@@ -245,6 +245,64 @@
       color: var(--color-secondary);
       min-height: 1.4em;
     }
+    .lint-panel {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--rule-strong);
+      background-color: var(--color-surface);
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+    .lint-panel[hidden] {
+      display: none;
+    }
+    .lint-panel__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .lint-panel__title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      color: var(--color-primary);
+    }
+    .lint-panel__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lint-panel__btn {
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }
+    .lint-list {
+      margin: 0;
+      padding-left: 1.1em;
+      color: var(--color-secondary);
+    }
+    .lint-list li {
+      margin-bottom: 3px;
+    }
+    .lint-badge {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 0 5px;
+      border: 1px solid var(--rule-strong);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--color-primary);
+      vertical-align: baseline;
+    }
+    .lint-badge--error {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-bg);
+    }
     .archive-review {
       margin-top: 40px;
       padding-top: 28px;
@@ -466,6 +524,7 @@
               <button type="button" id="btn-publish-gh" class="btn btn--primary btn--sm">GitHubへ直接投稿</button>
             </div>
             <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+            <div id="lint-panel" class="lint-panel" aria-live="polite" hidden></div>
           </div>
 
           <!-- Live Preview -->
@@ -559,6 +618,7 @@
       const elOpReturn = document.getElementById("op-return-preview");
       const elBody = document.getElementById("post-body");
       const elStatus = document.getElementById("status-msg");
+      const elLintPanel = document.getElementById("lint-panel");
 
       const pTitle = document.getElementById("preview-title");
       const pDate = document.getElementById("preview-date");
@@ -742,12 +802,208 @@
         setStatus("ヘッダー情報（タイトル・公開日時・カテゴリ等）を自動反映しました");
       }
 
+      const TERM_RULES = [
+        { pattern: /にすた資料編纂局/g, preferred: "にすた史料編纂局", replaceWith: "にすた史料編纂局", note: "漢字は「史料」に統一" },
+        { pattern: /モナトーク/g, preferred: "もなとーく", replaceWith: "もなとーく", note: "ひらがな表記に統一" },
+        { pattern: /モナコインタイムズ/g, preferred: "モナタイムズ", replaceWith: "モナタイムズ", note: "略称「モナタイムズ」または正式名称「The Monacoinic Times」を使用" },
+        { pattern: /エムパース/g, preferred: "Mpurse", replaceWith: "Mpurse", note: "英字表記に統一" },
+        { pattern: /モナキーズ/g, preferred: "Monakeys", replaceWith: "Monakeys", note: "英字表記に統一" },
+      ];
+      const PROTECTED_SPAN_RE = /(`[^`]*`|!\[[^\]]*\]\([^)]*\)|\]\([^)]*\)|https?:\/\/\S+)/g;
+      let lastTermFixSnapshot = null;
+
+      function extractReplaceableText(str) {
+        const parts = String(str || "").split(PROTECTED_SPAN_RE);
+        const kept = [];
+        for (let i = 0; i < parts.length; i += 2) kept.push(parts[i]);
+        return kept.join(" ");
+      }
+
+      function replaceTermsSafely(str) {
+        const parts = String(str || "").split(PROTECTED_SPAN_RE);
+        let count = 0;
+        for (let i = 0; i < parts.length; i += 2) {
+          let seg = parts[i];
+          for (const rule of TERM_RULES) {
+            rule.pattern.lastIndex = 0;
+            seg = seg.replace(rule.pattern, () => {
+              count += 1;
+              return rule.replaceWith;
+            });
+          }
+          parts[i] = seg;
+        }
+        return { text: parts.join(""), count };
+      }
+
+      function runLocalLint() {
+        const issues = [];
+        const add = (level, label, msg) => issues.push({ level, label, msg });
+
+        const timeVal = (elTime.value || "").trim();
+        if (timeVal && !timeVal.endsWith(":00")) {
+          add("warn", "日時", `公開時刻の分が「${timeVal}」です（予約投稿ビルドは毎時00分実行）。`);
+        }
+        const slugVal = (elSlug.value || "").trim();
+        if (slugVal && /[^a-zA-Z0-9_-]/.test(slugVal)) {
+          add("warn", "SLUG", `slug に半角英数字・ハイフン・アンダースコア以外が含まれています: ${slugVal}`);
+        }
+
+        const lines = String(elBody.value || "").replace(/\r\n/g, "\n").split("\n");
+        let hasFence = false;
+        let hasHr = false;
+        let hasOl = false;
+        let hasTable = false;
+        let hasHtml = false;
+        let hasStrike = false;
+        let hasItalic = false;
+        let unclosedRedactLines = [];
+        const termHits = new Map();
+        let totalTermMatches = 0;
+
+        const titleReplaceable = extractReplaceableText(elTitle.value);
+        for (const rule of TERM_RULES) {
+          rule.pattern.lastIndex = 0;
+          const matches = titleReplaceable.match(rule.pattern);
+          if (matches && matches.length) {
+            const key = rule.preferred;
+            if (!termHits.has(key)) termHits.set(key, { rule, locations: [] });
+            termHits.get(key).locations.push("タイトル");
+            totalTermMatches += matches.length;
+          }
+        }
+
+        lines.forEach((rawLine, idx) => {
+          const lineNo = idx + 1;
+          const trimmed = rawLine.trim();
+          if (!trimmed) return;
+
+          if (/^```/.test(trimmed)) hasFence = true;
+          if (/^(?:---|\*\*\*|___)\s*$/.test(trimmed)) hasHr = true;
+          if (/^\d+\.\s+/.test(trimmed)) hasOl = true;
+          if (/^\|.+\|\s*$/.test(trimmed)) hasTable = true;
+
+          // Strip inline code and markdown link/image targets before inline checks
+          const scrubbed = trimmed
+            .replace(/`[^`]*`/g, "")
+            .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+            .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+            .replace(/https?:\/\/\S+/g, "");
+
+          const pipePairs = (trimmed.match(/\|\|/g) || []).length;
+          if (pipePairs % 2 === 1) unclosedRedactLines.push(lineNo);
+
+          if (/<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s[^>]*)?>/.test(scrubbed)) hasHtml = true;
+          if (/~~[^~]+~~/.test(scrubbed)) hasStrike = true;
+          const noBold = scrubbed.replace(/\*\*[^*]+\*\*/g, "");
+          if (/^\* /.test(trimmed) === false && /\*[^*\s][^*]*\*/.test(noBold)) hasItalic = true;
+
+          const replaceable = extractReplaceableText(trimmed);
+          for (const rule of TERM_RULES) {
+            rule.pattern.lastIndex = 0;
+            const matches = replaceable.match(rule.pattern);
+            if (matches && matches.length) {
+              const key = rule.preferred;
+              if (!termHits.has(key)) termHits.set(key, { rule, locations: [] });
+              termHits.get(key).locations.push(`行 ${lineNo}`);
+              totalTermMatches += matches.length;
+            }
+          }
+        });
+
+        if (hasFence) add("error", "記法", "複数行コードブロック（```）は非対応です。インラインコード（`...`）へ変更してください。");
+        if (unclosedRedactLines.length) {
+          add("error", "黒塗り", `||...|| が同じ行で閉じていない可能性があります（行: ${unclosedRedactLines.join(", ")}）。`);
+        }
+        if (hasHr) add("warn", "記法", "本文中の水平線（--- / ***）は非対応です。");
+        if (hasOl) add("warn", "記法", "番号付きリスト（1. ）は非対応です。箇条書き（- ）へ変更してください。");
+        if (hasTable) add("warn", "記法", "Markdown テーブル（| ... |）は非対応です。");
+        if (hasHtml) add("warn", "記法", "生 HTML タグはエスケープされて文字として表示されます。");
+        if (hasStrike) add("warn", "記法", "打ち消し線（~~...~~）は非対応です。");
+        if (hasItalic) add("warn", "記法", "斜体（*...*）は非対応です。");
+
+        for (const { rule, locations: locs } of termHits.values()) {
+          add("warn", "表記揺れ", `「${rule.preferred}」を推奨（${rule.note} / ${locs.slice(0, 5).join(", ")}${locs.length > 5 ? "…" : ""}）。`);
+        }
+
+        if (elLintPanel) {
+          if (!issues.length && !lastTermFixSnapshot) {
+            elLintPanel.hidden = true;
+            elLintPanel.innerHTML = "";
+          } else {
+            const errCount = issues.filter((i) => i.level === "error").length;
+            const warnCount = issues.length - errCount;
+            const titleText = issues.length
+              ? `簡易チェック（API不使用）: 要確認 ${errCount} / 注意 ${warnCount}`
+              : `表記揺れを ${lastTermFixSnapshot.count} 件一括置換しました`;
+            const actionButtons = [];
+            if (totalTermMatches > 0) {
+              actionButtons.push(`<button type="button" class="btn btn--outline btn--sm lint-panel__btn" data-lint-action="fix-terms">表記揺れを一括置換（${totalTermMatches}件）</button>`);
+            }
+            if (lastTermFixSnapshot) {
+              actionButtons.push(`<button type="button" class="btn btn--outline btn--sm lint-panel__btn" data-lint-action="undo-terms">元に戻す</button>`);
+            }
+            const actionsHtml = actionButtons.length
+              ? `<div class="lint-panel__actions">${actionButtons.join("")}</div>`
+              : "";
+            const listHtml = issues.length
+              ? `<ul class="lint-list">${issues
+                  .map((i) => {
+                    const badgeCls = i.level === "error" ? "lint-badge lint-badge--error" : "lint-badge";
+                    return `<li><span class="${badgeCls}">${escapeHtml(i.label)}</span>${escapeHtml(i.msg)}</li>`;
+                  })
+                  .join("")}</ul>`
+              : "";
+            elLintPanel.innerHTML = `<div class="lint-panel__head"><p class="lint-panel__title">${escapeHtml(titleText)}</p>${actionsHtml}</div>${listHtml}`;
+            elLintPanel.hidden = false;
+          }
+        }
+        return issues;
+      }
+
+      if (elLintPanel) {
+        elLintPanel.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("[data-lint-action]");
+          if (!btn) return;
+          const action = btn.getAttribute("data-lint-action");
+          if (action === "fix-terms") {
+            const prevTitle = elTitle.value;
+            const prevBody = elBody.value;
+            const titleRes = replaceTermsSafely(prevTitle);
+            const bodyRes = replaceTermsSafely(prevBody);
+            const totalCount = titleRes.count + bodyRes.count;
+            if (totalCount > 0) {
+              elTitle.value = titleRes.text;
+              elBody.value = bodyRes.text;
+              lastTermFixSnapshot = { title: prevTitle, body: prevBody, count: totalCount };
+              updatePreview();
+              runLocalLint();
+              setStatus(`表記揺れを ${totalCount} 件一括置換しました`);
+            }
+          } else if (action === "undo-terms" && lastTermFixSnapshot) {
+            elTitle.value = lastTermFixSnapshot.title;
+            elBody.value = lastTermFixSnapshot.body;
+            lastTermFixSnapshot = null;
+            updatePreview();
+            runLocalLint();
+            setStatus("直前の一括置換を元に戻しました");
+          }
+        });
+      }
+
       elBody.addEventListener("input", () => {
+        lastTermFixSnapshot = null;
         parseFrontmatterIfPresent();
         updatePreview();
+        runLocalLint();
       });
-      [elTitle, elDate, elTime, elCat].forEach((el) => el.addEventListener("input", updatePreview));
+      [elTitle, elDate, elTime, elCat, elSlug].forEach((el) => el.addEventListener("input", () => {
+        lastTermFixSnapshot = null;
+        updatePreview();
+        runLocalLint();
+      }));
       updatePreview();
+      runLocalLint();
 
       function setStatus(msg) {
         elStatus.textContent = msg;
@@ -1348,6 +1604,14 @@
         if (!repo || !repo.includes("/") || !token) {
           setStatus("下の「GitHub 直接投稿設定」でリポジトリと PAT を入力してください");
           return;
+        }
+        const lintErrors = runLocalLint().filter((i) => i.level === "error");
+        if (lintErrors.length > 0) {
+          const ok = window.confirm(`簡易チェックで要確認項目が ${lintErrors.length} 件見つかりました:\n- ${lintErrors.map((i) => i.msg).join("\n- ")}\n\nこのまま GitHub へ投稿しますか？`);
+          if (!ok) {
+            setStatus("投稿をキャンセルしました（簡易チェックの要確認項目を確認してください）");
+            return;
+          }
         }
         if (!elBlock.value.trim()) {
           setStatus("現在のブロック高を取得中...");
