@@ -2904,6 +2904,12 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   border-color: var(--color-bg);
 }
 
+.monameshi-ep-pager__upcoming {
+  margin-left: auto;
+  font-size: 0.74rem;
+  color: var(--color-accent);
+}
+
 .monameshi-spoiler {
   border: 1px solid var(--rule-strong);
   background-color: var(--color-surface);
@@ -3196,12 +3202,17 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
 
 .solar-hashrate {
   font-family: var(--font-mono);
-  font-size: 1.28rem;
+  font-size: 1.02rem;
   font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-primary);
   white-space: nowrap;
+}
+
+.solar-hashrate:empty {
+  display: none;
 }
 
 .solar-panel[data-state="online"] .solar-hashrate {

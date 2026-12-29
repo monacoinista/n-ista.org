@@ -1603,20 +1603,20 @@ function initSolarMinerBar() {
 
     let badge = "待機中";
     let statusText = "";
-    let hashText = "0.0 MH/s";
+    let hashText = "";
 
     if (state === "online") {
       badge = "稼働中";
       statusText = weatherLabel ? `${weatherLabel}` : "太陽光発電中";
-      hashText = mhs !== null && mhs > 0 ? `${mhs.toFixed(1)} MH/s` : "日照稼働";
+      hashText = mhs !== null && mhs > 0 ? `${mhs.toFixed(1)} MH/s` : "";
     } else if (state === "night") {
       badge = "夜間休止";
       statusText = weatherLabel ? `翌 06:00 判定（${weatherLabel}）` : "翌 06:00 判定";
-      hashText = "0.0 MH/s";
+      hashText = mhs !== null ? "0.0 MH/s" : "";
     } else {
       badge = "待機中";
       statusText = weatherLabel ? `省電力スリープ（${weatherLabel}）` : "省電力スリープ";
-      hashText = "0.0 MH/s";
+      hashText = mhs !== null ? "0.0 MH/s" : "";
     }
 
     bar.setAttribute("data-state", state);

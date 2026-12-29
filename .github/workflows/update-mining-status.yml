@@ -1,6 +1,12 @@
 name: Update Solar Mining Status
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/update-mining-status.js"
+      - ".github/workflows/update-mining-status.yml"
   schedule:
     # 30分おきに VIP Pool / 天気・日射量ステータスを更新
     - cron: "*/30 * * * *"
