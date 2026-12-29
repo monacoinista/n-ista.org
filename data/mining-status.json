@@ -1,0 +1,21 @@
+{
+  "updatedAt": "2026-12-29T10:38:50+09:00",
+  "state": "online",
+  "mode": "weather-fallback",
+  "worker": {
+    "active": true,
+    "hashrateMhs": null
+  },
+  "weather": {
+    "label": "快晴",
+    "radiationWm2": 480,
+    "isDay": true
+  },
+  "pool": {
+    "name": "VIP Pool",
+    "hashrateGhs": 17.33,
+    "workers": 44,
+    "networkHashrateGhs": 47.4,
+    "lastBlock": 4202223
+  }
+}

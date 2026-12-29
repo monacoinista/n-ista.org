@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initMpurseRedaction();
   initStampMode();
   initArticleTips();
+  initSolarMinerBar();
 });
 
 /* --------------------------------------------------------------------------
@@ -1565,4 +1566,112 @@ function initArticleTips() {
       elSend.disabled = false;
     }
   });
+}
+
+/* --------------------------------------------------------------------------
+   Solar Mining Telemetry Bar (編纂局 太陽光採掘室)
+   -------------------------------------------------------------------------- */
+function initSolarMinerBar() {
+  const bar = document.getElementById("solar-miner-bar");
+  const statusEl = document.getElementById("solar-status-text");
+  const radEl = document.getElementById("solar-rad-text");
+  if (!bar || !statusEl) return;
+
+  function weatherLabelFromCode(code) {
+    const c = Number(code);
+    if (c === 0) return "快晴";
+    if (c === 1) return "晴れ";
+    if (c === 2) return "薄曇り";
+    if (c === 3) return "曇り";
+    if (c === 45 || c === 48) return "霧";
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "雨";
+    if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return "雪";
+    if (c >= 95 && c <= 99) return "雷雨";
+    return "晴れ";
+  }
+
+  function render(data) {
+    const state = data.state === "online" || data.state === "standby" || data.state === "night"
+      ? data.state
+      : "standby";
+    const weatherLabel = data.weather && data.weather.label ? data.weather.label : "";
+    const weatherPart = weatherLabel ? `（${weatherLabel}）` : "";
+    const mhs = data.worker && Number.isFinite(Number(data.worker.hashrateMhs))
+      ? Number(data.worker.hashrateMhs)
+      : null;
+
+    let text = "";
+    if (state === "online") {
+      text = mhs !== null && mhs > 0
+        ? `稼働中 ${mhs.toFixed(1)} MH/s${weatherPart}`
+        : `稼働中${weatherPart}`;
+    } else if (state === "night") {
+      text = `夜間休止・翌 06:00 判定${weatherPart}`;
+    } else {
+      text = `待機中・省電力スリープ${weatherPart}`;
+    }
+
+    bar.setAttribute("data-state", state);
+    statusEl.textContent = text;
+
+    if (radEl) {
+      const rad = data.weather && data.weather.radiationWm2 !== null && data.weather.radiationWm2 !== undefined
+        ? Number(data.weather.radiationWm2)
+        : NaN;
+      radEl.textContent = Number.isFinite(rad) ? `${Math.round(rad)} W/m²` : "";
+    }
+
+    const tips = [];
+    if (data.pool) {
+      const p = data.pool;
+      if (p.hashrateGhs !== null && p.hashrateGhs !== undefined) {
+        tips.push(`${p.name || "VIP Pool"}: ${p.hashrateGhs} GH/s${p.workers !== null ? ` (${p.workers} workers)` : ""}`);
+      }
+      if (p.networkHashrateGhs !== null && p.networkHashrateGhs !== undefined) {
+        tips.push(`Net: ${p.networkHashrateGhs} GH/s`);
+      }
+    }
+    if (data.updatedAt) {
+      tips.push(`更新: ${String(data.updatedAt).replace("T", " ").replace("+09:00", " JST")}`);
+    }
+    if (tips.length) bar.setAttribute("title", tips.join(" / "));
+  }
+
+  async function fetchLiveFallback() {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=35.4437&longitude=139.6380&current=is_day,shortwave_radiation,weather_code&daily=weather_code,sunshine_duration&forecast_days=1&timezone=Asia%2FTokyo";
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const meteo = await res.json();
+    const cur = meteo.current || {};
+    const jst = new Date(Date.now() + 9 * 3600 * 1000);
+    const minutes = jst.getUTCHours() * 60 + jst.getUTCMinutes();
+    const inWindow = minutes >= 360 && minutes <= 930;
+    const wcode = Number(cur.weather_code ?? 0);
+    const rad = Math.round(Number(cur.shortwave_radiation ?? 0));
+    const isDay = Number(cur.is_day ?? 0) === 1;
+    const dailyCode = Number(meteo.daily?.weather_code?.[0] ?? wcode);
+    const sunHours = Number(meteo.daily?.sunshine_duration?.[0] ?? 0) / 3600;
+    let state = "standby";
+    if (!inWindow) state = "night";
+    else if (minutes < 540) state = dailyCode <= 2 && sunHours >= 5 && wcode <= 2 ? "online" : "standby";
+    else state = isDay && (wcode <= 2 || rad >= 350) && rad >= 200 ? "online" : "standby";
+    render({
+      state,
+      mode: "weather-fallback",
+      worker: { active: state === "online", hashrateMhs: null },
+      weather: { label: weatherLabelFromCode(wcode), radiationWm2: rad, isDay },
+      pool: null,
+      updatedAt: null,
+    });
+  }
+
+  fetch("data/mining-status.json", { cache: "no-store" })
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(render)
+    .catch(() => fetchLiveFallback().catch(() => {
+      statusEl.textContent = "状況を取得できませんでした";
+    }));
 }

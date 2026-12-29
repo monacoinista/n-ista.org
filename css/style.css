@@ -2972,3 +2972,211 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   color: var(--color-primary);
   font-weight: 600;
 }
+
+/* --------------------------------------------------------------------------
+   Solar Mining Telemetry Bar (編纂局 太陽光採掘室)
+   -------------------------------------------------------------------------- */
+.solar-bar {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--rule-light);
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+
+.solar-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.solar-bar__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.solar-bar__label {
+  min-width: 0;
+}
+
+.solar-bar__meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.solar-bar__rad {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+.solar-bar__link {
+  color: var(--color-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color var(--transition);
+}
+
+.solar-bar__link:hover {
+  color: var(--color-primary);
+}
+
+.solar-lamp {
+  position: relative;
+  display: inline-flex;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.solar-lamp__core {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #2f7d57;
+  transition: background-color 0.2s ease;
+}
+
+.solar-lamp__ring {
+  position: absolute;
+  inset: 1px;
+  border-radius: 9999px;
+  border: 1.5px solid #2f7d57;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.solar-bar[data-state="online"] .solar-lamp__core {
+  background-color: #2f7d57;
+}
+
+.solar-bar[data-state="online"] .solar-lamp__ring {
+  animation: solarPulseRing 3.2s cubic-bezier(0.25, 0.65, 0.35, 1) infinite;
+}
+
+.solar-bar[data-state="standby"] .solar-lamp__core {
+  background-color: #b7791f;
+}
+
+.solar-bar[data-state="night"] .solar-lamp__core {
+  background-color: #8e9299;
+}
+
+@keyframes solarPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* Crisp 8-bar stepped mining-pool meter (no smooth height transitions) */
+.solar-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+  width: 38px;
+  flex: 0 0 auto;
+  padding-bottom: 1px;
+}
+
+.solar-bar-seg {
+  display: block;
+  width: 3px;
+  height: 2px;
+  border-radius: 0;
+  background-color: #2f7d57;
+  opacity: 0.88;
+}
+
+.solar-bar[data-state="standby"] .solar-bar-seg {
+  height: 2px;
+  opacity: 0.4;
+  background-color: #b7791f;
+}
+
+.solar-bar[data-state="night"] .solar-bar-seg {
+  height: 2px;
+  opacity: 0.3;
+  background-color: #8e9299;
+}
+
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(1) {
+  animation: solarHashStep1 7.2s steps(1, end) -0.5s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(2) {
+  animation: solarHashStep2 8.4s steps(1, end) -2.1s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(3) {
+  animation: solarHashStep3 6.8s steps(1, end) -1.3s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(4) {
+  animation: solarHashStep1 9.0s steps(1, end) -4.2s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(5) {
+  animation: solarHashStep2 7.6s steps(1, end) -3.0s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(6) {
+  animation: solarHashStep3 8.8s steps(1, end) -5.4s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(7) {
+  animation: solarHashStep1 6.4s steps(1, end) -2.8s infinite;
+}
+.solar-bar[data-state="online"] .solar-bar-seg:nth-child(8) {
+  animation: solarHashStep2 8.0s steps(1, end) -6.1s infinite;
+}
+
+@keyframes solarHashStep1 {
+  0%   { height: 10px; }
+  25%  { height: 12px; }
+  50%  { height: 8px; }
+  75%  { height: 14px; }
+  100% { height: 10px; }
+}
+@keyframes solarHashStep2 {
+  0%   { height: 12px; }
+  20%  { height: 10px; }
+  45%  { height: 14px; }
+  70%  { height: 6px; }
+  85%  { height: 10px; }
+  100% { height: 12px; }
+}
+@keyframes solarHashStep3 {
+  0%   { height: 8px; }
+  30%  { height: 12px; }
+  55%  { height: 10px; }
+  80%  { height: 14px; }
+  100% { height: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solar-bar[data-state="online"] .solar-lamp__ring,
+  .solar-bar[data-state="online"] .solar-bar-seg {
+    animation: none !important;
+  }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(1) { height: 8px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(2) { height: 10px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(3) { height: 12px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(4) { height: 10px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(5) { height: 14px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(6) { height: 12px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(7) { height: 10px; }
+  .solar-bar[data-state="online"] .solar-bar-seg:nth-child(8) { height: 12px; }
+}
