@@ -34,5 +34,11 @@
     "memo": "MMS:2026-12-29:7db43766b313dd84",
     "stampedAt": "2026-12-29T16:58:52.330Z",
     "block": "4202809"
+  },
+  "2026/12/monatimes-update-schedule.html": {
+    "txid": "e133c3be9a9298ae68aa7f373835e4f136998ac6df1595780ab75c7ea543433e",
+    "memo": "MMS:2026-12-28:98c5a5e01c3f67ff",
+    "stampedAt": "2026-12-29T16:59:00.710Z",
+    "block": "4202809"
   }
 }
