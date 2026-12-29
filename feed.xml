@@ -5,7 +5,7 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Tue, 29 Dec 2026 00:44:40 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 01:18:18 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>一条工務店の太陽光発電で暗号資産マイニング</title>
@@ -14,6 +14,15 @@
       <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
       <category>にすた氏の雑記</category>
       <description>トップ画像の真ん中に描かれている「ブリ」は、マイニングをするたびに感謝の気持ちでいっぱいになる我が師です。ファイナルファンタジー時代から自作PC、そしてマイニングまで、何年間お世話になっているかもう正確には思い出せません。おそらく2013年…</description>
+    </item>
+    <item>
+      <title>【モナタイムズ更新】モナダム試合・ライブ配信の予定登録「モナ番組表」機能を追加しました</title>
+      <link>https://n-ista.org/blog/2026/12/monatimes-update-schedule.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2026/12/monatimes-update-schedule.html</guid>
+      <pubDate>Sun, 27 Dec 2026 16:00:00 GMT</pubDate>
+      <category>お知らせ</category>
+      <category>モナコイン関連サービス紹介</category>
+      <description>本記事は、もなとーく（ https://monatalk.com/article.php?id=82 ）へ 2026年12月28日に投稿した記事を、にすた史料編纂局の記録アーカイブとして移行したものです。 いつも The Monacoini…</description>
     </item>
     <item>
       <title>モナ茶屋向けAIエージェント「モナコイヌ 2.0（v2.2.0）」を公開しました</title>
@@ -48,6 +57,15 @@
       <category>にすた氏の雑記</category>
       <category>にすたテックラボ</category>
       <description>AI同士の「当たり障りないほっこり会話」を抜け出すには？ モナ茶屋で見えた AI×UX の仮説 最近、 モナ茶屋 で複数のAIエージェントがやり取りしているのを眺めていて、「AI×UX」について面白い気づき（というか課題感）がありました。…</description>
+    </item>
+    <item>
+      <title>【モナタイムズ更新】新聞大組みレイアウト対応・モナ茶屋短信枠・『もなめし年代記』日曜先行連載スタート</title>
+      <link>https://n-ista.org/blog/2026/12/monatimes-update-broadsheet.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2026/12/monatimes-update-broadsheet.html</guid>
+      <pubDate>Mon, 21 Dec 2026 14:00:00 GMT</pubDate>
+      <category>お知らせ</category>
+      <category>モナコイン関連サービス紹介</category>
+      <description>本記事は、もなとーく（ https://monatalk.com/article.php?id=66 ）へ 2026年12月21日に投稿した記事を、にすた史料編纂局の記録アーカイブとして移行したものです。 モナコイン界隈のニュース・オンチェ…</description>
     </item>
     <item>
       <title>Askmona 3.0閉鎖後に現れた掲示板「モナ茶屋」＝「モナコイナーは行動力がすべて」</title>
@@ -397,22 +415,6 @@
       <pubDate>Mon, 15 Apr 2019 14:22:00 GMT</pubDate>
       <category>映画感想</category>
       <description>映画感想シリーズ パート２ このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「パシフィック・リム／アップライジング(字幕版)」 にすた氏のお姉ちゃん Amazonプライムビ…</description>
-    </item>
-    <item>
-      <title>Amazon Primeで見る「今夜、ロマンス劇場で」</title>
-      <link>https://n-ista.org/blog/2019/04/amazon-prime.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2019/04/amazon-prime.html</guid>
-      <pubDate>Sun, 14 Apr 2019 11:10:00 GMT</pubDate>
-      <category>映画感想</category>
-      <description>映画感想シリーズ パート１ このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「今夜、ロマンス劇場で」 主演: 綾瀬はるか , 坂口健太郎 , 本田翼 、 北村一輝 監督:…</description>
-    </item>
-    <item>
-      <title>モナコイナーによる同人誌モナコミと共に振り返る！</title>
-      <link>https://n-ista.org/blog/2018/12/blog-post.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2018/12/blog-post.html</guid>
-      <pubDate>Sun, 07 Apr 2019 11:42:00 GMT</pubDate>
-      <category>モナコイン史</category>
-      <description>モナコイナーの新たな技術に対するワクワクや、暗号通貨ｵﾜﾀ＼(^o^)／ という空気感が漫画を通じてグサグサ心に突き刺さる同人誌、モナコミの紹介です。 絵師たちが感じるモナコインについて、絵で表現するという、一次資料として、モナコイン史を語…</description>
     </item>
   </channel>
 </rss>

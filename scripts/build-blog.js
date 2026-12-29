@@ -140,6 +140,7 @@ function buildHeader(relPrefix, activeBlog = true) {
       <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
         <a href="${relPrefix}index.html" class="site-nav__link">概要</a>
         <a href="${relPrefix}blog/index.html" class="site-nav__link${activeBlog ? " is-active" : ""}"${activeBlog ? ' aria-current="page"' : ""}>記録ブログ</a>
+        <a href="${relPrefix}monameshi/index.html" class="site-nav__link">連載小説</a>
         <a href="https://portal.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">日刊情報紙</a>
         <a href="${relPrefix}team/index.html" class="site-nav__link">局員・関係</a>
         <a href="${relPrefix}policy/index.html" class="site-nav__link">方針・規程</a>
@@ -317,13 +318,13 @@ ${buildHeader(relPrefix, true)}
             <h1 class="article-title">${escapeHtml(post.title)}</h1>
           </header>
 
-          <p class="article-notice">※ 本記事の内容は執筆日（${escapeHtml(dateDot)}）時点の情報です。現在では状況や仕様が変わり、正確でなくなっている可能性があります。</p>
-
           <div class="article-body blogger-body">
             ${bodyHtml}
           </div>
 
 ${sealBoxHtml}
+
+          <p class="article-notice">※ 本記事の内容は執筆日（${escapeHtml(dateDot)}）時点の情報であり、サービスの終了や仕様変更などにより、現在では正確でなくなっている可能性があります。</p>
 
           <div class="share-box" aria-label="この記事を共有">
             <p class="share-box__title">Share</p>

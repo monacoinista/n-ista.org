@@ -53,6 +53,7 @@
       <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
         <a href="../../../index.html" class="site-nav__link">概要</a>
         <a href="../../../blog/index.html" class="site-nav__link is-active" aria-current="page">記録ブログ</a>
+        <a href="../../../monameshi/index.html" class="site-nav__link">連載小説</a>
         <a href="https://portal.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">日刊情報紙</a>
         <a href="../../../team/index.html" class="site-nav__link">局員・関係</a>
         <a href="../../../policy/index.html" class="site-nav__link">方針・規程</a>
@@ -85,8 +86,6 @@
             <h1 class="article-title">【2023年版】BTCPayServer（Monacoin）体験用サンプルページ</h1>
           </header>
 
-          <p class="article-notice">※ 本記事の内容は執筆日（2023.10.14）時点の情報です。現在では状況や仕様が変わり、正確でなくなっている可能性があります。</p>
-
           <div class="article-body blogger-body">
             <table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin-left: auto; margin-right: auto;"><tbody><tr><td style="text-align: center;"><a href="../../../assets/blog/8MK_3725.JPG" style="margin-left: auto; margin-right: auto;"><img alt="" border="0" data-original-height="641" data-original-width="1200" height="342" src="../../../assets/blog/8MK_3725.JPG" width="640" /></a></td></tr><tr><td class="tr-caption" style="text-align: center;">BTCPAYServerを使う際のイメージ画像</td></tr></tbody></table><br /><p>BTCPayServer（Monacoin）（仮称）は、オープンソースで開発されている決済システムです。</p><p>対面でもネット上でも使用可能です。</p><div>支払期日（今回は１０分）を設定し、送金（トランザクション作成）後、一定の認証数（今回は０認証）に達すると、決済が完了した旨が表示されます。<br /><br />決済に使用するモナコインアドレスも、毎回変わるので、プライバシーもばっちりですし、入金も請求ごとにID管理をすることもできます。<br /><br />モナコイン導入に関する開発を行ったのは今は亡き者と自称する<a href="https://note.mu/cryptcoin_junkey" target="_blank">無職業者BOT</a>師です。<br />こちらも併せてご覧ください。<br /><br /><ol><li><a href="https://note.mu/cryptcoin_junkey/n/nc6edde15fcc8" target="_blank">BTCPayServer はモナコインのサービスをどう変える？ (1 of 3)</a>（note by&nbsp;<a href="https://note.mu/cryptcoin_junkey" target="_blank">cryptcoin_junkey</a>）</li><li><a href="https://note.mu/cryptcoin_junkey/n/nf2696a17055b" target="_blank">BTCPayServer はモナコインのサービスをどう変える？ (2 of 3)</a>（note by&nbsp;<a href="https://note.mu/cryptcoin_junkey" target="_blank">cryptcoin_junkey</a>）</li><li><a href="https://note.mu/cryptcoin_junkey/n/nf2696a17055b" target="_blank">BTCPayServer はモナコインのサービスをどう変える？ (3 of 3)</a>（note by&nbsp;<a href="https://note.mu/cryptcoin_junkey" target="_blank">cryptcoin_junkey</a>）</li></ol><br /><br />公式のツイートも、「わかってる」ので、ご紹介。</div><div><br /></div><div><blockquote class="twitter-tweet"><p dir="ltr" lang="ja">Monacoin (モナー) support to the docker deployment (by <a href="https://twitter.com/WakiyamaP?ref_src=twsrc%5Etfw">@WakiyamaP</a>)<br /><br /> /\__/\ /<br />（　´∀｀）＜　オマエモナー<br />（　　　） 　＼＿＿＿＿＿<br /> ｜ ｜　|<br />（＿_)＿）</p>— BTCPay Server (@BtcpayServer) <a href="https://twitter.com/BtcpayServer/status/1068859128724905985?ref_src=twsrc%5Etfw">December 1, 2018</a></blockquote> </div><div><br />この記事の下部が想定する使い方は、店頭用で、QRコードで商品確認及び説明画面に誘導し、顧客のスマートフォンで決済画面へ進んでもらう方法か、店頭に設置したタブレットなどのディスプレイを使い、店員が金額が決済画面へのボタンを選択して、ディスプレイに決済画面に表示させ、QRコードを顧客のスマートフォンで読み取ってもらう等の運用でしょうか。<br /><br />オンラインマーケットについては、APIで連携をすることで、在庫管理などもできるかと思います。</div><div>WoocommerceやShopfyと連携ができるようです。</div><div>Shopfyは会計freeeとも連携しているので、経理作業の自動化もできるかもしれません。<br /><br />決済が確認できると、チェックマークが表示されるので、わかりやすいです。<br /><hr style="text-align: center;" />
 <style> .btcpay-form { display: inline-flex; align-items: center; justify-content: center; } .btcpay-form--inline { flex-direction: row; } .btcpay-form--block { flex-direction: column; } .btcpay-form--inline .submit { margin-left: 15px; } .btcpay-form--block select { margin-bottom: 10px; } .btcpay-form .btcpay-custom-container{ text-align: center; }.btcpay-custom { display: flex; align-items: center; justify-content: center; } .btcpay-form .plus-minus { cursor:pointer; font-size:25px; line-height: 25px; background: #DFE0E1; height: 30px; width: 45px; border:none; border-radius: 60px; margin: auto 5px; display: inline-flex; justify-content: center; } .btcpay-form select { -moz-appearance: none; -webkit-appearance: none; appearance: none; color: currentColor; background: transparent; border:1px solid transparent; display: block; padding: 1px; margin-left: auto; margin-right: auto; font-size: 11px; cursor: pointer; } .btcpay-form select:hover { border-color: #ccc; } .btcpay-form option { color: #000; background: rgba(0,0,0,.1); } .btcpay-input-price { -moz-appearance: textfield; border: none; box-shadow: none; text-align: center; font-size: 25px; margin: auto; border-radius: 5px; line-height: 35px; background: #fff; }.btcpay-input-price::-webkit-outer-spin-button, .btcpay-input-price::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } </style>
@@ -111,6 +110,8 @@
               
             </div>
           </aside>
+
+          <p class="article-notice">※ 本記事の内容は執筆日（2023.10.14）時点の情報であり、サービスの終了や仕様変更などにより、現在では正確でなくなっている可能性があります。</p>
 
           <div class="share-box" aria-label="この記事を共有">
             <p class="share-box__title">Share</p>
