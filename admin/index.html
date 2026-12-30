@@ -18,6 +18,9 @@
   <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
   <link rel="stylesheet" href="../css/style.css">
   <style>
+    .admin-container {
+      max-width: 1440px;
+    }
     .admin-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -28,8 +31,14 @@
     }
     @media (min-width: 960px) {
       .admin-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+        gap: 28px;
         align-items: start;
+      }
+    }
+    @media (min-width: 1200px) {
+      .admin-grid {
+        grid-template-columns: minmax(420px, 1fr) minmax(560px, 1.45fr);
       }
     }
     .field {
@@ -210,6 +219,7 @@
         position: sticky;
         top: calc(var(--header-height) + 20px);
         max-height: calc(100vh - var(--header-height) - 40px);
+        padding: 26px 32px;
       }
     }
     .preview-box__label {
@@ -448,7 +458,7 @@
     </section>
 
     <section class="section">
-      <div class="container">
+      <div class="container admin-container">
         <div class="admin-grid">
           <!-- Editor Form -->
           <div>
