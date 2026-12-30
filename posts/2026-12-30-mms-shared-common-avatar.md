@@ -1,17 +1,17 @@
 ---
-title: モナコインアドレスから一意のアイコン生成！「mms-shared」公開
+title: モナコイン共通アバター「モナ柄（もながら）」公開（外部サイト埋め込み対応）
 date: 2026-12-30 08:00
 category: お知らせ, にすたテックラボ, モナコイン関連サービス紹介
 featured: false
 block: 4203010
 ---
 
-モナコインのアドレスから、誰でも同じルールで一意のアイコン（SVG）と識別番号（`MMS-XXXX-XXXX`）を生成できる共通アバターライブラリ **「mms-shared」** を公開しました。
+モナコインのアドレスから、誰でも同じルールで一意のアイコン（SVG）と識別番号（`MMS-XXXX-XXXX`）を生成できる共通アバター **「モナ柄（もながら）」**（ライブラリ名：`mms-shared`）を公開しました。
 
-掲示板・個人ブログ・ゲーム・ツールなどモナコイン界隈の複数サイトをまたいでも、**「同じアドレス＝同じアイコン」** としてゆるく認識できる共通規格を目指して制作したものです。ユーザー登録や画像のアップロードは不要で、外部サーバーへの通信も行わずにブラウザ単体で動作します。
+コンセプトは **「Know Your Mona — 本人確認ゼロで、同じアドレス＝同じ柄。」** です。掲示板・個人ブログ・ゲーム・ツールなどモナコイン界隈の複数サイトをまたいでも、**「同じアドレス＝同じ柄」** としてゆるく認識できる共通規格を目指して制作しました。ユーザー登録や画像のアップロードは不要で、外部サーバーへの通信も行わずにブラウザ単体で動作します。
 
-- 自分のアイコン確認＆埋め込みコード生成：[https://monacoinista.github.io/mms-shared/embed.html](https://monacoinista.github.io/mms-shared/embed.html)
-- GitHub リポジトリ：[https://github.com/monacoinista/mms-shared](https://github.com/monacoinista/mms-shared)
+- 自分の「モナ柄」確認＆埋め込みコード生成：[https://monacoinista.github.io/mms-shared/embed.html](https://monacoinista.github.io/mms-shared/embed.html)
+- GitHub リポジトリ（`mms-shared`）：[https://github.com/monacoinista/mms-shared](https://github.com/monacoinista/mms-shared)
 
 ## 選べる4種類のアイコンスタイル
 ![画像 1](https://n-ista.org/assets/blog/2026-12-30-mms-shared-common-avatar-260e37b0.png)
@@ -24,13 +24,13 @@ block: 4203010
 
 どのスタイルも白背景・ダークモードの両方で輪郭が溶けないよう調整しています。||ちなみに初期試作では史料編纂局シルエットにモナ猫耳を生やしてみたのですが、あまりに世界観と合わず即ボツになり、代わりに中立スタイルとして破線モナーを独立させた経緯があります。||
 
-## 自分のアイコンを確認・保存する方法
+## 自分の「モナ柄」を確認・保存する方法
 
-自分のモナコインアドレスがどんなアイコンになるかは、以下の2通りの方法ですぐに確認できます。
+自分のモナコインアドレスがどんな柄になるかは、以下の2通りの方法ですぐに確認できます。
 
 ### 手軽に確認＆SNSアイコンとして保存する（ウォレット連携不要）
 
-- [埋め込みコード生成ページ（embed.html）](https://monacoinista.github.io/mms-shared/embed.html) を開き、入力欄に自分のモナコインアドレス（`M...`）を貼り付けます
+- 自分の柄は、[埋め込みコード生成ページ（embed.html）](https://monacoinista.github.io/mms-shared/embed.html) を開き、入力欄にモナコインアドレス（`M...`）を貼り付けるだけで確認できます
 - 4つのスタイルを切り替えながら、白・紙・黒の背景や縮小時の見え方をその場で確認できます
 - **「512px PNG保存」** または **「SVG保存」** を押すと、高解像度のアイコン画像をそのままダウンロードできます（X・Discord・モナ茶屋・もなとーく等のプロフィール画像にもご自由にお使いください）
 
