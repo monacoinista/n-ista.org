@@ -9,8 +9,8 @@
     {
       "id": "https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html",
       "url": "https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html",
-      "title": "モナコインアドレスから一意のアイコン生成！「mms-shared」公開",
-      "summary": "モナコインのアドレスから、誰でも同じルールで一意のアイコン（SVG）と識別番号（ MMS-XXXX-XXXX ）を生成できる共通アバターライブラリ 「mms-shared」 を公開しました。 掲示板・個人ブログ・ゲーム・ツールなどモナコイン…",
+      "title": "モナコイン共通アバター「モナ柄（もながら）」公開（外部サイト埋め込み対応）",
+      "summary": "モナコインのアドレスから、誰でも同じルールで一意のアイコン（SVG）と識別番号（ MMS-XXXX-XXXX ）を生成できる共通アバター 「モナ柄（もながら）」 （ライブラリ名： mms-shared ）を公開しました。 コンセプトは 「K…",
       "date_published": "2026-12-30T08:00:00+09:00",
       "tags": [
         "お知らせ",

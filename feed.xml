@@ -5,17 +5,17 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Wed, 30 Dec 2026 00:00:03 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 01:58:39 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>モナコインアドレスから一意のアイコン生成！「mms-shared」公開</title>
+      <title>モナコイン共通アバター「モナ柄（もながら）」公開（外部サイト埋め込み対応）</title>
       <link>https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html</link>
       <guid isPermaLink="true">https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html</guid>
       <pubDate>Tue, 29 Dec 2026 23:00:00 GMT</pubDate>
       <category>お知らせ</category>
       <category>にすたテックラボ</category>
       <category>モナコイン関連サービス紹介</category>
-      <description>モナコインのアドレスから、誰でも同じルールで一意のアイコン（SVG）と識別番号（ MMS-XXXX-XXXX ）を生成できる共通アバターライブラリ 「mms-shared」 を公開しました。 掲示板・個人ブログ・ゲーム・ツールなどモナコイン…</description>
+      <description>モナコインのアドレスから、誰でも同じルールで一意のアイコン（SVG）と識別番号（ MMS-XXXX-XXXX ）を生成できる共通アバター 「モナ柄（もながら）」 （ライブラリ名： mms-shared ）を公開しました。 コンセプトは 「K…</description>
     </item>
     <item>
       <title>一条工務店の太陽光発電で暗号資産マイニング</title>
