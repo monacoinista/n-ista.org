@@ -5,8 +5,17 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Thu, 31 Dec 2026 08:47:01 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 15:13:47 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>モナコイン13周年と第4回半減期おめでとう！便乗の「にすた史料編纂局」を開局</title>
+      <link>https://n-ista.org/blog/2027/01/opening-2027.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2027/01/opening-2027.html</guid>
+      <pubDate>Thu, 31 Dec 2026 15:00:00 GMT</pubDate>
+      <category>お知らせ</category>
+      <category>モナコイン史</category>
+      <description>あけましておめでとうございます！2014年1月1日の誕生から数えて、本日2027年1月1日で モナコインは13周年 を迎えました。移り変わりの激しい暗号資産の世界で、13年間途切れることなくブロックが刻まれ続け、いまも独自の文化とコミュニテ…</description>
+    </item>
     <item>
       <title>モナコイン共通アバター「モナ柄（もながら）」公開（外部サイト埋め込み対応）</title>
       <link>https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html</link>
@@ -409,14 +418,6 @@
       <pubDate>Thu, 18 Apr 2019 12:04:00 GMT</pubDate>
       <category>にすた氏の雑記</category>
       <description>みんな買うで！（Kindle版とハードカバー版） 発売日は、2019年4月26日です。 ザ・テクノロジー マンガでわかる11の最新技術 (NewsPicks Comic) 春夏アキト先生の代表作はこちら。 ＊モナコイナー的な視点 Monap…</description>
-    </item>
-    <item>
-      <title>Amazon Primeで見る「シェフ　三ツ星フードトラック始めました (字幕版)」</title>
-      <link>https://n-ista.org/blog/2019/04/amazon-prime_17.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2019/04/amazon-prime_17.html</guid>
-      <pubDate>Wed, 17 Apr 2019 13:14:00 GMT</pubDate>
-      <category>映画感想</category>
-      <description>映画感想シリーズ パート3 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「シェフ 三ツ星フードトラック始めました (字幕版)」 にすた氏のお姉ちゃん 昨日寝る前にアマプ…</description>
     </item>
   </channel>
 </rss>

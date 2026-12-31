@@ -7,6 +7,17 @@
   "language": "ja",
   "items": [
     {
+      "id": "https://n-ista.org/blog/2027/01/opening-2027.html",
+      "url": "https://n-ista.org/blog/2027/01/opening-2027.html",
+      "title": "モナコイン13周年と第4回半減期おめでとう！便乗の「にすた史料編纂局」を開局",
+      "summary": "あけましておめでとうございます！2014年1月1日の誕生から数えて、本日2027年1月1日で モナコインは13周年 を迎えました。移り変わりの激しい暗号資産の世界で、13年間途切れることなくブロックが刻まれ続け、いまも独自の文化とコミュニテ…",
+      "date_published": "2027-01-01T00:00:00+09:00",
+      "tags": [
+        "お知らせ",
+        "モナコイン史"
+      ]
+    },
+    {
       "id": "https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html",
       "url": "https://n-ista.org/blog/2026/12/mms-shared-common-avatar.html",
       "title": "モナコイン共通アバター「モナ柄（もながら）」公開（外部サイト埋め込み対応）",
@@ -505,16 +516,6 @@
       "date_published": "2019-04-18T12:04:00Z",
       "tags": [
         "にすた氏の雑記"
-      ]
-    },
-    {
-      "id": "https://n-ista.org/blog/2019/04/amazon-prime_17.html",
-      "url": "https://n-ista.org/blog/2019/04/amazon-prime_17.html",
-      "title": "Amazon Primeで見る「シェフ　三ツ星フードトラック始めました (字幕版)」",
-      "summary": "映画感想シリーズ パート3 このシリーズでは、とあるお姉さんの見た映画を、もう少しネタバレ気味で感想を書いていくコーナーです。 今回はこちら。 「シェフ 三ツ星フードトラック始めました (字幕版)」 にすた氏のお姉ちゃん 昨日寝る前にアマプ…",
-      "date_published": "2019-04-17T13:14:00Z",
-      "tags": [
-        "映画感想"
       ]
     }
   ]
