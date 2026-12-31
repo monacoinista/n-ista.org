@@ -1533,7 +1533,7 @@
           }
           setStatus("Mpurse で承認待ち...");
           const selfAddr = await window.mpurse.getAddress();
-          const txHash = await window.mpurse.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
+          const txHash = await window.mpurse.sendAsset(selfAddr, "MONA", 0.001, "plain", memo);
           if (txHash && typeof txHash === "string") {
             elTxid.value = txHash;
             if (!elBlock.value.trim()) {

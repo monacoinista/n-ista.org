@@ -1157,7 +1157,7 @@ function initStampMode() {
       setStampBusy(true, "承認待ち...");
       statusEl.textContent = "Mpurse / Monakeys で承認待ち...";
       const selfAddr = await provider.getAddress();
-      const txHash = await provider.sendAsset(selfAddr, "MONA", 0.0001, "plain", memo);
+      const txHash = await provider.sendAsset(selfAddr, "MONA", 0.001, "plain", memo);
       if (!txHash || typeof txHash !== "string") {
         statusEl.textContent = "TXID を取得できませんでした。ウォレットの履歴を確認してください。";
         sealBox.scrollIntoView({ behavior: "smooth", block: "center" });
