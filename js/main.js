@@ -1263,10 +1263,10 @@ function initArticleTips() {
   box.innerHTML = `
     <div class="tip-box__head">
       <h2 class="tip-box__title">投げ銭（MONA）</h2>
-      <span class="tip-box__total">累計受取: <strong data-tip-total>— MONA</strong></span>
+      <span class="tip-box__total">編纂局 累計受取: <strong data-tip-total>— MONA</strong></span>
     </div>
     <p class="tip-box__desc">
-      ${subject}が参考になった・面白かったと感じた方は、ウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）からモナコインで投げ銭できます（<a href="${monakeysGuideHref}" style="text-decoration:underline;">Monakeys の始め方</a>）。送金メモ（<code>${tipMemo}</code>）で${targetNoun}に紐づけられ、送っていただいた方のアドレスから生成したアイコンとともに謝辞欄へ記録を表示します。
+      ${subject}が参考になった・面白かったと感じた方は、ウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）からモナコインで投げ銭できます（<a href="${monakeysGuideHref}" style="text-decoration:underline;">Monakeys の始め方</a>）。ご支援いただくと、送っていただいた方のアドレスから生成したアイコンとともに謝辞欄へ記録を表示します。
     </p>
     <div class="tip-controls">
       <div class="tip-presets" role="group" aria-label="投げ銭プリセット数量">
@@ -1334,13 +1334,9 @@ function initArticleTips() {
       allIncoming.push(t);
     }
 
-    const articleTagged = allIncoming.filter((t) => {
-      const hay = `${t.memo || ""} ${t.opReturn || ""} ${t.message || ""}`;
-      return hay.includes(hashPart);
-    });
-    const articleTotal = articleTagged.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+    const totalReceived = allIncoming.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
 
-    elTotal.textContent = `${articleTotal.toLocaleString("ja-JP", { maximumFractionDigits: 4 })} MONA`;
+    elTotal.textContent = `${totalReceived.toLocaleString("ja-JP", { maximumFractionDigits: 4 })} MONA`;
     if (!allIncoming.length) {
       elSendersWrap.style.display = "none";
       return;
