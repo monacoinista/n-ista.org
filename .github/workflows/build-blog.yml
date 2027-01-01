@@ -8,7 +8,9 @@ on:
       - "posts/**"
       - "data/posts.json"
       - "data/stamps.json"
+      - "data/monameshi-episodes.json"
       - "scripts/build-blog.js"
+      - "scripts/build-monameshi.js"
   schedule:
     # 毎時0分（JSTも毎時0分）に予約投稿をチェック・自動公開
     - cron: "0 * * * *"
@@ -34,13 +36,15 @@ jobs:
           node-version: "20"
 
       - name: Build static blog pages and feeds
-        run: node scripts/build-blog.js
+        run: |
+          node scripts/build-blog.js
+          node scripts/build-monameshi.js --episodes-only
 
       - name: Commit generated files if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add blog index.html feed.xml feed.json data/posts-index.json
+          git add blog index.html feed.xml feed.json data/posts-index.json monameshi
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

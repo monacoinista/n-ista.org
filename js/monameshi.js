@@ -171,15 +171,74 @@
     const m = epStr.match(/第([1-5])編/);
     if (m) return Number(m[1]);
     if (item.id === "ep00" || /第0話|プロローグ/.test(`${epStr} ${item.title || ""}`)) {
-      return 1;
+      return 0;
     }
     return 1;
   }
 
+  const SITE_MONAMESHI_BASE = "https://n-ista.org/monameshi";
   let selectedArc = 1;
   let currentEpisodes = [];
   let currentNext = null;
   let currentLoggedIn = false;
+  let activeEpId = (() => {
+    try {
+      const raw = new URLSearchParams(window.location.search).get("ep") || "";
+      return raw.trim();
+    } catch (_err) {
+      return "";
+    }
+  })();
+  let hasHandledInitialDeepLink = false;
+
+  function syncEpisodeQueryParam(epId) {
+    if (!epId) return;
+    activeEpId = String(epId);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("ep") !== activeEpId) {
+        url.searchParams.set("ep", activeEpId);
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch (_err) {}
+  }
+
+  function buildEpisodeShareUrl(ep) {
+    const id = ep && ep.id ? String(ep.id).trim() : "";
+    if (id && /^ep\d+$/i.test(id)) {
+      return `${SITE_MONAMESHI_BASE}/${encodeURIComponent(id)}/`;
+    }
+    return `${SITE_MONAMESHI_BASE}/`;
+  }
+
+  function buildEpisodeTweetIntent(ep, shareUrl) {
+    const epLabel = ep && ep.ep ? `${ep.ep}「${ep.title || ""}」` : `「${(ep && ep.title) || ""}」`;
+    const suffix = ep && ep.isEarlyAccess ? "（ウォレット連携で先読み公開中）" : "";
+    const text = `『もなめし年代記』${epLabel}${suffix}\n#もなめし年代記 #モナコイン`;
+    return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        resolve();
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
 
   function updateArcCoverStates(episodes) {
     document.querySelectorAll("[data-arc-select]").forEach((btn) => {
@@ -191,7 +250,9 @@
       const arcEps = (episodes || []).filter((e) => getEpisodeArcNumber(e) === arcNum);
       btn.classList.toggle("is-unreleased", arcEps.length === 0);
       if (stateEl) {
-        if (arcEps.length > 0) {
+        if (arcNum === 0) {
+          stateEl.textContent = arcEps.length > 0 ? "第0話（公開中）" : "第0話（未公開）";
+        } else if (arcEps.length > 0) {
           const hasEarly = arcEps.some((e) => e.isEarlyAccess);
           stateEl.textContent = hasEarly
             ? `第${arcNum}編（${arcEps.length}話・先読みあり）`
@@ -203,8 +264,8 @@
     });
   }
 
-  function renderArc(arcNum, shouldScroll = false) {
-    selectedArc = arcNum || 1;
+  function renderArc(arcNum, shouldScroll = false, preferredEpId = "") {
+    selectedArc = Number.isInteger(arcNum) && arcNum >= 0 ? arcNum : 1;
     updateArcCoverStates(currentEpisodes);
 
     const arcEpisodes = currentEpisodes.filter((e) => getEpisodeArcNumber(e) === selectedArc);
@@ -247,7 +308,12 @@
     }
 
     let initialIdx = 0;
-    if (currentLoggedIn) {
+    const matchedPrefIdx = preferredEpId
+      ? arcEpisodes.findIndex((e) => e && String(e.id || "").toLowerCase() === String(preferredEpId).toLowerCase())
+      : -1;
+    if (matchedPrefIdx >= 0) {
+      initialIdx = matchedPrefIdx;
+    } else if (currentLoggedIn) {
       initialIdx = arcEpisodes.length - 1;
     } else {
       for (let i = arcEpisodes.length - 1; i >= 0; i--) {
@@ -258,8 +324,11 @@
       }
     }
 
-    const showEpisode = (idx) => {
+    const showEpisode = (idx, syncUrl = true) => {
       const s = arcEpisodes[idx] || arcEpisodes[0];
+      if (syncUrl && s && s.id) {
+        syncEpisodeQueryParam(s.id);
+      }
       const buttonsHtml = arcEpisodes
         .map((item, i) => {
           const badge = item.isEarlyAccess
@@ -306,7 +375,6 @@
         bodySection = `
           <div style="color:var(--color-secondary);line-height:1.95;">${renderStoryParagraphs(s.body || s.text || s.content || s.excerpt || "")}</div>
           ${previewNote}
-          ${nextHtml}
         `;
       }
 
@@ -329,11 +397,15 @@
 
       const prevEp = idx > 0 ? arcEpisodes[idx - 1] : null;
       const nextEp = idx < arcEpisodes.length - 1 ? arcEpisodes[idx + 1] : null;
+      const hasPrevArc =
+        selectedArc > 0 && currentEpisodes.some((e) => getEpisodeArcNumber(e) === selectedArc - 1);
       const hasNextArc =
         selectedArc < 5 && currentEpisodes.some((e) => getEpisodeArcNumber(e) === selectedArc + 1);
       const prevBtnHtml = prevEp
         ? `<button type="button" class="btn btn--outline btn--sm" data-ep-nav="${idx - 1}">&larr; 前の話（${escapeHtml(prevEp.ep || `第${idx}話`)}）</button>`
-        : "";
+        : hasPrevArc
+          ? `<button type="button" class="btn btn--outline btn--sm" data-prev-arc="${selectedArc - 1}">&larr; ${selectedArc === 1 ? "第0話（プロローグ）へ" : `第${selectedArc - 1}編へ`}</button>`
+          : "";
       const nextBtnHtml = nextEp
         ? `<button type="button" class="btn btn--primary btn--sm monameshi-ep-pager__next" data-ep-nav="${idx + 1}"><span>次の話へ（${escapeHtml(nextEp.ep || `第${idx + 2}話`)}） &rarr;</span>${nextEp.isEarlyAccess ? '<span class="monameshi-badge monameshi-badge--early">先読み</span>' : ""}</button>`
         : hasNextArc
@@ -346,6 +418,18 @@
           ? `<nav class="monameshi-ep-pager" aria-label="エピソード移動">${prevBtnHtml}${nextBtnHtml}</nav>`
           : "";
 
+      const shareUrl = buildEpisodeShareUrl(s);
+      const tweetHref = buildEpisodeTweetIntent(s, shareUrl);
+      const shareBarHtml = `
+        <div class="monameshi-ep-share" aria-label="この話を共有">
+          <span class="monameshi-ep-share__url" title="${escapeHtml(shareUrl)}">${escapeHtml(shareUrl)}</span>
+          <div class="monameshi-ep-share__actions">
+            <a href="${escapeHtml(tweetHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">X でこの話を共有</a>
+            <button type="button" class="btn btn--outline btn--sm" data-copy-ep-url="${escapeHtml(shareUrl)}">URLをコピー</button>
+          </div>
+        </div>
+      `;
+
       elRoot.innerHTML = `
         <div class="monameshi-ep-list">${buttonsHtml}</div>
         <article>
@@ -353,19 +437,43 @@
           <h3 style="margin:0 0 16px;font-size:1.3rem;">${escapeHtml(s.title || "")}</h3>
           ${figureHtml}
           ${bodySection}
+          ${shareBarHtml}
           ${pagerHtml}
         </article>
       `;
 
       elRoot.querySelectorAll("[data-ep-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => showEpisode(Number(btn.getAttribute("data-ep-idx"))));
+        btn.addEventListener("click", () => showEpisode(Number(btn.getAttribute("data-ep-idx")), true));
       });
       elRoot.querySelectorAll("[data-ep-nav]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          showEpisode(Number(btn.getAttribute("data-ep-nav")));
+          showEpisode(Number(btn.getAttribute("data-ep-nav")), true);
           scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
+      const copyBtn = elRoot.querySelector("[data-copy-ep-url]");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          const urlToCopy = copyBtn.getAttribute("data-copy-ep-url") || shareUrl;
+          copyTextToClipboard(urlToCopy)
+            .then(() => {
+              const prev = copyBtn.textContent;
+              copyBtn.textContent = "コピーしました";
+              setTimeout(() => {
+                copyBtn.textContent = prev || "URLをコピー";
+              }, 1800);
+            })
+            .catch(() => {
+              copyBtn.textContent = "コピー失敗";
+            });
+        });
+      }
+      const prevArcBtn = elRoot.querySelector("[data-prev-arc]");
+      if (prevArcBtn) {
+        prevArcBtn.addEventListener("click", () => {
+          renderArc(Number(prevArcBtn.getAttribute("data-prev-arc")), true);
+        });
+      }
       const nextArcBtn = elRoot.querySelector("[data-next-arc]");
       if (nextArcBtn) {
         nextArcBtn.addEventListener("click", () => {
@@ -381,7 +489,7 @@
       }
     };
 
-    showEpisode(initialIdx);
+    showEpisode(initialIdx, Boolean(preferredEpId));
     if (shouldScroll) {
       scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -418,7 +526,33 @@
       return;
     }
 
-    renderArc(selectedArc, false);
+    let targetArc = selectedArc;
+    let targetEpId = activeEpId;
+    let shouldScrollToStory = false;
+
+    if (targetEpId) {
+      const matched = episodes.find(
+        (e) => e && String(e.id || "").toLowerCase() === String(targetEpId).toLowerCase()
+      );
+      if (matched) {
+        targetArc = getEpisodeArcNumber(matched);
+        if (!hasHandledInitialDeepLink) {
+          shouldScrollToStory = true;
+        }
+      } else {
+        const numMatch = String(targetEpId).match(/^ep(\d+)$/i);
+        if (numMatch) {
+          const epNum = Number(numMatch[1]);
+          if (epNum >= 1 && epNum <= 25) {
+            targetArc = Math.min(5, Math.max(1, Math.ceil(epNum / 5)));
+          }
+        }
+        targetEpId = "";
+      }
+      hasHandledInitialDeepLink = true;
+    }
+
+    renderArc(targetArc, shouldScrollToStory, targetEpId);
   }
 
   function initLoreUnlock() {
@@ -522,7 +656,7 @@
     document.querySelectorAll("[data-arc-select]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const arcNum = Number(btn.getAttribute("data-arc-select"));
-        if (arcNum >= 1 && arcNum <= 5) {
+        if (arcNum >= 0 && arcNum <= 5) {
           renderArc(arcNum, true);
         }
       });

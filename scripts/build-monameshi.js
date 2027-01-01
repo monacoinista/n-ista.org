@@ -9,8 +9,11 @@ const fs = require("fs");
 const path = require("path");
 
 const SITE_ROOT = path.resolve(__dirname, "..");
+const SITE_URL = "https://n-ista.org";
 const LORE_PATH = path.join(SITE_ROOT, "data", "LORE_MONAMESHI.md");
-const OUT_PATH = path.join(SITE_ROOT, "monameshi", "index.html");
+const EPISODES_META_PATH = path.join(SITE_ROOT, "data", "monameshi-episodes.json");
+const MONAMESHI_DIR = path.join(SITE_ROOT, "monameshi");
+const OUT_PATH = path.join(MONAMESHI_DIR, "index.html");
 
 function escapeHtml(s) {
   return String(s || "")
@@ -135,12 +138,100 @@ function splitLoreSections(md) {
   return sections;
 }
 
+function getTodayJstDate() {
+  const jst = new Date(Date.now() + 9 * 3600 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(jst.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function resolveCoverFile(ep) {
+  if (!ep || ep.id === "ep00" || Number(ep.arc) === 0) {
+    return "monameshi_cover_ep00.jpg";
+  }
+  const arcNum = Math.min(5, Math.max(1, Number(ep.arc) || 1));
+  return `monameshi_cover_arc${arcNum}.jpg`;
+}
+
+function buildEpisodeRelayHtml(ep) {
+  const epId = String(ep.id || "").trim();
+  const epPrefix = ep.ep ? `${ep.ep}『${ep.title}』` : `『${ep.title}』`;
+  const pageTitle = `${epPrefix} | もなめし年代記`;
+  const desc = String(ep.excerpt || `連載小説『もなめし年代記』${epPrefix}（にすた史料編纂局）`).trim();
+  const pageUrl = `${SITE_URL}/monameshi/${epId}/`;
+  const ogImage = `${SITE_URL}/assets/monameshi/${resolveCoverFile(ep)}`;
+  const targetRel = `../?ep=${encodeURIComponent(epId)}`;
+
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(pageTitle)}</title>
+  <meta name="description" content="${escapeHtml(desc)}">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <!-- OGP -->
+  <meta property="og:title" content="${escapeHtml(pageTitle)}">
+  <meta property="og:description" content="${escapeHtml(desc)}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="${escapeHtml(pageUrl)}">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="og:site_name" content="にすた史料編纂局">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="canonical" href="${escapeHtml(pageUrl)}">
+  <link rel="icon" type="image/png" href="../../assets/mms-logo.png">
+  <meta http-equiv="refresh" content="0; url=${escapeHtml(targetRel)}">
+</head>
+<body>
+  <script>location.replace(${JSON.stringify(targetRel)});</script>
+  <p><a href="${escapeHtml(targetRel)}">${escapeHtml(pageTitle)} を開く</a></p>
+</body>
+</html>
+`;
+}
+
+function buildEpisodeRelayPages() {
+  if (!fs.existsSync(EPISODES_META_PATH)) {
+    console.warn(`Skipped episode relay pages: ${EPISODES_META_PATH} not found.`);
+    return { generated: 0, skippedFuture: 0 };
+  }
+  const episodes = JSON.parse(fs.readFileSync(EPISODES_META_PATH, "utf8"));
+  if (!Array.isArray(episodes)) return { generated: 0, skippedFuture: 0 };
+
+  const todayJst = getTodayJstDate();
+  let generated = 0;
+  let skippedFuture = 0;
+
+  for (const ep of episodes) {
+    if (!ep || !ep.id || !/^ep\d+$/i.test(String(ep.id))) continue;
+    const pub = String(ep.publishDate || "").trim();
+    if (pub && /^\d{4}-\d{2}-\d{2}$/.test(pub) && pub > todayJst) {
+      skippedFuture += 1;
+      continue;
+    }
+    const dir = path.join(MONAMESHI_DIR, String(ep.id));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), buildEpisodeRelayHtml(ep), "utf8");
+    generated += 1;
+  }
+
+  console.log(
+    `Generated ${generated} monameshi episode OGP relay pages (skipped ${skippedFuture} future episodes; todayJst=${todayJst}).`
+  );
+  return { generated, skippedFuture };
+}
+
 function main() {
-  const loreMd = fs.readFileSync(LORE_PATH, "utf8");
-  const sections = splitLoreSections(loreMd);
-  const sectionsHtml = sections
-    .map(
-      (sec) => `        <section class="lore-section is-lore-locked" data-lore-arc="${sec.arc}">
+  const episodesOnly = process.argv.includes("--episodes-only");
+  if (!episodesOnly) {
+    const loreMd = fs.readFileSync(LORE_PATH, "utf8");
+    const sections = splitLoreSections(loreMd);
+    const sectionsHtml = sections
+      .map(
+        (sec) => `        <section class="lore-section is-lore-locked" data-lore-arc="${sec.arc}">
           <div class="lore-section__head">
             <h3 class="lore-section__title">${escapeHtml(sec.heading)}</h3>
             <span class="lore-badge" data-lore-badge>${escapeHtml(sec.badgeText)}</span>
@@ -149,10 +240,10 @@ function main() {
 ${sec.bodyHtml}
           </div>
         </section>`
-    )
-    .join("\n\n");
+      )
+      .join("\n\n");
 
-  const html = `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -229,7 +320,7 @@ ${sec.bodyHtml}
         <div class="section-heading">
           <span class="section-heading__index">01 / Visual Records</span>
           <h2 class="section-heading__title">地図・編別ビジュアル</h2>
-          <p class="section-heading__lead">第一部『常夏群島物語』の舞台地図および第1〜5編のカバーアートです。各編のカバーをクリックすると、下の本編リーダーへ切り替わります。</p>
+          <p class="section-heading__lead">第一部『常夏群島物語』の舞台地図および第0話（プロローグ）・第1〜5編のカバーアートです。各カバーをクリックすると、下の本編リーダーへ切り替わります。</p>
         </div>
 
         <figure class="monameshi-map">
@@ -238,6 +329,13 @@ ${sec.bodyHtml}
         </figure>
 
         <div class="monameshi-gallery" role="group" aria-label="編別カバー選択">
+          <button type="button" class="monameshi-cover monameshi-cover--btn" data-arc-select="0" aria-pressed="false">
+            <img src="../assets/monameshi/monameshi_cover_ep00.jpg" alt="第0話プロローグカバー">
+            <span class="monameshi-cover__cap">
+              <span>PROLOGUE</span>
+              <span class="monameshi-cover__state" data-arc-state="0">第0話（公開中）</span>
+            </span>
+          </button>
           <button type="button" class="monameshi-cover monameshi-cover--btn is-active" data-arc-select="1" aria-pressed="true">
             <img src="../assets/monameshi/monameshi_cover_arc1.jpg" alt="第1編カバー">
             <span class="monameshi-cover__cap">
@@ -360,9 +458,12 @@ ${sectionsHtml}
 </html>
 `;
 
-  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
-  fs.writeFileSync(OUT_PATH, html, "utf8");
-  console.log(`Generated ${OUT_PATH} (${sections.length} lore sections, ${html.length} chars)`);
+    fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+    fs.writeFileSync(OUT_PATH, html, "utf8");
+    console.log(`Generated ${OUT_PATH} (${sections.length} lore sections, ${html.length} chars)`);
+  }
+
+  buildEpisodeRelayPages();
 }
 
 main();

@@ -2828,7 +2828,13 @@ body.is-mpurse-verified .supporter-modal .id-card-header .redacted {
 
 @media (min-width: 720px) {
   .monameshi-gallery {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .monameshi-gallery {
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
@@ -3030,6 +3036,32 @@ body.is-mpurse-verified .supporter-modal .id-card-header .redacted {
 .monameshi-story-figure__cap a {
   color: var(--color-primary);
   text-decoration: underline;
+}
+
+.monameshi-ep-share {
+  margin-top: 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-light);
+  background-color: var(--color-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.monameshi-ep-share__url {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--color-secondary);
+  word-break: break-all;
+}
+
+.monameshi-ep-share__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .monameshi-ep-pager {
