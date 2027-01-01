@@ -2633,6 +2633,10 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   line-height: 1.5;
 }
 
+body.is-mpurse-verified .tip-senders__redact-hint {
+  display: none;
+}
+
 .tip-senders__list {
   list-style: none;
   margin: 0;
@@ -2689,6 +2693,15 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+}
+
+.tip-sender__addr .redacted {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  padding: 0 0.32em;
 }
 
 .tip-sender__self-tag {
@@ -2759,9 +2772,22 @@ body.is-mpurse-verified .redacted--block[data-unlock-sec]:not(.is-revealed)::aft
   max-width: 560px;
 }
 
-.supporter-modal__links a {
-  color: var(--color-primary);
-  text-decoration: underline;
+.supporter-modal .id-card-header .redacted {
+  background-image: linear-gradient(var(--color-bg), var(--color-bg));
+  color: transparent;
+  padding: 0.04em 0.32em;
+}
+
+body.is-mpurse-verified .supporter-modal .id-card-header .redacted {
+  background-size: 0% 100%;
+  background-color: rgba(244, 243, 239, 0.14);
+  color: inherit;
+  border-bottom-color: rgba(244, 243, 239, 0.45);
+}
+
+.supporter-modal .id-card-value .redacted,
+.supporter-modal .id-card-sha .redacted {
+  padding: 0.04em 0.3em;
 }
 
 .supporter-modal__note {

@@ -1288,7 +1288,7 @@ function initArticleTips() {
     <p class="tip-status" data-tip-status role="status" aria-live="polite"></p>
     <div class="tip-senders" data-tip-senders style="display:none;">
       <p class="tip-senders__label" data-tip-senders-label>謝辞</p>
-      <p class="tip-senders__note">ご支援ありがとうございます。以下は投げ銭の記録です。</p>
+      <p class="tip-senders__note">ご支援ありがとうございます。以下は投げ銭の記録です。<span class="tip-senders__redact-hint">（アドレス等の個人要素はウォレット連携で黒塗り解除されます）</span></p>
       <ul class="tip-senders__list" data-tip-list></ul>
     </div>
   `;
@@ -1449,34 +1449,31 @@ function initArticleTips() {
         document.body.appendChild(modal);
       }
 
+      const isVerified = Boolean(readWalletState()) || document.body.classList.contains("is-mpurse-verified");
       const idNo = entry.hash
         ? `NO. MMS-${entry.hash.slice(0, 4).toUpperCase()}-${entry.hash.slice(4, 8).toUpperCase()}`
         : "NO. MMS-GUEST";
       const avatarSvg = MmsId ? MmsId.generateIdenticonSvg(entry.hash, "id-card-avatar") : entry.iconSvg;
       const safeAddrAttr = entry.s.sender.replace(/"/g, "&quot;");
-      const txLinkHtml = entry.safeTx
-        ? `<a href="https://insight.electrum-mona.org/insight/tx/${entry.safeTx}" target="_blank" rel="noopener noreferrer">最新TXを見る</a>`
-        : "";
-      const addrLinkHtml =
-        entry.s.sender && entry.s.sender !== "unknown"
-          ? `<a href="https://insight.electrum-mona.org/insight/address/${encodeURIComponent(entry.s.sender)}" target="_blank" rel="noopener noreferrer">アドレス履歴</a>`
-          : "";
       const badgesHtml = `<span class="tip-sender__badges">${renderBadgePill(entry.countBadge)}${renderBadgePill(entry.amountBadge)}</span>`;
       const selfSuffix = entry.isSelf ? ' <span class="tip-sender__self-tag">あなた</span>' : "";
+      const modalNote = isVerified
+        ? "※ オンチェーンの公開送金情報のみを表示しています（閲覧履歴や資産残高は表示されません）。"
+        : "※ アドレス・識別番号などの個人要素はウォレット連携で黒塗り解除されます（オンチェーンの公開送金情報のみを表示しています）。";
 
       modal.innerHTML = `
         <div class="agent-modal__dialog supporter-modal__dialog">
           <div class="id-card rank-${entry.topTier}">
             <div class="id-card-header">
               <span class="id-card-header-title">にすた史料編纂局 / SUPPORTER ID</span>
-              <span class="id-card-header-no">${idNo}</span>
+              <span class="id-card-header-no"><span class="redacted" title="ウォレット連携で解除">${idNo}</span></span>
             </div>
             <div class="id-card-profile">
               ${avatarSvg}
               <div class="id-card-meta">
                 <div class="id-card-meta-row">
                   <span class="id-card-label">ADDRESS</span>
-                  <span class="id-card-value is-mono" title="${safeAddrAttr}">${entry.senderLabel}${selfSuffix}</span>
+                  <span class="id-card-value is-mono"${isVerified ? ` title="${safeAddrAttr}"` : ""}><span class="redacted" title="ウォレット連携で解除">${entry.senderLabel}</span>${selfSuffix}</span>
                 </div>
                 <div class="id-card-meta-row">
                   <span class="id-card-label">SUPPORT</span>
@@ -1489,11 +1486,10 @@ function initArticleTips() {
               </div>
             </div>
             <div class="id-card-footer">
-              <span class="id-card-sha">SHA-256: ${entry.hash || "—"}</span>
-              <span class="supporter-modal__links">${txLinkHtml}${txLinkHtml && addrLinkHtml ? " / " : ""}${addrLinkHtml}</span>
+              <span class="id-card-sha">SHA-256: <span class="redacted" title="ウォレット連携で解除">${entry.hash || "—"}</span></span>
             </div>
           </div>
-          <p class="supporter-modal__note">※ オンチェーンの公開送金情報のみを表示しています（閲覧履歴や資産残高は表示されません）。</p>
+          <p class="supporter-modal__note">${modalNote}</p>
           <div class="agent-modal__actions" style="margin-top: 12px;">
             <button type="button" class="btn btn--outline btn--sm" data-supporter-copy>アドレスをコピー</button>
             <button type="button" class="btn btn--primary btn--sm" data-supporter-close>閉じる</button>
@@ -1507,7 +1503,7 @@ function initArticleTips() {
         btnClose.addEventListener("click", () => modal.classList.remove("is-open"));
       }
       if (btnCopy) {
-        if (!entry.s.sender || entry.s.sender === "unknown") {
+        if (!isVerified || !entry.s.sender || entry.s.sender === "unknown") {
           btnCopy.style.display = "none";
         } else {
           btnCopy.addEventListener("click", async () => {
@@ -1533,13 +1529,13 @@ function initArticleTips() {
       li.className = `tip-sender tip-sender--clickable${entry.isSelf ? " tip-sender--self" : ""}`;
       li.setAttribute("role", "button");
       li.setAttribute("tabindex", "0");
-      li.setAttribute("aria-label", `${entry.senderLabel} の支援者ミニIDカードを表示`);
+      li.setAttribute("aria-label", "支援者ミニIDカードを表示");
       const selfBadge = entry.isSelf ? '<span class="tip-sender__self-tag">あなた</span>' : "";
       li.innerHTML = `
         ${entry.iconSvg}
         <div class="tip-sender__meta">
           <span class="tip-sender__addr-row">
-            <span class="tip-sender__addr" title="${entry.s.sender.replace(/"/g, "&quot;")}">${entry.senderLabel}</span>
+            <span class="tip-sender__addr"><span class="redacted" title="ウォレット連携で解除">${entry.senderLabel}</span></span>
             ${selfBadge}
           </span>
           <span class="tip-sender__badges">${renderBadgePill(entry.countBadge, "tip-sender__badge")}${renderBadgePill(entry.amountBadge, "tip-sender__badge")}</span>
