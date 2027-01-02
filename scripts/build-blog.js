@@ -124,28 +124,34 @@ function buildHeader(relPrefix, activeBlog = true) {
   return `  <header class="site-header">
     <div class="container header-inner">
       <a href="${relPrefix}index.html" class="site-brand">
-        <img src="${relPrefix}assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="34" height="34">
+        <img src="${relPrefix}assets/mms-logo.png" alt="MMS ロゴ" class="brand-mark" width="52" height="52">
         <span class="site-brand__labels">
           <span class="site-brand__ja">にすた史料編纂局</span>
           <span class="site-brand__en">Monacoin-ista Memorial Seeker</span>
         </span>
       </a>
 
-      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
-        <span class="nav-toggle__bar"></span>
-        <span class="nav-toggle__bar"></span>
-        <span class="nav-toggle__bar"></span>
-      </button>
+      <div class="header-right">
+        <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
+          <a href="${relPrefix}index.html" class="site-nav__link">概要</a>
+          <a href="${relPrefix}blog/index.html" class="site-nav__link${activeBlog ? " is-active" : ""}"${activeBlog ? ' aria-current="page"' : ""}>記録ブログ</a>
+          <a href="${relPrefix}monameshi/index.html" class="site-nav__link">連載小説</a>
+          <a href="https://portal.n-ista.org/" class="site-nav__link">日刊情報紙</a>
+          <a href="https://drop.n-ista.org/" class="site-nav__link">配布所</a>
+          <a href="${relPrefix}team/index.html" class="site-nav__link">局員・関係</a>
+          <a href="${relPrefix}policy/index.html" class="site-nav__link">方針・規程</a>
+        </nav>
 
-      <nav id="site-nav" class="site-nav" aria-label="グローバルナビゲーション">
-        <a href="${relPrefix}index.html" class="site-nav__link">概要</a>
-        <a href="${relPrefix}blog/index.html" class="site-nav__link${activeBlog ? " is-active" : ""}"${activeBlog ? ' aria-current="page"' : ""}>記録ブログ</a>
-        <a href="${relPrefix}monameshi/index.html" class="site-nav__link">連載小説</a>
-        <a href="https://portal.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">日刊情報紙</a>
-        <a href="https://drop.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">配布所</a>
-        <a href="${relPrefix}team/index.html" class="site-nav__link">局員・関係</a>
-        <a href="${relPrefix}policy/index.html" class="site-nav__link">方針・規程</a>
-      </nav>
+        <div class="header-actions">
+          <div id="mms-notif-slot" class="mms-notif-slot"></div>
+          <button type="button" class="nav-agent-btn header-wallet-btn" data-agent-open aria-label="ウォレット連携" title="ウォレット連携">ウォレット連携</button>
+          <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニューを開く">
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>`;
 }
@@ -305,7 +311,10 @@ function buildPostPage(post, prevPost, nextPost) {
 
   <!-- Styles -->
   <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-header.css">
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-notify.css">
   <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
+  <script src="https://monacoinista.github.io/mms-shared/mms-notify.js"></script>
   <link rel="stylesheet" href="${relPrefix}css/style.css">
 </head>
 <body>
@@ -496,7 +505,10 @@ function buildIndexPage(posts) {
 
   <!-- Styles -->
   <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-id.css">
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-header.css">
+  <link rel="stylesheet" href="https://monacoinista.github.io/mms-shared/mms-notify.css">
   <script src="https://monacoinista.github.io/mms-shared/mms-id.js"></script>
+  <script src="https://monacoinista.github.io/mms-shared/mms-notify.js"></script>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>

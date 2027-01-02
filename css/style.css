@@ -296,7 +296,7 @@ code {
   transform: translateY(-6.5px) rotate(-45deg);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
   .nav-toggle {
     display: inline-flex;
   }
@@ -330,11 +330,6 @@ code {
 
   .site-nav__link.is-active {
     border-bottom-color: var(--rule-faint);
-  }
-
-  .site-nav .nav-agent-btn {
-    margin-top: 12px;
-    align-self: flex-start;
   }
 }
 

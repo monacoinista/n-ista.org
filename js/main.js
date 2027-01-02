@@ -54,7 +54,7 @@ function initMobileNav() {
 
   // Reset state when resizing back to desktop
   window.addEventListener("resize", () => {
-    if (window.innerWidth >= 768) {
+    if (window.innerWidth > 1020) {
       closeMenu();
     }
   });
@@ -582,9 +582,21 @@ function initMpurseRedaction() {
   const idCardView = modal.querySelector("[data-modal-idcard]");
   const idCardSlot = modal.querySelector("[data-id-card-slot]");
 
-  // Inject 「ウォレット連携」 button into header nav if not already present
+  // Wire existing header 「ウォレット連携」 button, or inject if missing
   const nav = document.querySelector(".site-nav");
-  if (nav && !nav.querySelector("[data-agent-open]")) {
+  const existingAgentBtn = document.querySelector(".site-header [data-agent-open]");
+  if (existingAgentBtn) {
+    if (MmsId) {
+      MmsId.renderHeaderButton(existingAgentBtn, {
+        connected: false,
+        mode: "icon-text",
+        iconClass: "nav-agent-btn__icon",
+        guestLabel: "ウォレット連携",
+      });
+    } else {
+      existingAgentBtn.textContent = "ウォレット連携";
+    }
+  } else if (nav) {
     const navBtn = document.createElement("button");
     navBtn.type = "button";
     navBtn.className = "nav-agent-btn";
@@ -838,6 +850,9 @@ function initMpurseRedaction() {
   const performLogout = async () => {
     clearWalletState();
     applyState("");
+    if (window.MmsNotify && typeof window.MmsNotify.logout === "function") {
+      try { await window.MmsNotify.logout(); } catch (_err) {}
+    }
     try {
       if (window.mpurse && typeof window.mpurse.pseudoDisconnect === "function") {
         await window.mpurse.pseudoDisconnect();
@@ -847,6 +862,31 @@ function initMpurseRedaction() {
     } catch (_err) {}
     showToast("ログアウトし、再検閲（黒塗り）状態に戻しました");
   };
+
+  // Mount unified cross-site notification widget (mms-shared)
+  const notifSlot = document.getElementById("mms-notif-slot");
+  if (notifSlot && window.MmsNotify && typeof window.MmsNotify.mount === "function") {
+    window.MmsNotify.mount({
+      container: notifSlot,
+      siteId: "archive",
+      showToast: (msg) => showToast(msg),
+      onWalletLogin: (addr) => {
+        if (addr) {
+          saveWalletState(addr);
+          applyState(addr);
+        }
+      },
+      onBeforeOpen: () => {
+        const toggle = document.querySelector(".nav-toggle");
+        const siteNav = document.querySelector(".site-nav");
+        if (toggle && siteNav) {
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "メニューを開く");
+          siteNav.classList.remove("is-open");
+        }
+      },
+    });
+  }
 
   logoutBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
