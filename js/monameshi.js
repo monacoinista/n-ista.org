@@ -75,23 +75,45 @@
     return false;
   }
 
+  function isSameEpisode(a, b) {
+    if (!a || !b) return false;
+    const aId = String(a.id || "").trim();
+    const bId = String(b.id || "").trim();
+    if (aId && bId && aId === bId) return true;
+    const aEp = String(a.ep || "").trim();
+    const bEp = String(b.ep || "").trim();
+    if (aEp && bEp && aEp === bEp) return true;
+    return false;
+  }
+
   function buildUnifiedEpisodes(publicStories, gasData) {
     const archiveList = Array.isArray(gasData && gasData.archiveList) ? gasData.archiveList : [];
     const episodes = [];
-    const findIndex = (cand) =>
-      episodes.findIndex(
-        (e) =>
-          (cand.id && e.id === cand.id) ||
-          (cand.ep && e.ep === cand.ep)
-      );
+    const findIndex = (cand) => episodes.findIndex((e) => isSameEpisode(e, cand));
+
+    const upsertPublicEpisode = (item) => {
+      if (!item) return;
+      const idx = findIndex(item);
+      if (idx >= 0) {
+        episodes[idx] = {
+          ...episodes[idx],
+          ...item,
+          body: item.body || item.text || item.content || episodes[idx].body || "",
+          archiveUrl: episodes[idx].archiveUrl || item.archiveUrl || "",
+          isEarlyAccess: false,
+          locked: false,
+        };
+      } else {
+        episodes.push({
+          ...item,
+          isEarlyAccess: false,
+          locked: false,
+        });
+      }
+    };
 
     for (const p of Array.isArray(publicStories) ? publicStories : []) {
-      if (!p) continue;
-      episodes.push({
-        ...p,
-        isEarlyAccess: false,
-        locked: false,
-      });
+      upsertPublicEpisode(p);
     }
 
     const loggedIn = Boolean(gasData && gasData.ok && !gasData.loginRequired);
@@ -102,15 +124,15 @@
           ? [...gasData.stories]
           : [];
       const latestItem = gasData.latest || gasData.story || null;
-      if (
-        latestItem &&
-        !stories.some((x) => x && ((latestItem.id && x.id === latestItem.id) || (latestItem.ep && x.ep === latestItem.ep)))
-      ) {
+      if (latestItem && !stories.some((x) => isSameEpisode(x, latestItem))) {
         stories.push(latestItem);
       }
+      const effectiveLatest = latestItem || (stories.length ? stories[stories.length - 1] : null);
       for (const s of stories) {
         if (!s) continue;
-        const isPub = isEpisodeInArchive(s, archiveList, publicStories);
+        const isLatest = Boolean(effectiveLatest && isSameEpisode(s, effectiveLatest));
+        // 先読みは「現在公開中の最新1話」のみ。それ以前の公開済みエピソードは自動的に一般公開扱い
+        const isPub = !isLatest || isEpisodeInArchive(s, archiveList, publicStories);
         const idx = findIndex(s);
         if (idx >= 0) {
           episodes[idx] = {
@@ -129,15 +151,23 @@
           });
         }
       }
-    } else if (gasData && gasData.teaser && gasData.teaser.title) {
-      const t = gasData.teaser;
-      const isPub = isEpisodeInArchive(t, archiveList, publicStories);
-      if (findIndex(t) < 0 && !isPub) {
-        episodes.push({
-          ...t,
-          isEarlyAccess: true,
-          locked: true,
-        });
+    } else {
+      const gasPublicStories = Array.isArray(gasData && gasData.publicStories)
+        ? gasData.publicStories
+        : [];
+      for (const p of gasPublicStories) {
+        upsertPublicEpisode(p);
+      }
+      if (gasData && gasData.teaser && gasData.teaser.title) {
+        const t = gasData.teaser;
+        const isPub = isEpisodeInArchive(t, archiveList, publicStories);
+        if (findIndex(t) < 0 && !isPub) {
+          episodes.push({
+            ...t,
+            isEarlyAccess: true,
+            locked: true,
+          });
+        }
       }
     }
 
