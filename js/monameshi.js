@@ -27,6 +27,13 @@
       if (m && m[1]) return decodeURIComponent(m[1]);
     } catch (_err) {}
     try {
+      const out = (document.cookie || "").match(/(?:^|;\s*)mms_wallet_out=([^;]+)/);
+      if (out && decodeURIComponent(out[1]).trim() === "1") {
+        try { sessionStorage.removeItem("mms_mpurse_addr"); } catch (_err) {}
+        return "";
+      }
+    } catch (_err) {}
+    try {
       return sessionStorage.getItem("mms_mpurse_addr") || "";
     } catch (_err) {
       return "";

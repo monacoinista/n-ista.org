@@ -179,6 +179,7 @@ function showToast(message) {
    -------------------------------------------------------------------------- */
 const WALLET_STORAGE_KEY = "mms_mpurse_addr";
 const WALLET_COOKIE_NAME = "mms_wallet";
+const WALLET_OUT_COOKIE_NAME = "mms_wallet_out";
 const CLEARANCE_STORAGE_KEY = "mms_clearance_granted_at";
 const MONAKEYS_SHIM_SRC = "https://monakeys.org/shim/0.2.0/pseudo-mpurse.js";
 const MONAKEYS_SHIM_SRI = "sha384-JWwJOXY4HsigrM7SejfCTcuSE8fh6VBSt3mNSU86oGXUkaLzBSB7gGBTYY+88+oG";
@@ -254,6 +255,11 @@ function saveWalletState(addr) {
   try {
     if (window.sessionStorage) sessionStorage.setItem(WALLET_STORAGE_KEY, addr);
   } catch (_err) {}
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${WALLET_OUT_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  if (isNistaDomain()) {
+    document.cookie = `${WALLET_OUT_COOKIE_NAME}=; domain=.n-ista.org; path=/; max-age=0; SameSite=Lax${secure}`;
+  }
   let cookie = `${WALLET_COOKIE_NAME}=${encodeURIComponent(addr)}; path=/; SameSite=Lax`;
   if (isNistaDomain()) cookie += "; domain=.n-ista.org";
   if (window.location.protocol === "https:") cookie += "; Secure";
@@ -268,12 +274,19 @@ function clearWalletState() {
   document.cookie = `${WALLET_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secure}`;
   if (isNistaDomain()) {
     document.cookie = `${WALLET_COOKIE_NAME}=; domain=.n-ista.org; path=/; max-age=0; SameSite=Lax${secure}`;
+    document.cookie = `${WALLET_OUT_COOKIE_NAME}=1; domain=.n-ista.org; path=/; max-age=2592000; SameSite=Lax${secure}`;
   }
 }
 
 function readWalletState() {
   const fromCookie = getCookie(WALLET_COOKIE_NAME);
   if (fromCookie) return fromCookie;
+  if (getCookie(WALLET_OUT_COOKIE_NAME) === "1") {
+    try {
+      if (window.sessionStorage) sessionStorage.removeItem(WALLET_STORAGE_KEY);
+    } catch (_err) {}
+    return null;
+  }
   try {
     return window.sessionStorage ? sessionStorage.getItem(WALLET_STORAGE_KEY) : null;
   } catch (_err) {
@@ -540,7 +553,7 @@ function ensureAgentModal() {
           <a href="${monameshiHref}">もなめし年代記（/monameshi/）</a>
         </div>
         <div class="agent-modal__actions">
-          <button type="button" class="btn btn--outline btn--sm" data-mpurse-logout style="display: none;">通常表示（再検閲）に戻す</button>
+          <button type="button" class="btn btn--outline btn--sm" data-mpurse-logout style="display: none;">ログアウト（再検閲）</button>
           <button type="button" class="btn btn--outline btn--sm" data-agent-close>閉じる</button>
         </div>
       </div>
@@ -653,6 +666,7 @@ function initMpurseRedaction() {
       hex,
       ctx,
       achievements: ach,
+      showLogout: true,
       statsCells: [
         { label: "史料編纂局 (n-ista.org)", value: `${profile.mmsVisits} 回（${profile.mmsDays.length} 日）` },
         { label: "モナタイムズ (portal)", value: portalVal },
@@ -752,6 +766,7 @@ function initMpurseRedaction() {
     }
     document.dispatchEvent(
       new CustomEvent("mms:wallet-state-change", {
+        bubbles: true,
         detail: { verified: Boolean(addr), addr: addr || "", grantedAt },
       })
     );
@@ -820,19 +835,33 @@ function initMpurseRedaction() {
     });
   });
 
+  const performLogout = async () => {
+    clearWalletState();
+    applyState("");
+    try {
+      if (window.mpurse && typeof window.mpurse.pseudoDisconnect === "function") {
+        await window.mpurse.pseudoDisconnect();
+      } else if (window.pseudoMpurse && typeof window.pseudoMpurse.pseudoDisconnect === "function") {
+        await window.pseudoMpurse.pseudoDisconnect();
+      }
+    } catch (_err) {}
+    showToast("ログアウトし、再検閲（黒塗り）状態に戻しました");
+  };
+
   logoutBtns.forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      clearWalletState();
-      applyState("");
-      try {
-        if (window.mpurse && typeof window.mpurse.pseudoDisconnect === "function") {
-          await window.mpurse.pseudoDisconnect();
-        } else if (window.pseudoMpurse && typeof window.pseudoMpurse.pseudoDisconnect === "function") {
-          await window.pseudoMpurse.pseudoDisconnect();
-        }
-      } catch (_err) {}
-      showToast("再検閲（黒塗り）状態に戻しました");
+    btn.addEventListener("click", () => {
+      performLogout();
     });
+  });
+
+  document.addEventListener("mms:logout-request", () => {
+    performLogout();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && document.body.classList.contains("is-mpurse-verified") && !readWalletState()) {
+      applyState("");
+    }
   });
 }
 
