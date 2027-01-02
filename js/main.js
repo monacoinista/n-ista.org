@@ -1192,6 +1192,9 @@ const TIP_RECEIVE_ADDRESS = "MCSRdPZ8ts73rBqB6HcoNiB2DrCT4TmiX7";
 const MMS_GAS_API_URL = "https://script.google.com/macros/s/AKfycbz3mA7vy5xVjY6789870DnpZhR0-IfaOujjy19RN7fzN3JYSYLB_65zSuY9Gy68P-iHOg/exec";
 const TIP_TX_CACHE_KEY = "mms_tip_tx_cache_v1";
 const TIP_TX_CACHE_TTL_MS = 120 * 1000;
+const TIP_RECORD_QUEUE_KEY = "mms_tip_record_queue_v1";
+const ARTICLE_TIPS_CACHE_KEY = "mms_article_tips_cache_v1";
+const ARTICLE_TIPS_CACHE_TTL_MS = 60 * 1000;
 const TIP_MIN_TIMESTAMP_MS = Date.parse("2027-01-01T00:00:00+09:00");
 
 function formatTipDate(tsMs) {
@@ -1232,6 +1235,148 @@ async function fetchTipHistory(address) {
   return txs;
 }
 
+function readTipRecordQueue() {
+  try {
+    const raw = localStorage.getItem(TIP_RECORD_QUEUE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cutoff = Date.now() - 7 * 24 * 3600 * 1000;
+    return parsed.filter((x) => x && x.txid && x.articleId && Number(x.queuedAt || Date.now()) >= cutoff);
+  } catch (_err) {
+    return [];
+  }
+}
+
+function writeTipRecordQueue(list) {
+  try {
+    if (!list || !list.length) {
+      localStorage.removeItem(TIP_RECORD_QUEUE_KEY);
+    } else {
+      localStorage.setItem(TIP_RECORD_QUEUE_KEY, JSON.stringify(list.slice(-30)));
+    }
+  } catch (_err) {}
+}
+
+async function postRecordTipToGas(entry) {
+  // GAS Web App は CORS preflight(OPTIONS) 非対応のため text/plain で送信する
+  const res = await fetch(MMS_GAS_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "record_tip",
+      txid: entry.txid,
+      articleId: entry.articleId,
+      sender: entry.sender || "",
+    }),
+  });
+  return res.json();
+}
+
+async function flushPendingTipRecords() {
+  const queue = readTipRecordQueue();
+  if (!queue.length) return {};
+  const remaining = [];
+  const syncedByArticle = {};
+
+  for (const item of queue) {
+    try {
+      const data = await postRecordTipToGas(item);
+      if (data && (data.ok || data.duplicate)) {
+        if (data.article && item.articleId) {
+          syncedByArticle[item.articleId] = data.article;
+        }
+        continue;
+      }
+      const errMsg = String((data && data.error) || "").toLowerCase();
+      const isRetryable = Boolean(data && data.retryable) || errMsg.includes("method not allowed");
+      if (isRetryable) {
+        remaining.push(item);
+      }
+    } catch (_err) {
+      remaining.push(item);
+    }
+  }
+  writeTipRecordQueue(remaining);
+  return syncedByArticle;
+}
+
+function enqueueAndSyncTipRecord(entry, onSynced) {
+  const queue = readTipRecordQueue().filter((x) => x.txid !== entry.txid);
+  const queued = {
+    txid: entry.txid,
+    articleId: entry.articleId,
+    sender: entry.sender || "",
+    amount: Number(entry.amount || 0),
+    queuedAt: Date.now(),
+  };
+  queue.push(queued);
+  writeTipRecordQueue(queue);
+
+  const attempt = (isRetry) => {
+    postRecordTipToGas(queued)
+      .then((data) => {
+        if (data && (data.ok || data.duplicate)) {
+          writeTipRecordQueue(readTipRecordQueue().filter((x) => x.txid !== queued.txid));
+          try { sessionStorage.removeItem(ARTICLE_TIPS_CACHE_KEY); } catch (_err) {}
+          if (typeof onSynced === "function" && data.article) {
+            onSynced(data.article);
+          }
+          return;
+        }
+        const errMsg = String((data && data.error) || "").toLowerCase();
+        const isRetryable = Boolean(data && data.retryable) || errMsg.includes("method not allowed");
+        if (!isRetryable) {
+          writeTipRecordQueue(readTipRecordQueue().filter((x) => x.txid !== queued.txid));
+        } else if (!isRetry && !errMsg.includes("method not allowed")) {
+          setTimeout(() => attempt(true), 5000);
+        }
+      })
+      .catch(() => {
+        if (!isRetry) setTimeout(() => attempt(true), 5000);
+      });
+  };
+  attempt(false);
+}
+
+async function fetchArticleTipSummary(articleId) {
+  if (!articleId) return null;
+  try {
+    const rawCache = sessionStorage.getItem(ARTICLE_TIPS_CACHE_KEY);
+    if (rawCache) {
+      const cached = JSON.parse(rawCache);
+      if (
+        cached &&
+        cached.articleId === articleId &&
+        Date.now() - Number(cached.savedAt || 0) < ARTICLE_TIPS_CACHE_TTL_MS &&
+        cached.article &&
+        typeof cached.article.count === "number"
+      ) {
+        return cached.article;
+      }
+    }
+  } catch (_err) {}
+
+  try {
+    const url = `${MMS_GAS_API_URL}?action=article_tips&articleId=${encodeURIComponent(articleId)}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || data.ok !== true || !data.article || typeof data.article.count !== "number") {
+      return null;
+    }
+    try {
+      sessionStorage.setItem(
+        ARTICLE_TIPS_CACHE_KEY,
+        JSON.stringify({ articleId, savedAt: Date.now(), article: data.article })
+      );
+    } catch (_err) {}
+    return data.article;
+  } catch (_err) {
+    return null;
+  }
+}
+
 function initArticleTips() {
   const sealBox = document.querySelector(".seal-box[data-post-slug]");
   const tipAnchor = sealBox || document.querySelector("[data-tip-anchor]");
@@ -1263,7 +1408,7 @@ function initArticleTips() {
   box.innerHTML = `
     <div class="tip-box__head">
       <h2 class="tip-box__title">投げ銭（MONA）</h2>
-      <span class="tip-box__total">編纂局 累計受取: <strong data-tip-total>— MONA</strong></span>
+      <span class="tip-box__total" data-tip-total-wrap>${subject}への応援: <strong data-tip-total>—</strong></span>
     </div>
     <p class="tip-box__desc">
       ${subject}が参考になった・面白かったと感じた方は、ウォレット連携（<a href="https://monakeys.org/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Monakeys</a> / Mpurse）からモナコインで投げ銭できます（<a href="${monakeysGuideHref}" style="text-decoration:underline;">Monakeys の始め方</a>）。ご支援いただくと、送っていただいた方のアドレスから生成したアイコンとともに謝辞欄へ記録を表示します。
@@ -1296,6 +1441,7 @@ function initArticleTips() {
   tipAnchor.insertAdjacentElement("afterend", box);
 
   const elTotal = box.querySelector("[data-tip-total]");
+  const elTotalWrap = box.querySelector("[data-tip-total-wrap]");
   const elAmount = box.querySelector("[data-tip-amount]");
   const elSend = box.querySelector("[data-tip-send]");
   const elStatus = box.querySelector("[data-tip-status]");
@@ -1334,9 +1480,6 @@ function initArticleTips() {
       allIncoming.push(t);
     }
 
-    const totalReceived = allIncoming.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
-
-    elTotal.textContent = `${totalReceived.toLocaleString("ja-JP", { maximumFractionDigits: 4 })} MONA`;
     if (!allIncoming.length) {
       elSendersWrap.style.display = "none";
       return;
@@ -1558,13 +1701,55 @@ function initArticleTips() {
 
   let loadedTxs = [];
   const localSent = [];
+  const syncedTxids = new Set();
+  let articleSummary = null;
+
+  const renderArticleSupportCount = (summary, localPending = []) => {
+    const unsynced = (localPending || []).filter((t) => t && t.txid && !syncedTxids.has(t.txid));
+    if (summary && typeof summary.count === "number") {
+      const count = Number(summary.count || 0) + unsynced.length;
+      const totalAmt = Number(summary.totalAmount || 0) + unsynced.reduce((a, t) => a + (Number(t.amount) || 0), 0);
+      elTotal.textContent = `${count.toLocaleString("ja-JP")}件`;
+      if (elTotalWrap) {
+        elTotalWrap.title =
+          count > 0
+            ? `${subject}へのご支援: ${count}件（計 ${totalAmt.toLocaleString("ja-JP", { maximumFractionDigits: 4 })} MONA）`
+            : `${subject}への応援を受け付けています`;
+      }
+      return;
+    }
+    if (unsynced.length > 0) {
+      elTotal.textContent = `${unsynced.length}件`;
+    } else {
+      elTotal.textContent = "応援受付中";
+      if (elTotalWrap) {
+        elTotalWrap.title = "記事別の応援集計を準備中です";
+      }
+    }
+  };
+
+  flushPendingTipRecords()
+    .then((syncedMap) => {
+      if (syncedMap && syncedMap[hashPart]) {
+        articleSummary = syncedMap[hashPart];
+        renderArticleSupportCount(articleSummary, localSent);
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      fetchArticleTipSummary(hashPart).then((summary) => {
+        if (summary) articleSummary = summary;
+        renderArticleSupportCount(articleSummary, localSent);
+      });
+    });
+
   fetchTipHistory(TIP_RECEIVE_ADDRESS)
     .then((txs) => {
       loadedTxs = txs;
       return renderIncomingTips(loadedTxs, localSent);
     })
     .catch(() => {
-      elTotal.textContent = "取得待機中";
+      if (!articleSummary) elTotal.textContent = "応援受付中";
     });
 
   elSend.addEventListener("click", async () => {
@@ -1611,6 +1796,16 @@ function initArticleTips() {
       });
       recordTipActivity(loggedInAddr, amount);
       try { sessionStorage.removeItem(TIP_TX_CACHE_KEY); } catch (_err) {}
+      try { sessionStorage.removeItem(ARTICLE_TIPS_CACHE_KEY); } catch (_err) {}
+      renderArticleSupportCount(articleSummary, localSent);
+      enqueueAndSyncTipRecord(
+        { txid: txHash, articleId: hashPart, sender: loggedInAddr, amount },
+        (updatedArticle) => {
+          syncedTxids.add(txHash);
+          articleSummary = updatedArticle;
+          renderArticleSupportCount(articleSummary, localSent);
+        }
+      );
       await renderIncomingTips(loadedTxs, localSent);
       elStatus.textContent = `ありがとうございます！ ${amount} MONA を送信しました (TX: ${txHash.slice(0, 16)}...)`;
       showToast(`${amount} MONA の投げ銭を送信しました`);
