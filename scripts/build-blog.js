@@ -226,6 +226,7 @@ function buildPostPage(post, prevPost, nextPost) {
   try {
     ogImage = new URL(rawOgImage).href;
   } catch {}
+  const twitterCard = thumbRaw ? "summary_large_image" : "summary";
   const postCats = (post.categories || []).length ? post.categories : ["にすた氏の雑記"];
   const tagsHtml = [
     post.featured ? '<span class="tag">代表記事</span>' : "",
@@ -294,7 +295,8 @@ function buildPostPage(post, prevPost, nextPost) {
   <meta property="og:url" content="${escapeHtml(pageUrl)}">
   <meta property="og:image" content="${escapeHtml(ogImage)}">
   <meta property="og:site_name" content="にすた史料編纂局">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="${twitterCard}">
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="${relPrefix}assets/mms-logo.png">
