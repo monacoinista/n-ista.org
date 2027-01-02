@@ -664,10 +664,9 @@ function initMpurseRedaction() {
     navAgentBtns.forEach((b) => {
       MmsId.renderHeaderButton(b, {
         connected: true,
-        mode: "icon-text",
+        mode: "icon-only",
         hex,
         iconClass: "nav-agent-btn__icon",
-        connectedLabel: "IDカード",
         dynamicClass: ach.dynamicClass,
       });
     });

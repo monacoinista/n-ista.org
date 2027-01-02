@@ -1835,18 +1835,22 @@ body.is-mpurse-verified .redacted-media::after {
 .nav-agent-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border: 1px solid var(--color-primary);
-  border-radius: 0;
-  background-color: transparent;
-  color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1.5px solid #8b2635;
+  border-radius: 999px;
+  background-color: #fffdf8;
+  color: #8b2635;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--transition), color var(--transition);
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(139, 38, 53, 0.14);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
 .nav-agent-btn__icon-wrap {
@@ -1857,19 +1861,79 @@ body.is-mpurse-verified .redacted-media::after {
 }
 
 .nav-agent-btn__icon {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
   display: block;
 }
 
-.nav-agent-btn:hover,
-body.is-mpurse-verified .nav-agent-btn {
-  background-color: var(--color-primary);
-  color: var(--color-bg);
+.nav-agent-btn:hover {
+  transform: translateY(-1px);
+  background-color: #fdf5f6;
+  color: #8b2635;
+  box-shadow: 0 4px 10px rgba(139, 38, 53, 0.22);
 }
 
 body.is-mpurse-verified .nav-agent-btn {
-  padding: 3px 10px 3px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid #8b2635;
+  border-radius: 10px;
+  background-color: #fffdf8;
+  color: #8b2635;
+  padding: 3px 10px 3px 3px;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(139, 38, 53, 0.24), 0 0 0 2px rgba(212, 175, 90, 0.55);
+}
+
+body.is-mpurse-verified .nav-agent-btn::after {
+  content: "モナ印";
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #8b2635;
+  line-height: 1;
+}
+
+body.is-mpurse-verified .nav-agent-btn:hover {
+  background-color: #fffdf8;
+  color: #8b2635;
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 5px 14px rgba(139, 38, 53, 0.32), 0 0 0 2px rgba(212, 175, 90, 0.85);
+}
+
+body.is-mpurse-verified .nav-agent-btn:hover::after {
+  color: #8b2635;
+}
+
+body.is-mpurse-verified .nav-agent-btn:focus-visible {
+  outline: 2px solid #d4af5a;
+  outline-offset: 2px;
+}
+
+body.is-mpurse-verified .nav-agent-btn__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  background-color: #ffffff;
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .site-nav {
+    gap: 16px;
+  }
+
+  body.is-mpurse-verified .nav-agent-btn__icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  body.is-mpurse-verified .nav-agent-btn::after {
+    font-size: 0.7rem;
+  }
 }
 
 /* Agent Mode Modal */
