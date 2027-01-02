@@ -622,8 +622,9 @@ function initMpurseRedaction() {
 
   let lastTimesStats = null;
   let lastMpCounts = null;
+  let lastDropStats = null;
 
-  const paintCard = (addr, hex, profile, grantedAt, timesStats, mpCounts, loadingRemote) => {
+  const paintCard = (addr, hex, profile, grantedAt, timesStats, mpCounts, dropStatsArg, loadingRemote) => {
     if (!MmsId || !idCardSlot) return;
     const portalCookieDays = MmsId.readPortalStats().d;
     const timesDays = timesStats && Number.isFinite(timesStats.loginDays) ? timesStats.loginDays : 0;
@@ -656,7 +657,9 @@ function initMpurseRedaction() {
       jan1Attended,
       jan1Count,
     };
-    const ach = MmsId.evaluateAllAchievements(ctx);
+    const dropStats = dropStatsArg || (typeof MmsId.readDropStats === "function" ? MmsId.readDropStats() : null);
+    const extraSlots = typeof MmsId.buildDropAchievementSlots === "function" ? MmsId.buildDropAchievementSlots(dropStats) : [];
+    const ach = MmsId.evaluateAllAchievements(ctx, extraSlots);
 
     const portalVal =
       portalDays > 0
@@ -678,6 +681,7 @@ function initMpurseRedaction() {
       hex,
       ctx,
       achievements: ach,
+      extraSlots,
       showLogout: true,
       statsCells: [
         { label: "史料編纂局 (n-ista.org)", value: `${profile.mmsVisits} 回（${profile.mmsDays.length} 日）` },
@@ -705,19 +709,21 @@ function initMpurseRedaction() {
     const grantedAt = readClearanceGrantedAt();
 
     if (fetchRemote) {
-      paintCard(addr, hex, profile, grantedAt, lastTimesStats, lastMpCounts, true);
+      paintCard(addr, hex, profile, grantedAt, lastTimesStats, lastMpCounts, lastDropStats, true);
       const portalCookieDays = MmsId.readPortalStats().d;
-      const [freshTimes, freshMp] = await Promise.all([
+      const [freshTimes, freshMp, freshDrop] = await Promise.all([
         portalCookieDays > 0 && lastTimesStats ? Promise.resolve(lastTimesStats) : fetchMonatimesStats(addr),
         MmsId.fetchMonapartyV2Counts(addr, hex),
+        typeof MmsId.fetchDropStats === "function" ? MmsId.fetchDropStats(addr) : Promise.resolve(null),
       ]);
       if (readWalletState() === addr) {
         lastTimesStats = freshTimes;
         lastMpCounts = freshMp;
-        paintCard(addr, hex, profile, grantedAt, freshTimes, freshMp, false);
+        if (freshDrop) lastDropStats = freshDrop;
+        paintCard(addr, hex, profile, grantedAt, freshTimes, freshMp, lastDropStats, false);
       }
     } else {
-      paintCard(addr, hex, profile, grantedAt, lastTimesStats, lastMpCounts, false);
+      paintCard(addr, hex, profile, grantedAt, lastTimesStats, lastMpCounts, lastDropStats, false);
     }
   };
 
@@ -755,6 +761,7 @@ function initMpurseRedaction() {
     } else {
       lastTimesStats = null;
       lastMpCounts = null;
+      lastDropStats = null;
       document.body.classList.remove("is-mpurse-verified");
       if (guestView) guestView.style.display = "block";
       if (idCardView) idCardView.style.display = "none";
@@ -849,6 +856,9 @@ function initMpurseRedaction() {
 
   const performLogout = async () => {
     clearWalletState();
+    if (MmsId && typeof MmsId.clearDropStats === "function") {
+      try { MmsId.clearDropStats(); } catch (_err) {}
+    }
     applyState("");
     if (window.MmsNotify && typeof window.MmsNotify.logout === "function") {
       try { await window.MmsNotify.logout(); } catch (_err) {}
