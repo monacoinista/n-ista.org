@@ -6,6 +6,8 @@ slug: monacard-drop-guide
 featured: false
 ---
 
+![モナカード配布所 ご利用ガイド](__ASSETS_PREFIX__assets/blog/2027-01-03-monacard-drop-guide-cover.jpg)
+
 にすた史料編纂局の姉妹ツールとして、モナカード一括配布イベント機能 **「モナカード配布所」**（`https://drop.n-ista.org/`）を公開しました。
 
 これまで X（旧 Twitter）上でのリプライ収集や手作業の個別送付で行われていた配布企画を、募集から応募管理・抽選・スパム除外・一括送付データ作成まで一つの画面で完結させることを目指した、無料・ベストエフォート型のツールです。秘密鍵は一切預かっていません。にすた史料編纂局および [The Monacoinic Times（モナタイムズ）](https://portal.n-ista.org/) の共通 ID カード（モナ印）や実績バッジとも連動しています。
