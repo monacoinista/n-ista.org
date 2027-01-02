@@ -142,6 +142,7 @@ function buildHeader(relPrefix, activeBlog = true) {
         <a href="${relPrefix}blog/index.html" class="site-nav__link${activeBlog ? " is-active" : ""}"${activeBlog ? ' aria-current="page"' : ""}>記録ブログ</a>
         <a href="${relPrefix}monameshi/index.html" class="site-nav__link">連載小説</a>
         <a href="https://portal.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">日刊情報紙</a>
+        <a href="https://drop.n-ista.org/" class="site-nav__link" target="_blank" rel="noopener noreferrer">配布所</a>
         <a href="${relPrefix}team/index.html" class="site-nav__link">局員・関係</a>
         <a href="${relPrefix}policy/index.html" class="site-nav__link">方針・規程</a>
       </nav>

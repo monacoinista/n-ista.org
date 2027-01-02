@@ -228,7 +228,7 @@ code {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
 }
 
 .site-nav__link {
@@ -241,6 +241,7 @@ code {
   letter-spacing: 0.06em;
   color: var(--color-secondary);
   border-bottom: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .site-nav__link:hover,
@@ -295,7 +296,7 @@ code {
   transform: translateY(-6.5px) rotate(-45deg);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 900px) {
   .nav-toggle {
     display: inline-flex;
   }
@@ -800,6 +801,50 @@ code {
   border-bottom: 1px solid var(--rule-strong);
   align-self: flex-start;
   padding-bottom: 2px;
+}
+
+.active-works-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule-faint);
+  background-color: var(--color-surface);
+  font-size: 0.84rem;
+  color: var(--color-accent);
+}
+
+.active-works-sub__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.active-works-sub__text {
+  margin: 0;
+  flex: 1 1 260px;
+  color: var(--color-secondary);
+  opacity: 0.78;
+}
+
+.active-works-sub__link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+  border-bottom: 1px solid var(--rule-light);
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.active-works-sub__link:hover,
+.active-works-sub__link:focus-visible {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
 }
 
 /* Related Projects (Dark Archival Band) */
@@ -1921,9 +1966,9 @@ body.is-mpurse-verified .nav-agent-btn__icon {
   display: block;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .site-nav {
-    gap: 16px;
+    gap: 14px;
   }
 
   body.is-mpurse-verified .nav-agent-btn__icon {
