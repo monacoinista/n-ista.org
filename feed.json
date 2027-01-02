@@ -7,6 +7,18 @@
   "language": "ja",
   "items": [
     {
+      "id": "https://n-ista.org/blog/2027/01/monacard-drop-guide.html",
+      "url": "https://n-ista.org/blog/2027/01/monacard-drop-guide.html",
+      "title": "モナカード配布所（drop.n-ista.org）ご利用ガイド：主催者・参加者の手順と安全な運用",
+      "summary": "にすた史料編纂局の姉妹ツールとして、モナカード一括配布イベント機能 「モナカード配布所」 （ https://drop.n-ista.org/ ）を公開しました。 これまで X（旧 Twitter）上でのリプライ収集や手作業の個別送付で行わ…",
+      "date_published": "2027-01-03T02:00:00+09:00",
+      "tags": [
+        "モナコイン関連サービス紹介",
+        "暗号通貨で〇〇する方法",
+        "お知らせ"
+      ]
+    },
+    {
       "id": "https://n-ista.org/blog/2027/01/opening-2027.html",
       "url": "https://n-ista.org/blog/2027/01/opening-2027.html",
       "title": "モナコイン13周年と第4回半減期おめでとう！便乗の「にすた史料編纂局」を開局",
@@ -506,16 +518,6 @@
       "date_published": "2019-04-21T05:52:00Z",
       "tags": [
         "モナコイン関連サービス紹介"
-      ]
-    },
-    {
-      "id": "https://n-ista.org/blog/2019/04/11.html",
-      "url": "https://n-ista.org/blog/2019/04/11.html",
-      "title": "春夏アキト先生『ザ・テクノロジー マンガでわかる11の最新技術』が発売！",
-      "summary": "みんな買うで！（Kindle版とハードカバー版） 発売日は、2019年4月26日です。 ザ・テクノロジー マンガでわかる11の最新技術 (NewsPicks Comic) 春夏アキト先生の代表作はこちら。 ＊モナコイナー的な視点 Monap…",
-      "date_published": "2019-04-18T12:04:00Z",
-      "tags": [
-        "にすた氏の雑記"
       ]
     }
   ]

@@ -5,8 +5,18 @@
     <link>https://n-ista.org/blog/</link>
     <description>にすた史料編纂局（Monacoin-ista Memorial Seeker / MMS）によるモナコイン周辺の記録・記事一覧。</description>
     <language>ja</language>
-    <lastBuildDate>Sat, 02 Jan 2027 16:02:35 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 17:33:35 GMT</lastBuildDate>
     <atom:link href="https://n-ista.org/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>モナカード配布所（drop.n-ista.org）ご利用ガイド：主催者・参加者の手順と安全な運用</title>
+      <link>https://n-ista.org/blog/2027/01/monacard-drop-guide.html</link>
+      <guid isPermaLink="true">https://n-ista.org/blog/2027/01/monacard-drop-guide.html</guid>
+      <pubDate>Sat, 02 Jan 2027 17:00:00 GMT</pubDate>
+      <category>モナコイン関連サービス紹介</category>
+      <category>暗号通貨で〇〇する方法</category>
+      <category>お知らせ</category>
+      <description>にすた史料編纂局の姉妹ツールとして、モナカード一括配布イベント機能 「モナカード配布所」 （ https://drop.n-ista.org/ ）を公開しました。 これまで X（旧 Twitter）上でのリプライ収集や手作業の個別送付で行わ…</description>
+    </item>
     <item>
       <title>モナコイン13周年と第4回半減期おめでとう！便乗の「にすた史料編纂局」を開局</title>
       <link>https://n-ista.org/blog/2027/01/opening-2027.html</link>
@@ -410,14 +420,6 @@
       <pubDate>Sun, 21 Apr 2019 05:52:00 GMT</pubDate>
       <category>モナコイン関連サービス紹介</category>
       <description>このサービスは、旬を過ぎたと判断されたため、サービスを終了しました。 294ユーザーが戦いに参加し、合計2万7000回の対戦が行われたとのことです。 現在は、モナーアイランドとしてサービス提供中です。 モナモンバトルは現時刻をもって終了しま…</description>
-    </item>
-    <item>
-      <title>春夏アキト先生『ザ・テクノロジー マンガでわかる11の最新技術』が発売！</title>
-      <link>https://n-ista.org/blog/2019/04/11.html</link>
-      <guid isPermaLink="true">https://n-ista.org/blog/2019/04/11.html</guid>
-      <pubDate>Thu, 18 Apr 2019 12:04:00 GMT</pubDate>
-      <category>にすた氏の雑記</category>
-      <description>みんな買うで！（Kindle版とハードカバー版） 発売日は、2019年4月26日です。 ザ・テクノロジー マンガでわかる11の最新技術 (NewsPicks Comic) 春夏アキト先生の代表作はこちら。 ＊モナコイナー的な視点 Monap…</description>
     </item>
   </channel>
 </rss>
